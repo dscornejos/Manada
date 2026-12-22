@@ -1,0 +1,41 @@
+begin;
+create schema t;
+create function t.igual(what text, got anyelement, want anyelement) returns void language plpgsql as $$
+begin
+  if got is distinct from want then raise exception 'FALLA %: esperaba %, obtuvo %', what, want, got; end if;
+end $$;
+
+-- Cada especie tiene sus plantillas y ninguna se repite
+select t.igual('perros tienen plantillas',
+  (select count(*)::int from public.care_templates where species = 'dog'), 8);
+select t.igual('gatos tienen plantillas',
+  (select count(*)::int from public.care_templates where species = 'cat'), 8);
+select t.igual('otras mascotas tienen plantillas',
+  (select count(*)::int from public.care_templates where species = 'other'), 3);
+
+-- Ninguna plantilla de salud está revisada por un veterinario
+select t.igual('salud sin revisión veterinaria',
+  (select count(*)::int from public.care_templates
+    where kind in ('vaccine', 'deworming', 'antiparasitic', 'medication', 'vet_visit')
+      and reviewed_by_vet),
+  0);
+
+-- Cada plantilla con repetición tiene cantidad y unidad, y las de una vez no
+select t.igual('repetición completa',
+  (select count(*)::int from public.care_templates
+    where (repeat_every is null) <> (repeat_unit is null)),
+  0);
+
+-- Una persona autenticada puede leerlas
+grant usage on schema t to authenticated;
+grant execute on function t.igual(text, anyelement, anyelement) to authenticated;
+select set_config('role', 'authenticated', true);
+select t.igual('autenticado ve las 19',
+  (select count(*)::int from public.care_templates), 19);
+select set_config('role', 'postgres', true);
+
+-- Volver a cargar el seed no duplica nada
+\i ../seed.sql
+select t.igual('el seed es repetible',
+  (select count(*)::int from public.care_templates), 19);
+rollback;
