@@ -45,6 +45,11 @@ export function esCodigoDeInvitacion(codigo: unknown): codigo is string {
   return typeof codigo === "string" && /^[0-9a-f]{64}$/.test(codigo);
 }
 
+/** `<pet_id>/<uuid>.<ext>`, sin subcarpetas ni rutas relativas. */
+export function esRutaDeArchivo(ruta: string): boolean {
+  return /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|pdf)$/.test(ruta);
+}
+
 export function nombreVisible(nombre: string | null | undefined): string {
   return nombre?.trim() || "Sin nombre";
 }
