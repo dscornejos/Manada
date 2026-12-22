@@ -69,7 +69,11 @@ export function FormularioEntrar({
     setOcupado(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: email.data,
-      options: { shouldCreateUser: true },
+      options: {
+        shouldCreateUser: true,
+        // Sin servicio de correo propio, Supabase envía un enlace en vez del código.
+        emailRedirectTo: `${window.location.origin}${continuar}`,
+      },
     });
     setOcupado(false);
     if (error) return setError(mensajeDeError(error, "correo"));
