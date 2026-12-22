@@ -1,5 +1,6 @@
 import { formatFecha, hoyEn } from "@/lib/fechas";
 import { requireUser } from "@/lib/supabase/server";
+import { leerConfiguracion } from "./configuracion";
 import { nombreDispositivo, nombreZona } from "./dispositivo";
 
 export type Dispositivo = { id: string; endpoint: string; nombre: string; desde: string };
@@ -24,6 +25,8 @@ export async function leerAjustesDeAvisos() {
   return {
     hora: perfil.data.reminder_time.slice(0, 5),
     zona: nombreZona(zona),
+    /** Hay un servicio de correo para avisar a quien no tiene un celular registrado. */
+    porCorreo: Boolean(leerConfiguracion(process.env)?.smtp),
     dispositivos: equipos.data.map(
       (equipo): Dispositivo => ({
         id: equipo.id,

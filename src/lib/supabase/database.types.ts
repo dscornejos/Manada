@@ -261,14 +261,14 @@ isOneToOne: false
                   ]
                 },"reminder_deliveries": {
                   Row: {
-                    "care_event_id": string,"channel": Database["public"]['Enums']["reminder_channel"],"created_at": string,"error": string | null,"id": string,"scheduled_for": string,"sent_at": string | null,"status": Database["public"]['Enums']["delivery_status"],"user_id": string
+                    "attempts": number,"care_event_id": string,"channel": Database["public"]['Enums']["reminder_channel"],"claimed_at": string | null,"created_at": string,"days_before": number,"error": string | null,"id": string,"scheduled_for": string,"sent_at": string | null,"status": Database["public"]['Enums']["delivery_status"],"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "care_event_id": string,"channel": Database["public"]['Enums']["reminder_channel"],"created_at"?: string,"error"?: string | null,"id"?: string,"scheduled_for": string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["delivery_status"],"user_id": string
+                    "attempts"?: number,"care_event_id": string,"channel": Database["public"]['Enums']["reminder_channel"],"claimed_at"?: string | null,"created_at"?: string,"days_before": number,"error"?: string | null,"id"?: string,"scheduled_for": string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["delivery_status"],"user_id": string
                   }
                   Update: {
-                    "care_event_id"?: string,"channel"?: Database["public"]['Enums']["reminder_channel"],"created_at"?: string,"error"?: string | null,"id"?: string,"scheduled_for"?: string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["delivery_status"],"user_id"?: string
+                    "attempts"?: number,"care_event_id"?: string,"channel"?: Database["public"]['Enums']["reminder_channel"],"claimed_at"?: string | null,"created_at"?: string,"days_before"?: number,"error"?: string | null,"id"?: string,"scheduled_for"?: string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["delivery_status"],"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -320,6 +320,11 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "p_token": string }; Returns: string
                            },
+"claim_reminders":
+{ Args: { "p_email": boolean,"p_limit"?: number,"p_now"?: string,"p_push": boolean }; Returns: {
+              "care_event_id": string,"channel": Database["public"]['Enums']["reminder_channel"],"delivery_id": string,"due_on": string,"due_time": string,"email": string,"pet_name": string,"timezone": string,"title": string,"user_id": string
+            }[]
+                           },
 "complete_care_event":
 { Args: { "p_event_id": string,"p_note"?: string,"p_status"?: Database["public"]['Enums']["care_status"] }; Returns: {
               "assigned_to": string | null,
@@ -347,6 +352,9 @@ isOneToOne: false
                            },
 "create_pet":
 { Args: { "p_birth_date"?: string,"p_birth_date_approximate"?: boolean,"p_breed"?: string,"p_collar_color"?: string,"p_diet_note"?: string,"p_name": string,"p_neutered"?: boolean,"p_sex"?: Database["public"]['Enums']["pet_sex"],"p_species": Database["public"]['Enums']["pet_species"] }; Returns: string
+                           },
+"finish_reminder":
+{ Args: { "p_error"?: string,"p_id": string,"p_retry"?: boolean,"p_sent": boolean }; Returns: undefined
                            },
 "preview_invitation":
 { Args: { "p_token": string }; Returns: {

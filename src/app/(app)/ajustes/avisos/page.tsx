@@ -9,7 +9,7 @@ import { PanelCelular } from "@/features/avisos/PanelCelular";
 export const metadata: Metadata = { title: "Avisos e instalación" };
 
 export default async function PaginaAvisos() {
-  const { hora, zona, dispositivos } = await leerAjustesDeAvisos();
+  const { hora, zona, porCorreo, dispositivos } = await leerAjustesDeAvisos();
 
   return (
     <>
@@ -21,6 +21,11 @@ export default async function PaginaAvisos() {
         <PanelCelular dispositivos={dispositivos} />
         <section aria-labelledby="hora" className="flex flex-col gap-3">
           <h2 id="hora">A qué hora avisarte</h2>
+          {porCorreo && (
+            <p className="text-muted">
+              Si no podemos avisarte en un celular, te escribimos a tu correo.
+            </p>
+          )}
           <Card>
             <FormularioHora hora={hora} zona={zona} />
           </Card>
