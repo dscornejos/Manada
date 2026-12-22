@@ -4,9 +4,9 @@ import { ButtonLink } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { FormMessage } from "@/components/FormMessage";
 import { PageHeader } from "@/components/PageHeader";
-import { hoyDeLaPersona, leerMascota, leerPlantillas } from "@/features/mascotas/datos";
+import { leerMascota, leerPlantillas } from "@/features/mascotas/datos";
 import { FormularioPlantillas } from "@/features/mascotas/FormularioPlantillas";
-import { puedeAgregar } from "@/features/mascotas/modelo";
+import { hoyDeLosCuidados, puedeAgregar } from "@/features/mascotas/modelo";
 import { Volver } from "@/features/mascotas/Volver";
 
 export const metadata: Metadata = { title: "Cuidados sugeridos" };
@@ -18,9 +18,9 @@ export default async function PaginaPlantillas({
   const { id } = await params;
   const { mascota, rol } = await leerMascota(id);
   if (!puedeAgregar(rol)) redirect(`/mascotas/${id}`);
-  const [plantillas, hoy, consulta] = await Promise.all([
+  const hoy = hoyDeLosCuidados();
+  const [plantillas, consulta] = await Promise.all([
     leerPlantillas(id, mascota.species),
-    hoyDeLaPersona(),
     searchParams,
   ]);
 

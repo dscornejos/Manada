@@ -29,6 +29,17 @@ export function useFormulario(
     evento.preventDefault();
     const formulario = evento.currentTarget;
     const datos = new FormData(formulario);
+    // Una fecha a medias llega como "" y borraría la que ya estaba guardada.
+    const incompletos = Array.from(formulario.elements).filter(
+      (c): c is HTMLInputElement => c instanceof HTMLInputElement && c.validity.badInput,
+    );
+    if (incompletos.length > 0) {
+      incompletos[0].focus();
+      setEstado({
+        errores: Object.fromEntries(incompletos.map((c) => [c.name, "Completa la fecha."])),
+      });
+      return;
+    }
     setEstado({});
     iniciar(async () => {
       let resultado: Estado;

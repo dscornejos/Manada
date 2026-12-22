@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COLORES_COLLAR } from "@/components/Collar";
+import { hoyEn } from "@/lib/fechas";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Tablas = Database["public"]["Tables"];
@@ -25,6 +26,9 @@ export const COLORES = {
   morado: "Morado",
   naranja: "Naranja",
 } as const;
+
+/** La base genera los cuidados con el día de Lima; una fecha anterior se saltaría. */
+export const hoyDeLosCuidados = () => hoyEn("America/Lima");
 
 export const puedeAgregar = (rol: Rol) => rol !== "viewer";
 

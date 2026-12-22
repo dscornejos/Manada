@@ -100,6 +100,8 @@ test("perfil, salud y peso con los tres roles", async ({ browser }) => {
   const petId = perfil.split("/").at(-1)!;
   await expect(ana.getByRole("heading", { name: "Toby", exact: true })).toBeVisible();
   await expect(ana.locator("main img")).toHaveAttribute("src", /token=/);
+  // Personas la ven los tres roles.
+  await expect(ana.getByRole("link", { name: /^Personas/ })).toBeVisible();
 
   // Peso: la coma decimal vale.
   await ana.getByRole("link", { name: /^Peso/ }).click();
@@ -157,6 +159,7 @@ test("perfil, salud y peso con los tres roles", async ({ browser }) => {
   await entrar(caro, correo("caro"), "Caro");
   await caro.goto(perfil);
   await expect(caro.getByText("Tienes acceso de solo lectura")).toBeVisible();
+  await expect(caro.getByRole("link", { name: /^Personas/ })).toBeVisible();
   await caro.goto(`${perfil}/peso`);
   await expect(caro.getByLabel("Peso en kilos")).toHaveCount(0);
   await expect(caro.getByRole("link", { name: /Editar/ })).toHaveCount(0);
