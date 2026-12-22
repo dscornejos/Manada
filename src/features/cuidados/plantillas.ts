@@ -42,6 +42,10 @@ export function esDeSalud(tipo: TipoCuidado): boolean {
   return TIPOS_DE_SALUD.has(tipo);
 }
 
+/** Recordatorio general de la pantalla de cuidados sugeridos. */
+export const AVISO_PLANTILLAS =
+  "Son solo ideas. Las revisó una IA con guías generales y no reemplazan a tu veterinario.";
+
 /** Aviso corto para una plantilla de salud que aún no revisó un veterinario. */
 export function estadoRevision(tipo: TipoCuidado, revisadaPorVeterinario: boolean): string | null {
   if (!esDeSalud(tipo)) return null;
