@@ -1,0 +1,270 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireUser } from "@/lib/supabase/server";
+import { hoyDeLaPersona } from "./datos";
+import {
+  erroresPorCampo,
+  esRutaDeMascota,
+  esquemaMascota,
+  esquemaPeso,
+  esquemaRegistro,
+  leerCampos,
+  type Estado,
+} from "./modelo";
+
+/*
+ * Los ids llegan del navegador: se validan y los permisos los decide la base.
+ * Un update o delete sin permiso afecta cero filas, por eso se pide el id.
+ */
+const esId = (valor: unknown): valor is string => z.guid().safeParse(valor).success;
+
+const NO_SE_PUDO = "No pudimos guardar. Revisa tu conexión e inténtalo otra vez.";
+const SIN_PERMISO = "No pudimos hacer el cambio. Puede que tu rol ya no lo permita.";
+
+type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
+
+/** Borrar un archivo que sobra no debe frenar a la persona; queda registrado. */
+async function quitarArchivos(supabase: Supabase, rutas: (string | null | undefined)[]) {
+  const validas = rutas.filter((r): r is string => Boolean(r));
+  if (validas.length === 0) return;
+  const { error } = await supabase.storage.from("pets").remove(validas);
+  if (error) console.error("No se pudieron borrar archivos:", error.message);
+}
+
+function falla(contexto: string, error: { message: string } | null, mensaje = NO_SE_PUDO): Estado {
+  console.error(contexto, error?.message ?? "sin filas afectadas");
+  return { mensaje };
+}
+
+const CAMPOS_MASCOTA = [
+  "name",
+  "species",
+  "breed",
+  "birth_date",
+  "birth_date_approximate",
+  "sex",
+  "neutered",
+  "diet_note",
+  "collar_color",
+];
+
+export async function crearMascota(formData: FormData): Promise<Estado & { id?: string }> {
+  const { supabase } = await requireUser();
+  const datos = esquemaMascota(await hoyDeLaPersona()).safeParse(
+    leerCampos(formData, CAMPOS_MASCOTA),
+  );
+  if (!datos.success) return { errores: erroresPorCampo(datos.error) };
+
+  const d = datos.data;
+  const { data, error } = await supabase.rpc("create_pet", {
+    p_name: d.name,
+    p_species: d.species,
+    p_breed: d.breed ?? undefined,
+    p_birth_date: d.birth_date ?? undefined,
+    p_birth_date_approximate: d.birth_date !== null && d.birth_date_approximate,
+    p_sex: d.sex,
+    p_neutered: d.neutered ?? undefined,
+    p_diet_note: d.diet_note ?? undefined,
+    p_collar_color: d.collar_color,
+  });
+  if (error || !data) return falla("No se pudo crear la mascota:", error);
+
+  revalidatePath("/mascotas", "layout");
+  return { ok: true, id: data };
+}
+
+export async function cambiarMascota(petId: string, formData: FormData): Promise<Estado> {
+  const { supabase } = await requireUser();
+  if (!esId(petId)) return { mensaje: SIN_PERMISO };
+  const datos = esquemaMascota(await hoyDeLaPersona()).safeParse(
+    leerCampos(formData, CAMPOS_MASCOTA),
+  );
+  if (!datos.success) return { errores: erroresPorCampo(datos.error) };
+
+  const nueva = String(formData.get("photo_path") ?? "");
+  if (nueva && !esRutaDeMascota(nueva, petId)) return { mensaje: NO_SE_PUDO };
+  const cambiaFoto = nueva !== "" || formData.get("quitar_foto") === "on";
+
+  const antes = await supabase.from("pets").select("photo_path").eq("id", petId).maybeSingle();
+  if (antes.error || !antes.data) return falla("No se pudo leer la mascota:", antes.error);
+
+  const { data, error } = await supabase
+    .from("pets")
+    .update({
+      ...datos.data,
+      birth_date_approximate:
+        datos.data.birth_date !== null && datos.data.birth_date_approximate,
+      ...(cambiaFoto && { photo_path: nueva || null }),
+    })
+    .eq("id", petId)
+    .select("id");
+  if (error) return falla("No se pudo cambiar la mascota:", error);
+  if (!data.length) return falla("No se pudo cambiar la mascota:", null, SIN_PERMISO);
+
+  if (cambiaFoto) await quitarArchivos(supabase, [antes.data.photo_path]);
+  revalidatePath("/", "layout");
+  return { ok: true, ir: `/mascotas/${petId}` };
+}
+
+/** La foto elegida al crear la mascota se sube cuando ya existe su carpeta. */
+export async function guardarFoto(petId: string, ruta: string): Promise<boolean> {
+  const { supabase } = await requireUser();
+  if (!esId(petId) || !esRutaDeMascota(ruta, petId)) return false;
+  const { data, error } = await supabase
+    .from("pets")
+    .update({ photo_path: ruta })
+    .eq("id", petId)
+    .select("id");
+  if (error || !data.length) {
+    falla("No se pudo guardar la foto:", error);
+    return false;
+  }
+  revalidatePath("/", "layout");
+  return true;
+}
+
+export async function archivarMascota(petId: string, archivar: boolean): Promise<Estado> {
+  const { supabase } = await requireUser();
+  if (!esId(petId)) return { mensaje: SIN_PERMISO };
+  const { data, error } = await supabase
+    .from("pets")
+    .update({ archived_at: archivar ? new Date().toISOString() : null })
+    .eq("id", petId)
+    .select("id");
+  if (error || !data.length) return falla("No se pudo archivar:", error, SIN_PERMISO);
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function borrarMascota(petId: string): Promise<Estado> {
+  const { usuario, supabase } = await requireUser();
+  if (!esId(petId)) return { mensaje: SIN_PERMISO };
+
+  // Los archivos se borran antes: sin la mascota ya nadie tiene permiso sobre ellos.
+  // Por eso primero se confirma que quien pide borrar es dueño.
+  const rol = await supabase
+    .from("pet_members")
+    .select("role")
+    .eq("pet_id", petId)
+    .eq("user_id", usuario.id)
+    .maybeSingle();
+  if (rol.data?.role !== "owner") return falla("No se pudo borrar:", rol.error, SIN_PERMISO);
+
+  for (;;) {
+    const { data, error } = await supabase.storage.from("pets").list(petId, { limit: 100 });
+    if (error) return falla("No se pudieron listar los archivos:", error);
+    if (!data.length) break;
+    const borrado = await supabase.storage.from("pets").remove(data.map((f) => `${petId}/${f.name}`));
+    if (borrado.error || !borrado.data.length) {
+      return falla("No se pudieron borrar los archivos:", borrado.error);
+    }
+  }
+
+  const { data, error } = await supabase.from("pets").delete().eq("id", petId).select("id");
+  if (error || !data.length) return falla("No se pudo borrar la mascota:", error, SIN_PERMISO);
+  revalidatePath("/", "layout");
+  return { ok: true, ir: "/mascotas" };
+}
+
+export async function guardarRegistro(
+  petId: string,
+  registroId: string | null,
+  formData: FormData,
+): Promise<Estado> {
+  const { supabase } = await requireUser();
+  if (!esId(petId) || (registroId !== null && !esId(registroId))) return { mensaje: SIN_PERMISO };
+  const datos = esquemaRegistro(await hoyDeLaPersona()).safeParse(
+    leerCampos(formData, ["kind", "title", "occurred_on", "note"]),
+  );
+  if (!datos.success) return { errores: erroresPorCampo(datos.error) };
+
+  const nuevo = String(formData.get("attachment_path") ?? "");
+  if (nuevo && !esRutaDeMascota(nuevo, petId)) return { mensaje: NO_SE_PUDO };
+  const ir = `/mascotas/${petId}/salud`;
+
+  if (registroId === null) {
+    const { error } = await supabase
+      .from("health_records")
+      .insert({ ...datos.data, pet_id: petId, attachment_path: nuevo || null });
+    if (error) return falla("No se pudo agregar el registro:", error);
+  } else {
+    const cambiaAdjunto = nuevo !== "" || formData.get("quitar_adjunto") === "on";
+    const antes = await supabase
+      .from("health_records")
+      .select("attachment_path")
+      .eq("id", registroId)
+      .maybeSingle();
+    const { data, error } = await supabase
+      .from("health_records")
+      .update({ ...datos.data, ...(cambiaAdjunto && { attachment_path: nuevo || null }) })
+      .eq("id", registroId)
+      .eq("pet_id", petId)
+      .select("id");
+    if (error || !data.length) return falla("No se pudo cambiar el registro:", error, SIN_PERMISO);
+    if (cambiaAdjunto) await quitarArchivos(supabase, [antes.data?.attachment_path]);
+  }
+
+  revalidatePath(`/mascotas/${petId}`, "layout");
+  return { ok: true, ir };
+}
+
+export async function borrarRegistro(petId: string, registroId: string): Promise<Estado> {
+  const { supabase } = await requireUser();
+  if (!esId(petId) || !esId(registroId)) return { mensaje: SIN_PERMISO };
+  const { data, error } = await supabase
+    .from("health_records")
+    .delete()
+    .eq("id", registroId)
+    .eq("pet_id", petId)
+    .select("attachment_path");
+  if (error || !data.length) return falla("No se pudo borrar el registro:", error, SIN_PERMISO);
+  await quitarArchivos(supabase, [data[0].attachment_path]);
+  revalidatePath(`/mascotas/${petId}`, "layout");
+  return { ok: true, ir: `/mascotas/${petId}/salud` };
+}
+
+export async function guardarPeso(
+  petId: string,
+  pesoId: string | null,
+  formData: FormData,
+): Promise<Estado> {
+  const { supabase } = await requireUser();
+  if (!esId(petId) || (pesoId !== null && !esId(pesoId))) return { mensaje: SIN_PERMISO };
+  const datos = esquemaPeso(await hoyDeLaPersona()).safeParse(
+    leerCampos(formData, ["weighed_on", "kg"]),
+  );
+  if (!datos.success) return { errores: erroresPorCampo(datos.error) };
+  const fila = { kg: datos.data.kg, weighed_on: datos.data.weighed_on! };
+
+  if (pesoId === null) {
+    const { error } = await supabase.from("weights").insert({ ...fila, pet_id: petId });
+    if (error) return falla("No se pudo agregar el peso:", error);
+  } else {
+    const { data, error } = await supabase
+      .from("weights")
+      .update(fila)
+      .eq("id", pesoId)
+      .eq("pet_id", petId)
+      .select("id");
+    if (error || !data.length) return falla("No se pudo cambiar el peso:", error, SIN_PERMISO);
+  }
+
+  revalidatePath(`/mascotas/${petId}`, "layout");
+  return { ok: true, ir: pesoId === null ? undefined : `/mascotas/${petId}/peso` };
+}
+
+export async function borrarPeso(petId: string, pesoId: string): Promise<Estado> {
+  const { supabase } = await requireUser();
+  if (!esId(petId) || !esId(pesoId)) return { mensaje: SIN_PERMISO };
+  const { data, error } = await supabase
+    .from("weights")
+    .delete()
+    .eq("id", pesoId)
+    .eq("pet_id", petId)
+    .select("id");
+  if (error || !data.length) return falla("No se pudo borrar el peso:", error, SIN_PERMISO);
+  revalidatePath(`/mascotas/${petId}`, "layout");
+  return { ok: true, ir: `/mascotas/${petId}/peso` };
+}
