@@ -3,7 +3,8 @@ export const SIN_CONFIGURAR =
 
 export const ERRORES_DE_REGRESO: Record<string, string> = {
   config: SIN_CONFIGURAR,
-  google: "No pudimos completar el ingreso con Google. Inténtalo otra vez.",
+  google:
+    "No pudimos completar el ingreso. Inténtalo otra vez. Si usaste el enlace del correo, ábrelo en el mismo navegador donde lo pediste.",
   sesion: "Tu sesión no se pudo abrir. Vuelve a entrar.",
 };
 
