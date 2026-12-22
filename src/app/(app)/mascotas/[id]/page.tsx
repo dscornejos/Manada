@@ -11,7 +11,7 @@ import {
   leerRegistros,
 } from "@/features/mascotas/datos";
 import { edad, formatKg } from "@/features/mascotas/formato";
-import { ESPECIES, SEXOS } from "@/features/mascotas/modelo";
+import { ESPECIES, puedeAgregar, SEXOS } from "@/features/mascotas/modelo";
 import { Volver } from "@/features/mascotas/Volver";
 import { formatFecha } from "@/lib/fechas";
 
@@ -20,14 +20,13 @@ export async function generateMetadata({ params }: PageProps<"/mascotas/[id]">):
   return { title: mascota.name };
 }
 
-export default async function PaginaPerfil({ params, searchParams }: PageProps<"/mascotas/[id]">) {
+export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]">) {
   const { id } = await params;
   const { mascota, fotoUrl, rol } = await leerMascota(id);
-  const [registros, pesos, hoy, consulta] = await Promise.all([
+  const [registros, pesos, hoy] = await Promise.all([
     leerRegistros(id),
     leerPesos(id),
     hoyDeLaPersona(),
-    searchParams,
   ]);
   const alergias = registros.filter((r) => r.kind === "allergy");
 
@@ -65,11 +64,21 @@ export default async function PaginaPerfil({ params, searchParams }: PageProps<"
         : "Sin pesajes",
     },
     { href: `/mascotas/${id}/personas`, titulo: "Personas", detalle: "Quién la cuida" },
+    ...(puedeAgregar(rol) && !mascota.archived_at
+      ? [
+          {
+            href: `/mascotas/${id}/plantillas`,
+            titulo: "Cuidados sugeridos",
+            detalle: `Agrega vacunas, baños y más para ${mascota.name}`,
+          },
+        ]
+      : []),
   ];
 
   return (
     <>
       <Volver href="/mascotas">Mascotas</Volver>
+      <h1 className="sr-only">Perfil de {mascota.name}</h1>
       <div className="flex flex-col gap-6">
         <CollarHeader
           as="h2"
@@ -77,13 +86,7 @@ export default async function PaginaPerfil({ params, searchParams }: PageProps<"
           color={mascota.collar_color as CollarColor}
           fotoUrl={fotoUrl}
         />
-        <h1 className="sr-only">Perfil de {mascota.name}</h1>
 
-        {consulta.foto === "error" && (
-          <FormMessage>
-            Guardamos a {mascota.name}, pero no su foto. Súbela desde “Editar perfil”.
-          </FormMessage>
-        )}
         {mascota.archived_at && (
           <FormMessage tono="info">{mascota.name} está en el archivo.</FormMessage>
         )}
@@ -119,6 +122,8 @@ export default async function PaginaPerfil({ params, searchParams }: PageProps<"
             <li key={href}>
               <Link
                 href={href}
+                // La pantalla de personas llega con su parte; sin precarga no hay 404 antes.
+                prefetch={href.endsWith("/personas") ? false : undefined}
                 className="flex min-h-16 flex-col justify-center rounded-list px-4 py-3 hover:bg-ground/60"
               >
                 <span className="font-semibold">{titulo}</span>

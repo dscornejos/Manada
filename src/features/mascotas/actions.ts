@@ -268,3 +268,57 @@ export async function borrarPeso(petId: string, pesoId: string): Promise<Estado>
   revalidatePath(`/mascotas/${petId}`, "layout");
   return { ok: true, ir: `/mascotas/${petId}/peso` };
 }
+
+/** Crea un plan de cuidado por cada plantilla elegida, con su primera fecha. */
+export async function agregarPlantillas(petId: string, formData: FormData): Promise<Estado> {
+  const { supabase } = await requireUser();
+  if (!esId(petId)) return { mensaje: SIN_PERMISO };
+
+  const elegidas = formData.getAll("plantilla").filter(esId);
+  if (elegidas.length === 0) return { mensaje: "Elige al menos un cuidado, u omite este paso." };
+
+  const [mascota, planes] = await Promise.all([
+    supabase.from("pets").select("species").eq("id", petId).maybeSingle(),
+    supabase.from("care_plans").select("title").eq("pet_id", petId).eq("active", true),
+  ]);
+  if (!mascota.data || planes.error) {
+    return falla("No se pudo leer la mascota:", mascota.error ?? planes.error);
+  }
+  const plantillas = await supabase
+    .from("care_templates")
+    .select("*")
+    .eq("species", mascota.data.species)
+    .in("id", elegidas);
+  if (plantillas.error) return falla("No se pudieron leer las plantillas:", plantillas.error);
+
+  const hoy = await hoyDeLaPersona();
+  const puestos = new Set(planes.data.map((p) => p.title));
+  const errores: Record<string, string> = {};
+  const nuevos = plantillas.data
+    .filter((p) => !puestos.has(p.title))
+    .map((p) => {
+      const campo = `fecha-${p.id}`;
+      const fecha = String(formData.get(campo) ?? "");
+      if (!z.iso.date().safeParse(fecha).success || fecha < hoy) {
+        errores[campo] = "Elige hoy o una fecha futura.";
+      }
+      return {
+        pet_id: petId,
+        kind: p.kind,
+        title: p.title,
+        note: p.note,
+        repeat_every: p.repeat_every,
+        repeat_unit: p.repeat_unit,
+        repeat_from: p.repeat_from,
+        starts_on: fecha,
+      };
+    });
+  if (Object.keys(errores).length > 0) return { errores };
+
+  if (nuevos.length > 0) {
+    const { error } = await supabase.from("care_plans").insert(nuevos);
+    if (error) return falla("No se pudieron agregar los cuidados:", error, SIN_PERMISO);
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, ir: `/mascotas/${petId}` };
+}

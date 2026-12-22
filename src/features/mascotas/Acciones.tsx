@@ -54,7 +54,7 @@ function Borrar({
         <div className="flex flex-col gap-4">
           <p>{detalle}</p>
           <FormMessage>{mensaje}</FormMessage>
-          <Button className="bg-danger" disabled={ocupado} onClick={() => ejecutar(accion)}>
+          <Button className="bg-danger! hover:bg-danger/90!" disabled={ocupado} onClick={() => ejecutar(accion)}>
             {ocupado ? "Borrando…" : "Sí, borrar"}
           </Button>
         </div>

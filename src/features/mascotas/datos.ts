@@ -3,7 +3,7 @@ import { cache } from "react";
 import { z } from "zod";
 import { hoyEn } from "@/lib/fechas";
 import { requireUser } from "@/lib/supabase/server";
-import type { Rol } from "./modelo";
+import type { Mascota, Rol } from "./modelo";
 
 const UNA_HORA = 60 * 60;
 
@@ -133,4 +133,15 @@ export async function leerAutores(ids: (string | null)[]) {
     for (const p of perfiles) nombres.set(p.id, p.display_name || "Sin nombre");
   }
   return (id: string | null) => (id && nombres.get(id)) || "Exmiembro";
+}
+
+/** Plantillas de la especie y los títulos que la mascota ya tiene activos. */
+export async function leerPlantillas(petId: string, especie: Mascota["species"]) {
+  const { supabase } = await requireUser();
+  const [plantillas, planes] = await Promise.all([
+    supabase.from("care_templates").select("*").eq("species", especie).order("sort_order"),
+    supabase.from("care_plans").select("title").eq("pet_id", petId).eq("active", true),
+  ]);
+  const puestos = new Set(exigir(planes).map((p) => p.title));
+  return exigir(plantillas).map((p) => ({ ...p, puesta: puestos.has(p.title) }));
 }

@@ -6,6 +6,7 @@ type Tablas = Database["public"]["Tables"];
 export type Mascota = Tablas["pets"]["Row"];
 export type RegistroSalud = Tablas["health_records"]["Row"];
 export type Peso = Tablas["weights"]["Row"];
+export type Plantilla = Tablas["care_templates"]["Row"];
 export type Rol = Database["public"]["Enums"]["member_role"];
 
 export const ESPECIES = { dog: "Perro", cat: "Gato", other: "Otro" } as const;

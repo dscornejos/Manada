@@ -37,7 +37,7 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
     if (!resultado.id) return resultado;
     let conFoto = true;
     if (foto) {
-      // La mascota ya existe: si la foto falla, se avisa en su perfil.
+      // La mascota ya existe: si la foto falla, se avisa en el paso siguiente.
       try {
         const ruta = await subirArchivo(resultado.id, foto);
         conFoto = await guardarFoto(resultado.id, ruta);
@@ -47,7 +47,7 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
         conFoto = false;
       }
     }
-    router.replace(`/mascotas/${resultado.id}${conFoto ? "" : "?foto=error"}`);
+    router.replace(`/mascotas/${resultado.id}/plantillas${conFoto ? "" : "?foto=error"}`);
     return { ok: true };
   });
   const errores = estado.errores ?? {};
