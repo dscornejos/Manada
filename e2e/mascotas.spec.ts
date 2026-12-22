@@ -91,6 +91,7 @@ test("perfil, salud y peso con los tres roles", async ({ browser }) => {
 
   // Cuidados sugeridos: las de salud avisan que no están revisadas.
   await expect(ana).toHaveURL(/\/plantillas$/);
+  await expect(ana.getByText(/^Son solo ideas\..*no reemplazan a tu veterinario/)).toBeVisible();
   await expect(ana.getByText(/No revisada por un veterinario/).first()).toBeVisible();
   await ana.getByRole("checkbox", { name: "Vacuna antirrábica" }).check();
   await ana.getByRole("checkbox", { name: "Baño" }).check();

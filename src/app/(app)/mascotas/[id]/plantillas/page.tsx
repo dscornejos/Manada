@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { FormMessage } from "@/components/FormMessage";
 import { PageHeader } from "@/components/PageHeader";
+import { AVISO_PLANTILLAS } from "@/features/cuidados/plantillas";
 import { leerMascota, leerPlantillas } from "@/features/mascotas/datos";
 import { FormularioPlantillas } from "@/features/mascotas/FormularioPlantillas";
 import { hoyDeLosCuidados, puedeAgregar } from "@/features/mascotas/modelo";
@@ -46,6 +47,7 @@ export default async function PaginaPlantillas({
             <p className="text-muted">
               Elige lo que quieras recordar de {mascota.name}. Podrás cambiarlo después.
             </p>
+            <FormMessage tono="info">{AVISO_PLANTILLAS}</FormMessage>
             <FormularioPlantillas petId={id} plantillas={plantillas} hoy={hoy} />
           </>
         )}

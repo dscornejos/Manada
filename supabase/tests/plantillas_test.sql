@@ -20,6 +20,18 @@ select t.igual('salud sin revisión veterinaria',
       and reviewed_by_vet),
   0);
 
+-- El seed retira los nombres anteriores y avisa de no usar productos de perro en gatos
+insert into public.care_templates (species, kind, title) values ('dog', 'vaccine', 'Vacuna múltiple');
+\i ../seed.sql
+select t.igual('sin nombres anteriores',
+  (select count(*)::int from public.care_templates
+    where title in ('Vacuna múltiple', 'Vacuna triple felina')),
+  0);
+select t.igual('aviso de antipulgas en gatos',
+  (select count(*)::int from public.care_templates
+    where species = 'cat' and kind = 'antiparasitic' and note like 'Usa solo productos para gatos%'),
+  1);
+
 -- Cada plantilla con repetición tiene cantidad y unidad, y las de una vez no
 select t.igual('repetición completa',
   (select count(*)::int from public.care_templates
