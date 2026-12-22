@@ -193,6 +193,9 @@ test("una plantilla elegida en el perfil aparece en Hoy y se puede editar", asyn
   await page.goto("/hoy");
   await expect(marcar(page, "Baño")).toBeVisible();
   await page.getByRole("link", { name: "Ver todos los cuidados" }).click();
+  // En Hoy hay otro enlace "Baño": espera a salir de ahí.
+  await expect(page).toHaveURL(/\/cuidados$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Cuidados" })).toBeVisible();
   await page.getByRole("link", { name: "Baño" }).click();
   await expect(page.getByText("Cada 2 semanas", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Editar" }).click();
