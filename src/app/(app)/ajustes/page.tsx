@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Button } from "@/components/Button";
+import { ButtonLink } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { FormMessage } from "@/components/FormMessage";
 import { PageHeader } from "@/components/PageHeader";
+import { BotonCerrarSesion } from "@/features/avisos/BotonCerrarSesion";
 import { FormularioNombre } from "@/features/miembros/FormularioNombre";
 import { leerPerfil } from "@/features/miembros/perfil";
 import { requireUser } from "@/lib/supabase/server";
@@ -26,13 +27,17 @@ export default async function PaginaAjustes() {
       </Card>
 
       <section className="mt-8 flex flex-col items-start gap-3">
+        <h2>Tu celular</h2>
+        <p className="text-muted">Instala Manada, activa los avisos y elige a qué hora llegan.</p>
+        <ButtonLink href="/ajustes/avisos" variant="secondary">
+          Avisos e instalación
+        </ButtonLink>
+      </section>
+
+      <section className="mt-8 flex flex-col items-start gap-3">
         <h2>Tu cuenta</h2>
         {usuario.email && <p className="break-all text-muted">Entraste como {usuario.email}</p>}
-        <form action={cerrarSesion}>
-          <Button type="submit" variant="secondary">
-            Cerrar sesión
-          </Button>
-        </form>
+        <BotonCerrarSesion cerrarSesion={cerrarSesion} />
       </section>
     </>
   );
