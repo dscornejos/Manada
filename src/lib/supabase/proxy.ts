@@ -6,6 +6,7 @@ import type { Database } from "./database.types";
 const RUTAS_PRIVADAS = [
   "/hoy",
   "/calendario",
+  "/cuidados",
   "/mascotas",
   "/gastos",
   "/ajustes",
