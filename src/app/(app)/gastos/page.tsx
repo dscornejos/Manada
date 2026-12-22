@@ -75,7 +75,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
                   <Link
                     href={ruta(mes, m?.id)}
                     aria-current={activa ? "page" : undefined}
-                    className={buttonClass(activa ? "primary" : "secondary", "min-h-11 px-4")}
+                    className={buttonClass(activa ? "primary" : "secondary")}
                   >
                     {m?.nombre ?? "Todas"}
                   </Link>
@@ -87,7 +87,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
       )}
 
       <nav aria-label="Cambiar de mes" className="mb-4 flex items-center justify-between gap-2">
-        <Link href={ruta(mesVecino(mes, -1), elegida?.id)} className={buttonClass("quiet", "px-2")}>
+        <Link href={ruta(mesVecino(mes, -1), elegida?.id)} className={buttonClass("quiet")}>
           Anterior
         </Link>
         <h2 className="text-center">{nombreMes(mes)}</h2>
@@ -95,7 +95,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
           href={ruta(mesVecino(mes, 1), elegida?.id)}
           aria-hidden={mes === actual || undefined}
           tabIndex={mes === actual ? -1 : undefined}
-          className={cx(buttonClass("quiet", "px-2"), mes === actual && "invisible")}
+          className={cx(buttonClass("quiet"), mes === actual && "invisible")}
         >
           Siguiente
         </Link>

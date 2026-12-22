@@ -18,9 +18,9 @@ const CLAVES = Object.keys(CATEGORIAS) as [Categoria, ...Categoria[]];
 
 /** El monto que escribió la persona: "25", "25,50" o "1,234.50". null si no se entiende. */
 export function leerMonto(texto: string): number | null {
-  const limpio = texto.replace(/\s|S\//g, "");
+  const limpio = texto.replace(/\s|S\/\.?/gi, "");
   let normalizado: string;
-  if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(limpio)) normalizado = limpio.replaceAll(",", "");
+  if (/^[1-9]\d{0,2}(,\d{3})+(\.\d{1,2})?$/.test(limpio)) normalizado = limpio.replaceAll(",", "");
   else if (/^\d+([.,]\d{1,2})?$/.test(limpio)) normalizado = limpio.replace(",", ".");
   else return null;
 

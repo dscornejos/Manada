@@ -12,7 +12,7 @@ export function BorrarGasto({ id }: { id: string }) {
 
   return (
     <>
-      <Button variant="quiet" className="self-start text-danger" onClick={() => setAbierto(true)}>
+      <Button variant="quiet" className="self-start text-danger!" onClick={() => setAbierto(true)}>
         Borrar gasto
       </Button>
       <Sheet open={abierto} onClose={() => setAbierto(false)} title="¿Borrar este gasto?">
