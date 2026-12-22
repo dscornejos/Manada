@@ -18,11 +18,14 @@ type Equipo = {
   instalada: boolean;
   permiso: NotificationPermission;
   endpoint: string | null;
+  /** La suscripción es de la clave actual; una anterior ya no recibe nada. */
+  claveVigente: boolean;
 };
 
 async function leerEquipo(): Promise<Equipo> {
   const soportado =
     "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const suscripcion = soportado ? await suscripcionActual().catch(() => null) : null;
   return {
     soportado,
     ios: esIOS(navigator.userAgent, navigator.maxTouchPoints),
@@ -30,12 +33,10 @@ async function leerEquipo(): Promise<Equipo> {
       window.matchMedia("(display-mode: standalone)").matches ||
       (navigator as { standalone?: boolean }).standalone === true,
     permiso: soportado ? Notification.permission : "default",
-    endpoint: soportado
-      ? await suscripcionActual().then(
-          (suscripcion) => suscripcion?.endpoint ?? null,
-          () => null,
-        )
-      : null,
+    endpoint: suscripcion?.endpoint ?? null,
+    claveVigente:
+      CLAVE !== "" &&
+      mismaClave(suscripcion?.options.applicationServerKey ?? null, claveEnBytes(CLAVE)),
   };
 }
 
@@ -120,7 +121,7 @@ export function PanelCelular({ dispositivos }: { dispositivos: Dispositivo[] }) 
   const estado = estadoAvisos({
     ...equipo,
     configurado: CLAVE !== "",
-    registrado: dispositivos.some((d) => d.endpoint === equipo.endpoint),
+    registrado: equipo.claveVigente && dispositivos.some((d) => d.endpoint === equipo.endpoint),
   });
 
   return (

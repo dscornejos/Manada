@@ -9,9 +9,11 @@ import { suscripcionActual } from "./navegador";
 async function olvidarEsteDispositivo() {
   const suscripcion = await suscripcionActual();
   if (!suscripcion) return;
-  // Primero en el navegador: aunque falle el servidor, ya no llega nada aquí.
-  await suscripcion.unsubscribe();
-  await quitarDispositivoPorEndpoint(suscripcion.endpoint);
+  // Las dos a la vez: si una falla, la otra igual corta los avisos aquí.
+  await Promise.allSettled([
+    suscripcion.unsubscribe(),
+    quitarDispositivoPorEndpoint(suscripcion.endpoint),
+  ]);
 }
 
 function Boton() {
