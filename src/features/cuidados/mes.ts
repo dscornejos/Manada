@@ -1,0 +1,58 @@
+import { sumarDias } from "@/lib/fechas";
+
+const MES = /^(20\d{2})-(0[1-9]|1[0-2])$/;
+
+/** El mes pedido en la URL, o el de `hoy` si no es válido. */
+export function mesValido(mes: unknown, hoy: string) {
+  return typeof mes === "string" && MES.test(mes) ? mes : hoy.slice(0, 7);
+}
+
+export function sumarMeses(mes: string, meses: number) {
+  const [anio, numero] = mes.split("-").map(Number);
+  const total = anio * 12 + numero - 1 + meses;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`;
+}
+
+/** Semanas completas, de lunes a domingo, que cubren el mes. */
+export function semanasDelMes(mes: string): string[][] {
+  const primero = `${mes}-01`;
+  const siguiente = `${sumarMeses(mes, 1)}-01`;
+  const [anio, numero] = mes.split("-").map(Number);
+  // 0 es lunes.
+  const diaDeSemana = (new Date(Date.UTC(anio, numero - 1, 1)).getUTCDay() + 6) % 7;
+  const semanas: string[][] = [];
+  for (let lunes = sumarDias(primero, -diaDeSemana); lunes < siguiente; lunes = sumarDias(lunes, 7)) {
+    semanas.push(Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i)));
+  }
+  return semanas;
+}
+
+type ConFecha = { due_on: string; due_time: string | null };
+
+/** Por día y hora; lo que no tiene hora va al final del día. */
+export function porFechaYHora(a: ConFecha, b: ConFecha) {
+  const clave = (e: ConFecha) => `${e.due_on} ${e.due_time ?? "99"}`;
+  return clave(a) < clave(b) ? -1 : clave(a) > clave(b) ? 1 : 0;
+}
+
+export function agrupar<T>(filas: T[], clave: (fila: T) => string) {
+  const grupos = new Map<string, T[]>();
+  for (const fila of filas) {
+    const grupo = grupos.get(clave(fila));
+    if (grupo) grupo.push(fila);
+    else grupos.set(clave(fila), [fila]);
+  }
+  return grupos;
+}
+
+export type FiltroPersona = "todas" | "nadie" | (string & {});
+
+/** Una persona ve lo que le toca y lo que hizo. "nadie": pendiente y sin responsable. */
+export function tocaA(
+  evento: { assigned_to: string | null; done_by: string | null; status: string },
+  persona: FiltroPersona,
+) {
+  if (persona === "todas") return true;
+  if (persona === "nadie") return evento.status === "pending" && !evento.assigned_to;
+  return evento.status === "pending" ? evento.assigned_to === persona : evento.done_by === persona;
+}

@@ -1,0 +1,87 @@
+"use client";
+
+import { useOptimistic, useTransition } from "react";
+import { cx } from "@/components/cx";
+import { marcarEvento, reabrirEvento } from "./acciones";
+import { useEjecutar } from "./Avisos";
+import type { Estado } from "./textos";
+
+const NOMBRE_ESTADO: Record<Estado, string> = {
+  pending: "Pendiente",
+  done: "Hecho",
+  skipped: "Omitido",
+};
+
+function Circulo({ estado }: { estado: Estado }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(
+        "flex size-7 shrink-0 items-center justify-center rounded-full border-2",
+        estado === "done" && "border-ink bg-ink text-on-primary",
+        estado === "skipped" && "border-field text-muted",
+        estado === "pending" && "border-field bg-surface",
+      )}
+    >
+      {estado !== "pending" && (
+        <svg viewBox="0 0 16 16" className="size-4">
+          <path
+            d={estado === "done" ? "m3 8.5 3 3 7-7" : "M4 8h8"}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+/** El círculo de cada cuidado: un toque lo marca y otro lo deshace. */
+export function Marca({
+  id,
+  estado,
+  nombre,
+  puedeCambiar,
+}: {
+  id: string;
+  estado: Estado;
+  /** Qué y de quién es: "Pastilla de Misha". */
+  nombre: string;
+  puedeCambiar: boolean;
+}) {
+  const ejecutar = useEjecutar();
+  const [guardando, iniciar] = useTransition();
+  const [visible, setVisible] = useOptimistic(estado);
+
+  if (!puedeCambiar) {
+    return (
+      <span className="flex size-11 shrink-0 items-center justify-center">
+        <Circulo estado={estado} />
+        <span className="sr-only">{NOMBRE_ESTADO[estado]}</span>
+      </span>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      aria-disabled={guardando}
+      aria-label={
+        visible === "pending" ? `Marcar como hecho: ${nombre}` : `${NOMBRE_ESTADO[visible]}. Deshacer: ${nombre}`
+      }
+      onClick={() => {
+        if (guardando) return;
+        iniciar(async () => {
+          setVisible(estado === "pending" ? "done" : "pending");
+          await ejecutar(() =>
+            estado === "pending" ? marcarEvento({ id, estado: "done" }) : reabrirEvento(id),
+          );
+        });
+      }}
+      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-ground"
+    >
+      <Circulo estado={visible} />
+    </button>
+  );
+}
