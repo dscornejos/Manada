@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { BottomNav } from "@/components/BottomNav";
+import { CapturaInstalacion } from "@/features/avisos/CapturaInstalacion";
 import { faltaNombre, leerPerfil } from "@/features/miembros/perfil";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -13,6 +14,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <BottomNav />
+      <CapturaInstalacion />
     </div>
   );
 }
