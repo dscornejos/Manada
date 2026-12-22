@@ -18,7 +18,7 @@ Lo que parezca útil pero no esté pedido se propone; no se construye.
 | Cuidados, Hoy y calendario | `src/features/cuidados` | `/hoy`, `/calendario`, `/cuidados/**` |
 | Invitaciones y roles | `src/features/miembros` | `/invitacion/[token]`, `/mascotas/[id]/personas` |
 | Gastos | `src/features/gastos` | `/gastos/**` |
-| Instalación y avisos | `src/features/avisos` | `/ajustes/avisos`, `public/sw.js` |
+| Instalación y avisos | `src/features/avisos` | `/ajustes/avisos`, `/api/recordatorios`, `public/sw.js` |
 
 - Las páginas en `src/app` solo cargan datos y componen piezas de su carpeta.
 - Trabaja en una rama propia y abre un pull request. No edites la carpeta de otra parte.
@@ -43,8 +43,8 @@ Lo que parezca útil pero no esté pedido se propone; no se construye.
 - Archivos: bucket privado `pets`, ruta `<pet_id>/<uuid>.<ext>`, siempre con URL firmada.
 - Errores propios (`last_owner`, `invitation_invalid`, `assignee_not_allowed`, `payer_not_member`,
   `not_latest_event`) llegan en `error.message`; tradúcelos a una frase que diga qué hacer.
-- La función interna `private.refresh_care_events()` debe correr cada noche. La programa la parte
-  de envío de recordatorios.
+- La función interna `private.refresh_care_events()` corre cada noche y los recordatorios, cada 15
+  minutos: son tareas de `pg_cron`. Ver `src/features/avisos/README.md`.
 
 ## Código
 

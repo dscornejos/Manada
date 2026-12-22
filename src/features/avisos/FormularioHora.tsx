@@ -16,7 +16,7 @@ export function FormularioHora({ hora, zona }: { hora: string; zona: string }) {
         name="hora"
         type="time"
         required
-        hint={`Según la hora de ${zona}.`}
+        hint={`Según la hora de ${zona}. Si el cuidado tiene su propia hora, ese día te avisamos a esa hora.`}
         defaultValue={estado.valor ?? hora}
         error={estado.error}
       />
