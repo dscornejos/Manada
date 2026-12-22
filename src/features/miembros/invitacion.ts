@@ -1,7 +1,7 @@
 import { createClient as crearCliente } from "@supabase/supabase-js";
 import { supabaseEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
-import { esCodigoDeInvitacion, type Rol } from "./roles";
+import { esCodigoDeInvitacion, esRutaDeArchivo, type Rol } from "./roles";
 
 export type VistaInvitacion =
   | { estado: "sin-configurar" }
@@ -34,7 +34,8 @@ export async function leerInvitacion(codigo: string): Promise<VistaInvitacion> {
 async function firmarFoto(ruta: string): Promise<string | null> {
   const env = supabaseEnv();
   const clave = process.env.SUPABASE_SECRET_KEY;
-  if (!env || !clave) return null;
+  // La clave secreta pasa por encima de los permisos: solo firma rutas con la forma exacta.
+  if (!env || !clave || !esRutaDeArchivo(ruta)) return null;
 
   const admin = crearCliente(env.url, clave, {
     auth: { persistSession: false, autoRefreshToken: false },

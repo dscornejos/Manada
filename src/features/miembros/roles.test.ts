@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   esCodigoDeInvitacion,
+  esRutaDeArchivo,
   esquemaRol,
   esquemaRolInvitable,
   mensajeDePersonas,
@@ -47,6 +48,16 @@ describe("esCodigoDeInvitacion", () => {
     expect(esCodigoDeInvitacion("0123456789abcdef".repeat(4))).toBe(true);
     expect(esCodigoDeInvitacion("0123456789abcdef".repeat(3))).toBe(false);
     expect(esCodigoDeInvitacion("../".repeat(20) + "abcd")).toBe(false);
+  });
+});
+
+describe("esRutaDeArchivo", () => {
+  const id = "0f8fad5b-d9cb-469f-a165-70867728950e";
+  it("acepta solo <pet_id>/<uuid>.<ext>", () => {
+    expect(esRutaDeArchivo(`${id}/${id}.jpg`)).toBe(true);
+    expect(esRutaDeArchivo(`${id}/../${id}/${id}.jpg`)).toBe(false);
+    expect(esRutaDeArchivo(`${id}/%2e%2e/${id}/${id}.jpg`)).toBe(false);
+    expect(esRutaDeArchivo(`${id}/${id}.svg`)).toBe(false);
   });
 });
 
