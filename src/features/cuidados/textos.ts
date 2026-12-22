@@ -1,27 +1,8 @@
 import { formatFecha, hoyEn, sumarDias } from "@/lib/fechas";
 import type { Enums } from "@/lib/supabase/database.types";
+import { textoRepeticion, type UnidadRepeticion } from "./plantillas";
 
-export type Tipo = Enums<"care_kind">;
-export type Unidad = Enums<"repeat_unit">;
 export type Estado = Enums<"care_status">;
-
-export const TIPOS: Record<Tipo, string> = {
-  vaccine: "Vacuna",
-  deworming: "Desparasitación",
-  antiparasitic: "Antipulgas y garrapatas",
-  medication: "Medicina",
-  vet_visit: "Visita al veterinario",
-  bath: "Baño",
-  grooming: "Peluquería",
-  other: "Otro",
-};
-
-export const UNIDADES: Record<Unidad, { uno: string; varios: string; todos: string }> = {
-  day: { uno: "día", varios: "días", todos: "Todos los días" },
-  week: { uno: "semana", varios: "semanas", todos: "Cada semana" },
-  month: { uno: "mes", varios: "meses", todos: "Cada mes" },
-  year: { uno: "año", varios: "años", todos: "Cada año" },
-};
 
 export const EXMIEMBRO = "Exmiembro";
 
@@ -76,18 +57,15 @@ export function cuando(fecha: string, hoy: string) {
 
 export type Regla = {
   repeat_every: number | null;
-  repeat_unit: Unidad | null;
+  repeat_unit: UnidadRepeticion | null;
   repeat_from: Enums<"repeat_from">;
   times: string[];
 };
 
-/** "Cada 3 meses, contando desde que se hace", "Todos los días a las 8:00 a. m.". */
+/** "Cada 3 meses, contando desde que se hace", "Cada día a las 8:00 a. m.". */
 export function describirRegla({ repeat_every, repeat_unit, repeat_from, times }: Regla) {
   const horas = times.length ? ` ${enLista(times.map(aLas))}` : "";
-  if (!repeat_every || !repeat_unit) return `Una sola vez${horas}`;
-  const unidad = UNIDADES[repeat_unit];
-  const cada = repeat_every === 1 ? unidad.todos : `Cada ${repeat_every} ${unidad.varios}`;
-  return `${cada}${horas}${repeat_from === "completed" ? ", contando desde que se hace" : ""}`;
+  return `${textoRepeticion(repeat_every, repeat_unit)}${horas}${repeat_from === "completed" ? ", contando desde que se hace" : ""}`;
 }
 
 export function describirAvisos(dias: number[]) {

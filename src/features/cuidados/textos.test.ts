@@ -48,7 +48,7 @@ it("describe la repetición", () => {
   expect(describirRegla({ ...base, times: [] })).toBe("Una sola vez");
   expect(
     plano(describirRegla({ ...base, repeat_every: 1, repeat_unit: "day", times: ["08:00:00", "20:00:00"] })),
-  ).toBe("Todos los días a las 8:00 a. m. y a las 8:00 p. m.");
+  ).toBe("Cada día a las 8:00 a. m. y a las 8:00 p. m.");
   expect(
     describirRegla({ ...base, repeat_every: 3, repeat_unit: "month", repeat_from: "completed", times: [] }),
   ).toBe("Cada 3 meses, contando desde que se hace");

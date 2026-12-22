@@ -98,7 +98,7 @@ test("crear un cuidado, marcarlo entre varias personas y deshacerlo", async ({ b
   await rosa.page.getByLabel("Cada", { exact: true }).fill("1");
   await rosa.page.getByRole("button", { name: "Crear cuidado" }).click();
   await expect(rosa.page.getByRole("heading", { level: 1, name: "Pastilla" })).toBeVisible();
-  await expect(rosa.page.getByText("Todos los días a las 8:00 a. m.")).toBeVisible();
+  await expect(rosa.page.getByText("Cada día a las 8:00 a. m.")).toBeVisible();
 
   // Rosa y Lucía ven a quién le toca; Lucía no puede marcar ni crear.
   await rosa.page.goto("/hoy");
@@ -180,6 +180,26 @@ test("lo atrasado, omitir, el responsable de una vez y el calendario", async ({ 
   await expect(rosa.page.getByRole("heading", { name: "Anota el primer cuidado" })).toBeVisible();
 
   for (const { errores } of [rosa, mateo, lucia]) expect(errores).toEqual([]);
+});
+
+test("una plantilla elegida en el perfil aparece en Hoy y se puede editar", async ({ browser }) => {
+  const { page, supabase, errores } = await persona(browser, "Rosa");
+  const { data: toby } = await supabase.rpc("create_pet", { p_name: "Toby", p_species: "dog" });
+  await page.goto(`/mascotas/${toby}/plantillas`);
+  await page.getByLabel("Baño", { exact: true }).check();
+  await page.getByRole("button", { name: "Agregar al calendario" }).click();
+  await expect(page).toHaveURL(new RegExp(`/mascotas/${toby}$`));
+
+  await page.goto("/hoy");
+  await expect(marcar(page, "Baño")).toBeVisible();
+  await page.getByRole("link", { name: "Ver todos los cuidados" }).click();
+  await page.getByRole("link", { name: "Baño" }).click();
+  await expect(page.getByText("Cada 2 semanas", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Editar" }).click();
+  await page.getByLabel("Cada", { exact: true }).fill("3");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Cada 3 semanas", { exact: true })).toBeVisible();
+  expect(errores).toEqual([]);
 });
 
 test("nadie de fuera ve un cuidado ajeno", async ({ browser }) => {

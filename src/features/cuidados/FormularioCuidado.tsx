@@ -6,18 +6,19 @@ import { Field, SelectField, TextareaField } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
 import { guardarPlan } from "./acciones";
 import { MAXIMO_AVISOS, MAXIMO_HORAS } from "./esquema";
-import { describirAvisos, TIPOS, UNIDADES, type Tipo, type Unidad } from "./textos";
+import { ETIQUETA_TIPO, type TipoCuidado, type UnidadRepeticion } from "./plantillas";
+import { describirAvisos } from "./textos";
 
 export type ValoresPlan = {
   pet_id: string;
-  kind: Tipo | "";
+  kind: TipoCuidado | "";
   title: string;
   note: string;
   starts_on: string;
   times: string[];
   repite: "no" | "si";
   repeat_every: string;
-  repeat_unit: Unidad;
+  repeat_unit: UnidadRepeticion;
   repeat_from: "scheduled" | "completed";
   ends_on: string;
   remind_days_before: number[];
@@ -31,6 +32,13 @@ type MascotaDelFormulario = {
 };
 
 const AVISOS = [0, 1, 2, 7, 15];
+
+const UNIDADES: Record<UnidadRepeticion, [uno: string, varios: string]> = {
+  day: ["día", "días"],
+  week: ["semana", "semanas"],
+  month: ["mes", "meses"],
+  year: ["año", "años"],
+};
 
 function Grupo({
   titulo,
@@ -161,17 +169,17 @@ export function FormularioCuidado({
         name="kind"
         value={v.kind}
         onChange={(e) => {
-          const kind = e.target.value as Tipo | "";
-          const nombreDeTipo = v.kind !== "" && v.title === TIPOS[v.kind];
+          const kind = e.target.value as TipoCuidado | "";
+          const nombreDeTipo = v.kind !== "" && v.title === ETIQUETA_TIPO[v.kind];
           // Propone el nombre, sin pisar lo que la persona escribió.
           const proponer = kind !== "" && kind !== "other" && (v.title.trim() === "" || nombreDeTipo);
-          cambiar({ kind, ...(proponer && { title: TIPOS[kind] }) });
+          cambiar({ kind, ...(proponer && { title: ETIQUETA_TIPO[kind] }) });
         }}
         error={errores.kind}
         required
       >
         <option value="">Elige un tipo</option>
-        {Object.entries(TIPOS).map(([valor, nombre]) => (
+        {Object.entries(ETIQUETA_TIPO).map(([valor, nombre]) => (
           <option key={valor} value={valor}>
             {nombre}
           </option>
@@ -223,9 +231,9 @@ export function FormularioCuidado({
             label="Unidad"
             name="repeat_unit"
             value={v.repeat_unit}
-            onChange={(e) => cambiar({ repeat_unit: e.target.value as Unidad })}
+            onChange={(e) => cambiar({ repeat_unit: e.target.value as UnidadRepeticion })}
           >
-            {Object.entries(UNIDADES).map(([valor, { uno, varios }]) => (
+            {Object.entries(UNIDADES).map(([valor, [uno, varios]]) => (
               <option key={valor} value={valor}>
                 {v.repeat_every === "1" ? uno : varios}
               </option>

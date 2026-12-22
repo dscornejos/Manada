@@ -6,7 +6,8 @@ import { AccionesPlan } from "./AccionesPlan";
 import { LIMITE_HISTORIAL, puedeEditar, type Contexto, type Evento, type Mascota, type Plan } from "./datos";
 import { FilaEvento } from "./FilaEvento";
 import { Dato } from "./Piezas";
-import { describirAvisos, describirRegla, mayuscula, nombrar, TIPOS } from "./textos";
+import { ETIQUETA_TIPO } from "./plantillas";
+import { describirAvisos, describirRegla, mayuscula, nombrar } from "./textos";
 
 function Veces({ id, titulo, eventos, ctx }: { id: string; titulo: string; eventos: Evento[]; ctx: Contexto }) {
   if (!eventos.length) return null;
@@ -45,7 +46,7 @@ export function DetallePlan({
       <div>
         <CollarHeader {...mascota} />
         <dl className="mt-2 divide-y divide-line rounded-list bg-surface">
-          <Dato nombre="Tipo">{TIPOS[plan.kind]}</Dato>
+          <Dato nombre="Tipo">{ETIQUETA_TIPO[plan.kind]}</Dato>
           <Dato nombre="Cuándo">{describirRegla(plan)}</Dato>
           <Dato nombre={plan.repeat_every ? "Primera fecha" : "Fecha"}>{formatFecha(plan.starts_on)}</Dato>
           {plan.ends_on && <Dato nombre="Última fecha">{formatFecha(plan.ends_on)}</Dato>}
