@@ -1,0 +1,230 @@
+import { createServerClient } from "@supabase/ssr";
+import { expect, test, type Browser, type Page } from "@playwright/test";
+import { hoyEn, sumarDias } from "../src/lib/fechas";
+import type { Database } from "../src/lib/supabase/database.types";
+
+// Necesita el Supabase local (ver AGENTS.md); sin él, se omite.
+const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const LOCAL = /^http:\/\/(127\.0\.0\.1|localhost):54321/.test(URL_BASE);
+const CORREOS = "http://127.0.0.1:54324/api/v1";
+const HOY = hoyEn("America/Lima");
+
+test.skip(!LOCAL, "Falta el Supabase local");
+
+/** Crea una cuenta y deja su sesión en las cookies de un navegador nuevo. */
+async function persona(browser: Browser, nombre: string) {
+  const correo = `${crypto.randomUUID()}@example.com`;
+  const cookies = new Map<string, string>();
+  const supabase = createServerClient<Database>(
+    URL_BASE,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll: () => [...cookies].map(([name, value]) => ({ name, value })),
+        setAll: (nuevas) => nuevas.forEach(({ name, value }) => cookies.set(name, value)),
+      },
+    },
+  );
+  const envio = await supabase.auth.signInWithOtp({ email: correo });
+  expect(envio.error).toBeNull();
+
+  let token = "";
+  await expect(async () => {
+    const lista = await (await fetch(`${CORREOS}/search?query=to:${correo}`)).json();
+    const mensaje = await (await fetch(`${CORREOS}/message/${lista.messages[0].ID}`)).json();
+    token = /\b\d{6}\b/.exec(mensaje.Text)![0];
+  }).toPass({ timeout: 10_000 });
+
+  const { data, error } = await supabase.auth.verifyOtp({ email: correo, token, type: "email" });
+  expect(error).toBeNull();
+  const id = data.user!.id;
+  await supabase.from("profiles").update({ display_name: nombre }).eq("id", id);
+
+  const contexto = await browser.newContext();
+  await contexto.addCookies(
+    [...cookies].map(([name, value]) => ({ name, value, domain: "localhost", path: "/" })),
+  );
+  const page = await contexto.newPage();
+  const errores: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errores.push(m.text()));
+  page.on("pageerror", (e) => errores.push(e.message));
+  return { id, supabase, page, errores };
+}
+
+/** Rosa es dueña, Mateo cuida y Lucía solo mira. */
+async function familia(browser: Browser) {
+  const [rosa, mateo, lucia] = await Promise.all(
+    ["Rosa", "Mateo", "Lucía"].map((nombre) => persona(browser, nombre)),
+  );
+  const { data: toby } = await rosa.supabase.rpc("create_pet", {
+    p_name: "Toby",
+    p_species: "dog",
+    p_collar_color: "mostaza",
+  });
+  for (const [quien, rol] of [[mateo, "caregiver"], [lucia, "viewer"]] as const) {
+    const { data } = await rosa.supabase.rpc("create_invitation", { p_pet_id: toby!, p_role: rol });
+    const { error } = await quien.supabase.rpc("accept_invitation", { p_token: data![0].token });
+    expect(error).toBeNull();
+  }
+  return { rosa, mateo, lucia, toby: toby! };
+}
+
+const marcar = (page: Page, que: string) =>
+  page.getByRole("button", { name: `Marcar como hecho: ${que} de Toby` });
+
+test("crear un cuidado, marcarlo entre varias personas y deshacerlo", async ({ browser }) => {
+  const { rosa, mateo, lucia } = await familia(browser);
+
+  await rosa.page.goto("/hoy");
+  await rosa.page.getByRole("link", { name: "Nuevo cuidado" }).click();
+  await rosa.page.getByLabel("Tipo de cuidado").selectOption("medication");
+  await expect(rosa.page.getByLabel("Qué hay que hacer")).toHaveValue("Medicina");
+  await rosa.page.getByLabel("Qué hay que hacer").fill("");
+  await rosa.page.getByLabel("Sí, se repite").check();
+  await rosa.page.getByLabel("Cada", { exact: true }).fill("0");
+  await rosa.page.getByLabel("Unidad").selectOption("day");
+  await rosa.page.getByLabel("Hora", { exact: true }).fill("08:00");
+  await rosa.page.getByLabel("Quién se encarga").selectOption({ label: "Mateo" });
+  await rosa.page.getByRole("button", { name: "Crear cuidado" }).click();
+
+  // Un error conserva lo escrito y lleva el foco al primer campo por corregir.
+  await expect(rosa.page.getByText("Escribe qué hay que hacer.")).toBeVisible();
+  await expect(rosa.page.getByLabel("Qué hay que hacer")).toBeFocused();
+  await expect(rosa.page.getByLabel("Tipo de cuidado")).toHaveValue("medication");
+  await expect(rosa.page.getByLabel("Unidad")).toHaveValue("day");
+  await expect(rosa.page.getByLabel("Quién se encarga")).toHaveValue(mateo.id);
+
+  await rosa.page.getByLabel("Qué hay que hacer").fill("Pastilla");
+  await rosa.page.getByLabel("Cada", { exact: true }).fill("1");
+  await rosa.page.getByRole("button", { name: "Crear cuidado" }).click();
+  await expect(rosa.page.getByRole("heading", { level: 1, name: "Pastilla" })).toBeVisible();
+  await expect(rosa.page.getByText("Cada día a las 8:00 a. m.")).toBeVisible();
+
+  // Rosa y Lucía ven a quién le toca; Lucía no puede marcar ni crear.
+  await rosa.page.goto("/hoy");
+  await expect(rosa.page.getByText("Le toca a Mateo a las 8:00 a. m.").first()).toBeVisible();
+  await lucia.page.goto("/hoy");
+  await expect(lucia.page.getByRole("link", { name: "Pastilla" }).first()).toBeVisible();
+  await expect(lucia.page.getByRole("button", { name: /Marcar/ })).toHaveCount(0);
+  await expect(lucia.page.getByRole("link", { name: "Nuevo cuidado" })).toHaveCount(0);
+  await lucia.page.goto("/cuidados/nuevo");
+  await expect(lucia.page).toHaveURL(/\/hoy$/);
+
+  // Mateo lo marca. Rosa, con la pantalla vieja, se entera de quién fue.
+  await mateo.page.goto("/hoy");
+  await expect(mateo.page.getByText("Te toca a ti a las 8:00 a. m.").first()).toBeVisible();
+  await marcar(mateo.page, "Pastilla").first().click();
+  await expect(mateo.page.getByText("Marcado como hecho.")).toBeVisible();
+  await expect(mateo.page.getByText(/^Lo hiciste tú a las?/)).toBeVisible();
+  await marcar(rosa.page, "Pastilla").first().click();
+  await expect(rosa.page.getByText(/^Ya estaba marcado\. Lo hizo Mateo/)).toBeVisible();
+
+  await mateo.page.getByRole("button", { name: "Hecho. Deshacer: Pastilla de Toby" }).click();
+  await expect(mateo.page.getByText("Volvió a quedar pendiente.")).toBeVisible();
+
+  for (const { errores } of [rosa, mateo, lucia]) expect(errores).toEqual([]);
+});
+
+test("lo atrasado, omitir, el responsable de una vez y el calendario", async ({ browser }) => {
+  const { rosa, mateo, lucia, toby } = await familia(browser);
+  const { data: bano } = await rosa.supabase
+    .from("care_plans")
+    .insert({
+      pet_id: toby,
+      kind: "bath",
+      title: "Baño",
+      starts_on: sumarDias(HOY, -2),
+      repeat_every: 15,
+      repeat_unit: "day",
+      repeat_from: "completed",
+    })
+    .select("id")
+    .single();
+
+  await mateo.page.goto("/hoy");
+  const atrasado = mateo.page.getByRole("region", { name: "Atrasado" });
+  await atrasado.getByRole("link", { name: "Baño" }).click();
+  await mateo.page.getByLabel("Quién se encarga esta vez").selectOption({ label: "Mateo" });
+  await expect(mateo.page.getByText("Te toca a ti", { exact: true })).toBeVisible();
+  await mateo.page.getByLabel("Nota de esta vez").fill("Se escondió");
+  await mateo.page.getByRole("button", { name: "Omitir esta vez" }).click();
+  await expect(mateo.page.getByText(/^Lo omitiste tú/)).toBeVisible();
+  await expect(mateo.page.getByText("Se escondió")).toBeVisible();
+
+  // Omitir cuenta desde la fecha programada; deshacer lo deja como estaba.
+  await rosa.page.goto(`/calendario?mes=${sumarDias(HOY, 13).slice(0, 7)}&dia=${sumarDias(HOY, 13)}`);
+  await expect(rosa.page.getByRole("link", { name: "Baño" })).toBeVisible();
+  await rosa.page.getByLabel("Persona").selectOption({ label: "Mateo" });
+  await expect(rosa.page.getByText("No hay cuidados este día.")).toBeVisible();
+
+  await mateo.page.getByRole("button", { name: "Deshacer" }).click();
+  await mateo.page.goto("/hoy");
+  await marcar(mateo.page, "Baño").click();
+  await expect(mateo.page.getByRole("region", { name: "Atrasado" })).toHaveCount(0);
+  await expect(mateo.page.getByText(/^Lo hiciste tú a las?/)).toBeVisible();
+
+  // Terminar es de dueños y cuidadores; borrar, solo de dueños; Lucía solo mira.
+  await lucia.page.goto(`/cuidados/${bano!.id}`);
+  await expect(lucia.page.getByRole("heading", { name: "Historial" })).toBeVisible();
+  await expect(lucia.page.getByRole("link", { name: "Editar" })).toHaveCount(0);
+  await mateo.page.goto(`/cuidados/${bano!.id}`);
+  await expect(mateo.page.getByRole("button", { name: "Borrar" })).toHaveCount(0);
+  await mateo.page.getByRole("button", { name: "Terminar" }).click();
+  await mateo.page.getByRole("button", { name: "Terminar cuidado" }).click();
+  await expect(mateo.page.getByText("Este cuidado está terminado.")).toBeVisible();
+
+  await rosa.page.goto(`/cuidados/${bano!.id}`);
+  await rosa.page.getByRole("button", { name: "Borrar" }).click();
+  await rosa.page.getByRole("button", { name: "Borrar con su historial" }).click();
+  await expect(rosa.page).toHaveURL(/\/cuidados$/);
+  await expect(rosa.page.getByRole("heading", { name: "Anota el primer cuidado" })).toBeVisible();
+
+  for (const { errores } of [rosa, mateo, lucia]) expect(errores).toEqual([]);
+});
+
+test("una plantilla elegida en el perfil aparece en Hoy y se puede editar", async ({ browser }) => {
+  const { page, supabase, errores } = await persona(browser, "Rosa");
+  const { data: toby } = await supabase.rpc("create_pet", { p_name: "Toby", p_species: "dog" });
+  await page.goto(`/mascotas/${toby}/plantillas`);
+  await page.getByLabel("Baño", { exact: true }).check();
+  await page.getByRole("button", { name: "Agregar al calendario" }).click();
+  await expect(page).toHaveURL(new RegExp(`/mascotas/${toby}$`));
+
+  await page.goto("/hoy");
+  await expect(marcar(page, "Baño")).toBeVisible();
+  await page.getByRole("link", { name: "Ver todos los cuidados" }).click();
+  // En Hoy hay otro enlace "Baño": espera a salir de ahí.
+  await expect(page).toHaveURL(/\/cuidados$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Cuidados" })).toBeVisible();
+  await page.getByRole("link", { name: "Baño" }).click();
+  await expect(page.getByText("Cada 2 semanas", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Editar" }).click();
+  await page.getByLabel("Cada", { exact: true }).fill("3");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Cada 3 semanas", { exact: true })).toBeVisible();
+  expect(errores).toEqual([]);
+});
+
+test("nadie de fuera ve un cuidado ajeno", async ({ browser }) => {
+  const [rosa, extrana] = await Promise.all([persona(browser, "Rosa"), persona(browser, "Eva")]);
+  const { data: pet } = await rosa.supabase.rpc("create_pet", { p_name: "Toby", p_species: "dog" });
+  const { data: plan } = await rosa.supabase
+    .from("care_plans")
+    .insert({ pet_id: pet!, kind: "bath", title: "Baño secreto", starts_on: HOY })
+    .select("id")
+    .single();
+  const { data: evento } = await rosa.supabase.from("care_events").select("id").single();
+
+  for (const ruta of [
+    `/cuidados/${plan!.id}`,
+    `/cuidados/${plan!.id}/editar`,
+    `/cuidados/evento/${evento!.id}`,
+    "/cuidados/no-es-un-id",
+  ]) {
+    await extrana.page.goto(ruta);
+    await expect(extrana.page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(extrana.page.getByText("Baño secreto")).toHaveCount(0);
+  }
+  await extrana.page.goto("/hoy");
+  await expect(extrana.page.getByRole("heading", { name: "Primero, una mascota" })).toBeVisible();
+});
