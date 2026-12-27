@@ -16,6 +16,7 @@ import {
   puedeCorregir,
   totales,
 } from "@/features/gastos/logica";
+import { FormularioGasto } from "@/features/gastos/FormularioGasto";
 import { ResumenGastos } from "@/features/gastos/ResumenGastos";
 import { formatFecha } from "@/lib/fechas";
 import { formatSoles } from "@/lib/moneda";
@@ -55,16 +56,35 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
   );
   const suma = totales(gastos);
   const mascotaDe = new Map(mascotas.map((m) => [m.id, m]));
-  const anota = (elegida ? [elegida] : mascotas).some((m) => !m.archivada && puedeAgregar(m.rol));
-  const nuevo = elegida ? `/gastos/nuevo?mascota=${elegida.id}` : "/gastos/nuevo";
+  const opciones = mascotas.filter((m) => !m.archivada && puedeAgregar(m.rol));
+  const inicial = opciones.find((m) => m.id === elegida?.id) ?? opciones[0];
 
   return (
     <>
-      <PageHeader
-        title="Gastos"
-        action={anota && <ButtonLink href={nuevo}>Anotar gasto</ButtonLink>}
-      />
+      <PageHeader title="Gastos" />
 
+      {inicial && (
+        <section aria-labelledby="anotar" className="mb-10">
+          <h2 id="anotar" className="mb-4">
+            Anotar gasto
+          </h2>
+          <FormularioGasto
+            mascotas={opciones.map((m) => ({ id: m.id, nombre: m.nombre, pagadores: m.miembros }))}
+            inicial={{
+              mascota: inicial.id,
+              monto: "",
+              categoria: "",
+              fecha: hoy,
+              pagador: yo,
+              nota: "",
+            }}
+            yo={yo}
+            hoy={hoy}
+          />
+        </section>
+      )}
+
+      {inicial && <h2 className="mb-4">Lo que se gastó</h2>}
       {mascotas.length > 1 && (
         <nav aria-label="Filtrar por mascota" className="mb-4">
           <ul className="flex flex-wrap gap-2">
@@ -74,6 +94,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
                 <li key={m?.id ?? "todas"}>
                   <Link
                     href={ruta(mes, m?.id)}
+                    scroll={false}
                     aria-current={activa ? "page" : undefined}
                     className={buttonClass(activa ? "primary" : "secondary")}
                   >
@@ -87,12 +108,17 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
       )}
 
       <nav aria-label="Cambiar de mes" className="mb-4 flex items-center justify-between gap-2">
-        <Link href={ruta(mesVecino(mes, -1), elegida?.id)} className={buttonClass("quiet")}>
+        <Link
+          href={ruta(mesVecino(mes, -1), elegida?.id)}
+          scroll={false}
+          className={buttonClass("quiet")}
+        >
           Anterior
         </Link>
         <h2 className="text-center">{nombreMes(mes)}</h2>
         <Link
           href={ruta(mesVecino(mes, 1), elegida?.id)}
+          scroll={false}
           aria-hidden={mes === actual || undefined}
           tabIndex={mes === actual ? -1 : undefined}
           className={cx(buttonClass("quiet"), mes === actual && "invisible")}
@@ -102,10 +128,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
       </nav>
 
       {gastos.length === 0 ? (
-        <EmptyState
-          title="Sin gastos anotados"
-          action={anota && <ButtonLink href={nuevo}>Anotar gasto</ButtonLink>}
-        >
+        <EmptyState title="Sin gastos anotados">
           Aquí verás cuánto se gastó en comida, veterinario y lo demás, y quién lo pagó.
         </EmptyState>
       ) : (
