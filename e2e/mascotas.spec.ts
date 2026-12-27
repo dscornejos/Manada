@@ -83,6 +83,12 @@ test("perfil, salud y peso con los tres roles", async ({ browser }) => {
   await ana.getByRole("option", { name: "Golden retriever" }).click();
   await expect(raza).toHaveValue("Golden retriever");
   await expect(ana.getByRole("listbox")).toHaveCount(0);
+  await ana.getByLabel("Especie").selectOption("cat");
+  await raza.fill("");
+  await raza.pressSequentially("sia");
+  await ana.getByRole("option", { name: "Siamés" }).click();
+  await expect(raza).toHaveValue("Siamés");
+  await ana.getByLabel("Especie").selectOption("dog");
   await raza.fill("");
   await raza.pressSequentially("mes");
   await raza.press("ArrowDown");
