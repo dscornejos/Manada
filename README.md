@@ -45,7 +45,7 @@ Los correos con el código llegan a http://localhost:54324.
 src/
   app/
     (publico)/        portada, /entrar, /invitacion/[token]
-    (app)/            /hoy, /calendario, /mascotas, /gastos, /ajustes (con sesión)
+    (app)/            /hoy (calendario), /mascotas, /gastos, /ajustes (con sesión)
     bienvenida/       pide el nombre la primera vez
     auth/callback/    último paso del ingreso
     manifest.ts

@@ -8,16 +8,6 @@ import { cx } from "./cx";
 const SECCIONES: { href: string; texto: string; icono: ReactNode }[] = [
   {
     href: "/hoy",
-    texto: "Hoy",
-    icono: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="m8 12.5 3 3 5-6" />
-      </>
-    ),
-  },
-  {
-    href: "/calendario",
     texto: "Calendario",
     icono: (
       <>
