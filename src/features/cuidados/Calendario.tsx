@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { List } from "@/components/Card";
 import type { CollarColor } from "@/components/Collar";
 import { cx } from "@/components/cx";
 import { formatFecha, sumarDias } from "@/lib/fechas";
 import { agrupar, porFechaYHora, semanasDelMes, sumarMeses } from "./mes";
 import type { Contexto, Evento } from "./datos";
-import { FilaEvento } from "./FilaEvento";
 import { mayuscula } from "./textos";
 
 const DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
@@ -30,15 +28,14 @@ const LISTO: Record<CollarColor, string> = {
   naranja: "border-collar-naranja",
 };
 
-export type FiltrosCalendario = { mes: string; dia: string | null; mascota: string; persona: string };
+export type FiltrosCalendario = { mes: string; dia: string | null; persona: string };
 
 function enlace(filtros: FiltrosCalendario, cambios: Partial<FiltrosCalendario>) {
-  const { mes, dia, mascota, persona } = { ...filtros, ...cambios };
+  const { mes, dia, persona } = { ...filtros, ...cambios };
   const query = new URLSearchParams({ mes });
   if (dia) query.set("dia", dia);
-  if (mascota) query.set("mascota", mascota);
   if (persona !== "todas") query.set("persona", persona);
-  return `/calendario?${query}`;
+  return `/hoy?${query}`;
 }
 
 /** Una banda por mascota: llena si falta algo, solo el borde si ya está todo. */
@@ -87,10 +84,9 @@ export function Calendario({
   const nombreMes = mayuscula(`${formatFecha(`${mes}-01`, { month: "long" })} ${mes.slice(0, 4)}`);
   const flecha =
     "inline-flex min-h-11 min-w-11 items-center justify-center rounded-button px-2 underline underline-offset-4 hover:bg-ink/5";
-  const delDia = dia ? (porDia.get(dia) ?? []) : [];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3">
       <section aria-labelledby="mes" className="rounded-list bg-surface p-2">
         <div className="flex items-center justify-between gap-2 pb-1">
           <Link
@@ -114,7 +110,7 @@ export function Calendario({
           </Link>
         </div>
         <table className="w-full table-fixed border-separate border-spacing-0.5">
-          <caption className="sr-only">{nombreMes}. Elige un día para ver sus cuidados.</caption>
+          <caption className="sr-only">{nombreMes}. Elige un día para ver o agregar cuidados.</caption>
           <thead>
             <tr>
               {DIAS.map((nombre) => (
@@ -171,29 +167,6 @@ export function Calendario({
           Lo que se repite seguido aparece unos dos meses antes. Es posible que aquí falten fechas.
         </p>
       )}
-
-      <section aria-labelledby="dia-elegido">
-        <h2 id="dia-elegido" className="mb-2">
-          {dia
-            ? mayuscula(formatFecha(dia, { weekday: "long", day: "numeric", month: "long" }).replace(",", ""))
-            : "Ningún día elegido"}
-        </h2>
-        {delDia.length > 0 ? (
-          <List>
-            {delDia.map((e) => (
-              <FilaEvento key={e.id} evento={e} ctx={ctx} conCollar />
-            ))}
-          </List>
-        ) : (
-          <p className="text-muted">
-            {dia
-              ? "No hay cuidados este día."
-              : eventos.length
-                ? "Elige un día del mes para ver sus cuidados."
-                : "No hay cuidados este mes con estos filtros."}
-          </p>
-        )}
-      </section>
     </div>
   );
 }

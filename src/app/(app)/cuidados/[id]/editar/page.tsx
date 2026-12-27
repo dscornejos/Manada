@@ -22,7 +22,7 @@ export default async function PaginaEditarCuidado({ params }: PageProps<"/cuidad
       <PageHeader title={`Editar cuidado de ${mascota.nombre}`} />
       <FormularioCuidado
         planId={plan.id}
-        mascotas={[{ id: mascota.id, nombre: mascota.nombre, cuidadores: mascota.cuidadores }]}
+        mascotas={[mascota]}
         cancelar={`/cuidados/${plan.id}`}
         inicial={{
           pet_id: plan.pet_id,

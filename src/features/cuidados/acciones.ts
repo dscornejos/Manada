@@ -109,6 +109,7 @@ export async function guardarPlan(
   }
 
   revalidatePath(...TODO);
+  if (!planId && formData.get("volver") === "calendario") redirect(`/hoy?dia=${plan.data.starts_on}`);
   redirect(`/cuidados/${id}`);
 }
 

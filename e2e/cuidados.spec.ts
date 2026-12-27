@@ -76,8 +76,9 @@ test("crear un cuidado, marcarlo entre varias personas y deshacerlo", async ({ b
   const { rosa, mateo, lucia } = await familia(browser);
 
   await rosa.page.goto("/hoy");
-  await rosa.page.getByRole("link", { name: "Nuevo cuidado" }).click();
-  await rosa.page.getByLabel("Tipo de cuidado").selectOption("medication");
+  await rosa.page.getByRole("button", { name: "Agregar para Toby" }).click();
+  await rosa.page.getByRole("link", { name: "Medicina" }).click();
+  await expect(rosa.page.getByLabel("Tipo de cuidado")).toHaveValue("medication");
   await expect(rosa.page.getByLabel("Qué hay que hacer")).toHaveValue("Medicina");
   await rosa.page.getByLabel("Qué hay que hacer").fill("");
   await rosa.page.getByLabel("Sí, se repite").check();
@@ -97,6 +98,10 @@ test("crear un cuidado, marcarlo entre varias personas y deshacerlo", async ({ b
   await rosa.page.getByLabel("Qué hay que hacer").fill("Pastilla");
   await rosa.page.getByLabel("Cada", { exact: true }).fill("1");
   await rosa.page.getByRole("button", { name: "Crear cuidado" }).click();
+  // Vuelve al calendario, en el día del cuidado.
+  await expect(rosa.page).toHaveURL(new RegExp(`/hoy\\?dia=${HOY}$`));
+  await rosa.page.getByRole("region", { name: "Toby" }).getByRole("link", { name: "Pastilla" }).first().click();
+  await rosa.page.getByRole("link", { name: "Ver todas las fechas y el historial" }).click();
   await expect(rosa.page.getByRole("heading", { level: 1, name: "Pastilla" })).toBeVisible();
   await expect(rosa.page.getByText("Cada día a las 8:00 a. m.")).toBeVisible();
 
@@ -106,7 +111,7 @@ test("crear un cuidado, marcarlo entre varias personas y deshacerlo", async ({ b
   await lucia.page.goto("/hoy");
   await expect(lucia.page.getByRole("link", { name: "Pastilla" }).first()).toBeVisible();
   await expect(lucia.page.getByRole("button", { name: /Marcar/ })).toHaveCount(0);
-  await expect(lucia.page.getByRole("link", { name: "Nuevo cuidado" })).toHaveCount(0);
+  await expect(lucia.page.getByRole("button", { name: /Agregar/ })).toHaveCount(0);
   await lucia.page.goto("/cuidados/nuevo");
   await expect(lucia.page).toHaveURL(/\/hoy$/);
 
@@ -142,8 +147,9 @@ test("lo atrasado, omitir, el responsable de una vez y el calendario", async ({ 
     .single();
 
   await mateo.page.goto("/hoy");
-  const atrasado = mateo.page.getByRole("region", { name: "Atrasado" });
-  await atrasado.getByRole("link", { name: "Baño" }).click();
+  const deToby = mateo.page.getByRole("region", { name: "Toby" });
+  await expect(deToby.getByRole("heading", { name: "Atrasado" })).toBeVisible();
+  await deToby.getByRole("link", { name: "Baño" }).click();
   await mateo.page.getByLabel("Quién se encarga esta vez").selectOption({ label: "Mateo" });
   await expect(mateo.page.getByText("Te toca a ti", { exact: true })).toBeVisible();
   await mateo.page.getByLabel("Nota de esta vez").fill("Se escondió");
@@ -160,7 +166,7 @@ test("lo atrasado, omitir, el responsable de una vez y el calendario", async ({ 
   await mateo.page.getByRole("button", { name: "Deshacer" }).click();
   await mateo.page.goto("/hoy");
   await marcar(mateo.page, "Baño").click();
-  await expect(mateo.page.getByRole("region", { name: "Atrasado" })).toHaveCount(0);
+  await expect(mateo.page.getByRole("heading", { name: "Atrasado" })).toHaveCount(0);
   await expect(mateo.page.getByText(/^Lo hiciste tú a las?/)).toBeVisible();
 
   // Terminar es de dueños y cuidadores; borrar, solo de dueños; Lucía solo mira.
@@ -182,7 +188,54 @@ test("lo atrasado, omitir, el responsable de una vez y el calendario", async ({ 
   for (const { errores } of [rosa, mateo, lucia]) expect(errores).toEqual([]);
 });
 
-test("una plantilla elegida en el perfil aparece en Hoy y se puede editar", async ({ browser }) => {
+test("elegir un día y agregar una vacuna a una mascota por su nombre", async ({ browser }) => {
+  const { page, supabase, errores } = await persona(browser, "Rosa");
+  for (const [p_name, p_species] of [["Misha", "cat"], ["Toby", "dog"]] as const) {
+    await supabase.rpc("create_pet", { p_name, p_species });
+  }
+  const dia = sumarDias(HOY, 10);
+  const nombreDelDia = new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "long", timeZone: "UTC" }).format(
+    new Date(`${dia}T00:00:00Z`),
+  );
+
+  // El enlace viejo sigue sirviendo.
+  await page.goto(`/calendario?mes=${dia.slice(0, 7)}`);
+  await expect(page).toHaveURL(new RegExp(`/hoy\\?mes=${dia.slice(0, 7)}$`));
+  await page.getByRole("table").getByRole("link", { name: new RegExp(`\\b${nombreDelDia}: sin cuidados`) }).click();
+
+  // Cada mascota sale con su nombre, sin elegirla en una lista.
+  const misha = page.getByRole("region", { name: "Misha" });
+  const toby = page.getByRole("region", { name: "Toby" });
+  await expect(misha.getByText("No hay cuidados este día.")).toBeVisible();
+  await expect(toby.getByText("No hay cuidados este día.")).toBeVisible();
+  await expect(page.getByLabel("Mascota")).toHaveCount(0);
+
+  await misha.getByRole("button", { name: "Agregar para Misha" }).click();
+  await page.getByRole("link", { name: "Vacuna" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Nuevo cuidado" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Misha", exact: true })).toBeVisible();
+  await expect(page.getByLabel("Fecha", { exact: true })).toHaveValue(dia);
+  await expect(page.getByLabel("Qué hay que hacer")).toHaveValue("Vacuna");
+  await page.getByRole("button", { name: "Crear cuidado" }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/hoy\\?dia=${dia}$`));
+  await expect(misha.getByRole("link", { name: "Vacuna" })).toBeVisible();
+  await expect(toby.getByRole("link", { name: "Vacuna" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Volver a hoy" }).click();
+  await expect(page.getByRole("heading", { name: /^Hoy, / })).toBeVisible();
+
+  // Sin venir de una mascota, se elige por su nombre.
+  await page.goto("/cuidados/nuevo");
+  await page.getByRole("button", { name: "Crear cuidado" }).click();
+  await expect(page.getByText("Elige una mascota.")).toBeVisible();
+  await page.getByLabel("Toby").check();
+  await page.getByLabel("Tipo de cuidado").selectOption("bath");
+  await page.getByRole("button", { name: "Crear cuidado" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Baño" })).toBeVisible();
+  expect(errores).toEqual([]);
+});
+
+test("una plantilla elegida en el perfil aparece en el calendario y se puede editar", async ({ browser }) => {
   const { page, supabase, errores } = await persona(browser, "Rosa");
   const { data: toby } = await supabase.rpc("create_pet", { p_name: "Toby", p_species: "dog" });
   await page.goto(`/mascotas/${toby}/plantillas`);
@@ -193,7 +246,7 @@ test("una plantilla elegida en el perfil aparece en Hoy y se puede editar", asyn
   await page.goto("/hoy");
   await expect(marcar(page, "Baño")).toBeVisible();
   await page.getByRole("link", { name: "Ver todos los cuidados" }).click();
-  // En Hoy hay otro enlace "Baño": espera a salir de ahí.
+  // En el calendario hay otro enlace "Baño": espera a salir de ahí.
   await expect(page).toHaveURL(/\/cuidados$/);
   await expect(page.getByRole("heading", { level: 1, name: "Cuidados" })).toBeVisible();
   await page.getByRole("link", { name: "Baño" }).click();
