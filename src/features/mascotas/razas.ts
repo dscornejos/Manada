@@ -1,8 +1,10 @@
 /** Se ofrece aunque todavía no se haya escrito nada. */
 export const MESTIZO = "Mestizo";
 
-/** Cada raza de perro y las otras formas en que la gente la busca. */
-const RAZAS_DE_PERRO: [nombre: string, ...otros: string[]][] = [
+/** El nombre de una raza y las otras formas en que la gente la busca. */
+type Raza = [nombre: string, ...otros: string[]];
+
+const RAZAS_DE_PERRO: Raza[] = [
   [MESTIZO, "chusco", "criollo", "cruce", "mezcla", "sin raza", "callejero", "quiltro"],
   ["Affenpinscher"],
   ["Airedale terrier"],
@@ -119,6 +121,25 @@ const RAZAS_DE_PERRO: [nombre: string, ...otros: string[]][] = [
   ["Yorkshire terrier", "yorkie"],
 ];
 
+/** Solo las más comunes; las demás se escriben a mano. */
+const RAZAS_DE_GATO: Raza[] = [
+  [MESTIZO, "chusco", "criollo", "cruce", "sin raza", "callejero", "techero", "común", "doméstico"],
+  ["Abisinio"],
+  ["Angora turco"],
+  ["Azul ruso", "ruso azul"],
+  ["Bengalí", "bengala"],
+  ["Bosque de Noruega"],
+  ["Británico de pelo corto", "british shorthair"],
+  ["Esfinge", "sphynx", "gato sin pelo"],
+  ["Exótico de pelo corto"],
+  ["Himalayo"],
+  ["Maine coon"],
+  ["Persa"],
+  ["Ragdoll"],
+  ["Scottish fold", "escocés"],
+  ["Siamés"],
+];
+
 const MAXIMO = 6;
 
 /** Sin tildes ni mayúsculas, para que "doberman" encuentre "Dóberman". */
@@ -130,21 +151,27 @@ const simple = (texto: string) =>
     .trim()
     .replace(/[\s-]+/g, " ");
 
-const INDICE = RAZAS_DE_PERRO.map(([nombre, ...otros]) => ({
-  nombre,
-  clave: simple(nombre),
-  otros: otros.map(simple),
-}));
+const indice = (razas: Raza[]) =>
+  razas.map(([nombre, ...otros]) => ({ nombre, clave: simple(nombre), otros: otros.map(simple) }));
+
+/** Las especies que tienen sugerencias. */
+const INDICES = { dog: indice(RAZAS_DE_PERRO), cat: indice(RAZAS_DE_GATO) };
+export type EspecieConRazas = keyof typeof INDICES;
+
+export function tieneRazas(especie: string): especie is EspecieConRazas {
+  return Object.hasOwn(INDICES, especie);
+}
 
 /** Primero las que empiezan así; luego las que tienen una palabra que empieza así. */
-export function buscarRazas(texto: string): string[] {
+export function buscarRazas(texto: string, especie: EspecieConRazas): string[] {
   const buscado = simple(texto);
   if (!buscado) return [MESTIZO];
   const empieza = (clave: string) => clave.startsWith(buscado);
   const enPalabra = (clave: string) => clave.includes(` ${buscado}`);
-  const orden = (r: (typeof INDICE)[number]) =>
+  const orden = (r: (typeof INDICES)["dog"][number]) =>
     empieza(r.clave) ? 0 : r.otros.some(empieza) ? 1 : [r.clave, ...r.otros].some(enPalabra) ? 2 : 3;
-  return INDICE.map((r) => ({ nombre: r.nombre, orden: orden(r) }))
+  return INDICES[especie]
+    .map((r) => ({ nombre: r.nombre, orden: orden(r) }))
     .filter((r) => r.orden < 3)
     .sort((a, b) => a.orden - b.orden)
     .slice(0, MAXIMO)
@@ -159,5 +186,5 @@ export function conMayuscula(texto: string) {
 export function ordenarRaza(texto: string) {
   const limpio = texto.trim();
   const clave = simple(limpio);
-  return INDICE.find((r) => r.clave === clave)?.nombre ?? conMayuscula(limpio);
+  return [...INDICES.dog, ...INDICES.cat].find((r) => r.clave === clave)?.nombre ?? conMayuscula(limpio);
 }

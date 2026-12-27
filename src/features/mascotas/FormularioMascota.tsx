@@ -82,7 +82,7 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
           </option>
         ))}
       </SelectField>
-      <CampoRaza inicial={mascota?.breed ?? ""} esPerro={especie === "dog"} error={errores.breed} />
+      <CampoRaza inicial={mascota?.breed ?? ""} especie={especie} error={errores.breed} />
       <div className="flex flex-col gap-2">
         <Field
           label="Fecha de nacimiento (opcional)"

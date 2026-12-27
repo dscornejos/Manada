@@ -3,23 +3,24 @@
 import { useId, useState, type KeyboardEvent } from "react";
 import { cx } from "@/components/cx";
 import { Field } from "@/components/Field";
-import { buscarRazas, conMayuscula, ordenarRaza } from "./razas";
+import { buscarRazas, conMayuscula, ordenarRaza, tieneRazas } from "./razas";
 
-/** Sugiere razas de perro al escribir. Se puede dejar una que no esté en la lista. */
+/** Sugiere razas de perro o de gato al escribir. Se puede dejar una que no esté en la lista. */
 export function CampoRaza({
   inicial,
-  esPerro,
+  especie,
   error,
 }: {
   inicial: string;
-  esPerro: boolean;
+  especie: string;
   error?: string;
 }) {
   const id = useId();
   const [texto, setTexto] = useState(inicial);
   const [abierta, setAbierta] = useState(false);
   const [activa, setActiva] = useState(-1);
-  const opciones = esPerro ? buscarRazas(texto) : [];
+  const sugiere = tieneRazas(especie);
+  const opciones = tieneRazas(especie) ? buscarRazas(texto, especie) : [];
   const visible = abierta && opciones.length > 0;
 
   function cerrar() {
@@ -33,7 +34,7 @@ export function CampoRaza({
   }
 
   function alTeclear(evento: KeyboardEvent) {
-    if (evento.nativeEvent.isComposing || !esPerro) return;
+    if (evento.nativeEvent.isComposing || !sugiere) return;
     if (evento.key === "ArrowDown" || evento.key === "ArrowUp") {
       if (!opciones.length) return;
       evento.preventDefault();
@@ -67,7 +68,7 @@ export function CampoRaza({
         autoCapitalize="sentences"
         value={texto}
         error={error}
-        hint={esPerro ? "Escribe las primeras letras y elige. Si no tiene raza, pon Mestizo." : undefined}
+        hint={sugiere ? "Escribe las primeras letras y elige. Si no tiene raza, pon Mestizo." : undefined}
         onChange={(e) => {
           const { value, selectionStart } = e.target;
           // Al corregir en medio del texto, la mayúscula espera: cambiarla movería el cursor.
@@ -81,7 +82,7 @@ export function CampoRaza({
           cerrar();
         }}
         onKeyDown={alTeclear}
-        {...(esPerro && {
+        {...(sugiere && {
           role: "combobox",
           "aria-autocomplete": "list" as const,
           "aria-expanded": visible,
