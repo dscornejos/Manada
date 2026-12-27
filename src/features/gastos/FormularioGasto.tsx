@@ -54,24 +54,35 @@ export function FormularioGasto({
       {id ? (
         <input type="hidden" name="mascota" value={mascota} />
       ) : (
-        <SelectField
-          label="Mascota"
-          name="mascota"
-          value={mascota}
-          error={errores.mascota}
-          onChange={(e) => {
-            const nueva = e.target.value;
-            setMascota(nueva);
-            const hay = mascotas.find((m) => m.id === nueva)?.pagadores;
-            if (!hay?.some((p) => p.id === pagador)) setPagador(yo);
-          }}
-        >
-          {mascotas.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.nombre}
-            </option>
-          ))}
-        </SelectField>
+        <fieldset>
+          <legend className="mb-2 font-semibold">Mascota</legend>
+          <div className="flex flex-wrap gap-2">
+            {mascotas.map((m) => (
+              <label
+                key={m.id}
+                className="flex min-h-12 max-w-full cursor-pointer items-center gap-3 rounded-input border border-field bg-surface px-3 has-checked:border-2 has-checked:border-ink has-checked:font-bold"
+              >
+                <input
+                  type="radio"
+                  name="mascota"
+                  value={m.id}
+                  checked={mascota === m.id}
+                  onChange={() => {
+                    setMascota(m.id);
+                    if (!m.pagadores.some((p) => p.id === pagador)) setPagador(yo);
+                  }}
+                  className="size-4 shrink-0 accent-primary"
+                />
+                <span className="min-w-0 break-words">{m.nombre}</span>
+              </label>
+            ))}
+          </div>
+          {errores.mascota && (
+            <p role="alert" className="mt-1 text-sm font-semibold text-danger">
+              {errores.mascota}
+            </p>
+          )}
+        </fieldset>
       )}
       <Field
         label="Monto en soles"
