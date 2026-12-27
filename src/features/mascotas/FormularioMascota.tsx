@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Button } from "@/components/Button";
 import { COLORES_COLLAR } from "@/components/Collar";
 import { cx } from "@/components/cx";
@@ -8,6 +9,7 @@ import { Field, SelectField, TextareaField } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
 import { cambiarMascota, crearMascota, guardarFoto } from "./actions";
 import { archivoElegido, quitarSubido, subirArchivo } from "./archivos";
+import { CampoRaza } from "./CampoRaza";
 import { COLORES, ESPECIES, SEXOS, type Mascota } from "./modelo";
 import { useFormulario } from "./useFormulario";
 
@@ -50,6 +52,7 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
     router.replace(`/mascotas/${resultado.id}/plantillas${conFoto ? "" : "?foto=error"}`);
     return { ok: true };
   });
+  const [especie, setEspecie] = useState<string>(mascota?.species ?? "dog");
   const errores = estado.errores ?? {};
   // Tras crear, el botón sigue desactivado mientras se abre el perfil.
   const ocupado = enviando || (!mascota && estado.ok === true);
@@ -69,7 +72,8 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
         label="Especie"
         name="species"
         required
-        defaultValue={mascota?.species ?? "dog"}
+        value={especie}
+        onChange={(e) => setEspecie(e.target.value)}
         error={errores.species}
       >
         {Object.entries(ESPECIES).map(([valor, texto]) => (
@@ -78,14 +82,7 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
           </option>
         ))}
       </SelectField>
-      <Field
-        label="Raza (opcional)"
-        name="breed"
-        maxLength={80}
-        autoComplete="off"
-        defaultValue={mascota?.breed ?? ""}
-        error={errores.breed}
-      />
+      <CampoRaza inicial={mascota?.breed ?? ""} esPerro={especie === "dog"} error={errores.breed} />
       <div className="flex flex-col gap-2">
         <Field
           label="Fecha de nacimiento (opcional)"
