@@ -23,16 +23,21 @@ export function sumarMeses(mes: string, meses: number) {
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`;
 }
 
+/** Los siete días, de lunes a domingo, de la semana de `dia`. */
+export function semanaDe(dia: string): string[] {
+  // 0 es lunes.
+  const diaDeSemana = (new Date(`${dia}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const lunes = sumarDias(dia, -diaDeSemana);
+  return Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
+}
+
 /** Semanas completas, de lunes a domingo, que cubren el mes. */
 export function semanasDelMes(mes: string): string[][] {
   const primero = `${mes}-01`;
   const siguiente = `${sumarMeses(mes, 1)}-01`;
-  const [anio, numero] = mes.split("-").map(Number);
-  // 0 es lunes.
-  const diaDeSemana = (new Date(Date.UTC(anio, numero - 1, 1)).getUTCDay() + 6) % 7;
   const semanas: string[][] = [];
-  for (let lunes = sumarDias(primero, -diaDeSemana); lunes < siguiente; lunes = sumarDias(lunes, 7)) {
-    semanas.push(Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i)));
+  for (let semana = semanaDe(primero); semana[0] < siguiente; semana = semanaDe(sumarDias(semana[0], 7))) {
+    semanas.push(semana);
   }
   return semanas;
 }
@@ -43,6 +48,29 @@ type ConFecha = { due_on: string; due_time: string | null };
 export function porFechaYHora(a: ConFecha, b: ConFecha) {
   const clave = (e: ConFecha) => `${e.due_on} ${e.due_time ?? "99"}`;
   return clave(a) < clave(b) ? -1 : clave(a) > clave(b) ? 1 : 0;
+}
+
+/** Hasta esta hora, la dosis de anoche que sigue pendiente va antes que la de hoy. */
+const FIN_DE_LA_MADRUGADA = "06:00";
+
+/**
+ * La vez que toca ahora, entre las de un plan: la última que ya llegó o que ya se marcó. Si fue otro
+ * día y hoy hay una, la primera de hoy. Si aún no llega ninguna, la próxima. Una vez hecha también
+ * cuenta: quien abre el enlace ve quién la hizo, en vez de marcar la siguiente por error.
+ */
+export function laQueToca<T extends ConFecha & { status: string }>(eventos: T[], hoy: string, hora: string) {
+  const enOrden = [...eventos].sort(porFechaYHora);
+  // Una hora antes ya cuenta: la pastilla de las 8 se puede dar a las 7:15.
+  const limite = `${String(Number(hora.slice(0, 2)) + 1).padStart(2, "0")}${hora.slice(2)}`;
+  const llego = (e: T) =>
+    e.status !== "pending" ||
+    e.due_on < hoy ||
+    (e.due_on === hoy && (!e.due_time || e.due_time.slice(0, 5) <= limite));
+  const ultima = enOrden.findLast(llego);
+  if (!ultima) return enOrden[0];
+  const deAnoche = ultima.status === "pending" && hora < FIN_DE_LA_MADRUGADA;
+  if (ultima.due_on >= hoy || deAnoche) return ultima;
+  return enOrden.find((e) => e.due_on === hoy) ?? ultima;
 }
 
 export function agrupar<T>(filas: T[], clave: (fila: T) => string) {

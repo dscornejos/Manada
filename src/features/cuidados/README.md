@@ -7,7 +7,13 @@ Rutinas y cuidados: qué toca hoy, quién lo hizo y el calendario.
 | `/cuidados` | Todos los planes por mascota |
 | `/cuidados/nuevo?mascota=<id>&fecha=<día>&tipo=<tipo>` | Crear un plan. Todo es opcional; con `fecha`, al guardar vuelve a ese día |
 | `/cuidados/[id]` | Un plan: regla, atrasos, próximas veces e historial |
+| `/cuidados/[id]/toca` | Enlace fijo para el grupo de la familia: lleva a la vez que toca ahora |
 | `/cuidados/evento/[id]` | Una sola vez, lista para marcarla. Aquí deben llevar los recordatorios |
+
+`POST /api/cuidados/marcar` marca una vez desde el botón de una notificación (`public/sw.js`).
+
+Los enlaces para el grupo (`Compartir.tsx`) no dan permisos: quien los abre necesita su cuenta y ser
+dueño o cuidador para marcar.
 
 Al mirar hoy, cada mascota muestra también lo atrasado y los próximos 7 días.
 

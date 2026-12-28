@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ListRow } from "@/components/Card";
+import { Collar } from "@/components/Collar";
+import { Icono } from "@/components/Icono";
 import { puedeEditar, type Contexto, type Evento, type Mascota } from "./datos";
 import { Marca } from "./Marca";
 import { aLas, cuando, detalleConFecha, detalleEvento, mayuscula } from "./textos";
@@ -34,20 +36,22 @@ export function FilaEvento({
     <ListRow
       leading={
         esFuturo ? (
-          <span className="w-11 shrink-0" />
+          conFecha && <Collar {...mascota} size="sm" />
         ) : (
-          <Marca
-            id={evento.id}
-            estado={evento.status}
-            nombre={`${evento.plan.title} de ${mascota.nombre}`}
-            puedeCambiar={puedeCambiar(evento, mascota, ctx.yo)}
-          />
+          <span className="relative z-1 -ml-1.5 shrink-0">
+            <Marca
+              id={evento.id}
+              estado={evento.status}
+              nombre={`${evento.plan.title} de ${mascota.nombre}`}
+              puedeCambiar={puedeCambiar(evento, mascota, ctx.yo)}
+            />
+          </span>
         )
       }
       title={
         <Link
           href={`/cuidados/evento/${evento.id}`}
-          className="inline-block py-1 break-words underline-offset-4 hover:underline"
+          className="break-words -outline-offset-3 after:absolute after:inset-0 lg:hover:underline"
         >
           {fechaComoTitulo ? fecha : evento.plan.title}
         </Link>
@@ -57,6 +61,7 @@ export function FilaEvento({
           ? detalleEvento(pendiente ? { ...evento, due_time: null } : evento, ctx)
           : (conFecha ? detalleConFecha : detalleEvento)(evento, ctx)
       }
+      trailing={<Icono nombre="adelante" className="size-5 text-muted" />}
     />
   );
 }

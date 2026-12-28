@@ -1,13 +1,14 @@
 import { List } from "@/components/Card";
-import { CollarHeader } from "@/components/Collar";
+import { TarjetaMascota } from "@/components/Collar";
 import { FormMessage } from "@/components/FormMessage";
 import { formatFecha } from "@/lib/fechas";
 import { AccionesPlan } from "./AccionesPlan";
 import { LIMITE_HISTORIAL, puedeEditar, type Contexto, type Evento, type Mascota, type Plan } from "./datos";
+import { Compartir } from "./Compartir";
 import { FilaEvento } from "./FilaEvento";
 import { Dato } from "./Piezas";
 import { ETIQUETA_TIPO } from "./plantillas";
-import { describirAvisos, describirRegla, mayuscula, nombrar } from "./textos";
+import { describirAvisos, describirRegla, mayuscula, mensajeDePlan, nombrar } from "./textos";
 
 function Veces({ id, titulo, eventos, ctx }: { id: string; titulo: string; eventos: Evento[]; ctx: Contexto }) {
   if (!eventos.length) return null;
@@ -43,9 +44,8 @@ export function DetallePlan({
   const nada = !atrasados.length && !proximos.length && !historial.length;
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <CollarHeader {...mascota} />
-        <dl className="mt-2 divide-y divide-line rounded-list bg-surface">
+      <TarjetaMascota {...mascota}>
+        <dl className="mt-2 divide-y divide-line">
           <Dato nombre="Tipo">{ETIQUETA_TIPO[plan.kind]}</Dato>
           <Dato nombre="Cuándo">{describirRegla(plan)}</Dato>
           <Dato nombre={plan.repeat_every ? "Primera fecha" : "Fecha"}>{formatFecha(plan.starts_on)}</Dato>
@@ -56,7 +56,7 @@ export function DetallePlan({
           <Dato nombre="Avisos">{describirAvisos(plan.remind_days_before)}</Dato>
           {plan.note && <Dato nombre="Nota">{plan.note}</Dato>}
         </dl>
-      </div>
+      </TarjetaMascota>
 
       {!plan.active && <FormMessage tono="info">Este cuidado está terminado.</FormMessage>}
       {puedeEditar(mascota) && (
@@ -66,6 +66,17 @@ export function DetallePlan({
           activo={plan.active}
           puedeBorrar={mascota.rol === "owner"}
         />
+      )}
+
+      {plan.active && puedeEditar(mascota) && (
+        <div className="flex flex-col items-start gap-2">
+          <Compartir texto={mensajeDePlan(plan.title, mascota.nombre)} ruta={`/cuidados/${plan.id}/toca`}>
+            Compartir enlace fijo
+          </Compartir>
+          <p className="text-sm text-muted">
+            Siempre abre la vez que toca. Pégalo una sola vez en el grupo de la familia y fíjalo ahí.
+          </p>
+        </div>
       )}
 
       <Veces id="atrasadas" titulo="Atrasado" eventos={atrasados} ctx={ctx} />

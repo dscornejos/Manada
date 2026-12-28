@@ -8,6 +8,7 @@ import {
   detalleEvento,
   diaYHora,
   formatHora,
+  mensajeDeEvento,
 } from "./textos";
 
 /** Los espacios de "8:00 a. m." no se cortan; aquí se comparan como normales. */
@@ -103,5 +104,28 @@ describe("detalleEvento", () => {
         ),
       ),
     ).toBe("Mañana a las 8:00 a. m. Le toca a Rosa");
+  });
+});
+
+describe("mensajeDeEvento", () => {
+  const ctx = { yo: "u1", nombres: new Map([["u2", "Mateo"]]), hoy: "2026-12-28", timezone: "America/Lima" };
+  const evento = {
+    due_on: "2026-12-28",
+    due_time: null as string | null,
+    assigned_to: null as string | null,
+    status: "pending" as const,
+    done_by: null,
+    done_at: null,
+    plan: { title: "Pastilla" },
+  };
+
+  it("se entiende en el grupo sin abrir el enlace", () => {
+    expect(mensajeDeEvento(evento, "Misha", ctx)).toBe(
+      "Toca hoy: Pastilla de Misha. ¿Quién se encarga? Márcalo aquí:",
+    );
+    expect(
+      mensajeDeEvento({ ...evento, due_on: "2026-12-27", due_time: "20:00:00", assigned_to: "u2" }, "Misha", ctx)
+        .replaceAll("\u00a0", " "),
+    ).toBe("Tocaba ayer a las 8:00 p. m.: Pastilla de Misha. Se encarga Mateo. Márcalo aquí:");
   });
 });

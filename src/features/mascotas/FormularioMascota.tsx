@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BarraAccion } from "@/components/BarraAccion";
 import { Button } from "@/components/Button";
 import { COLORES_COLLAR } from "@/components/Collar";
 import { cx } from "@/components/cx";
@@ -179,9 +180,11 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
       <FormMessage>
         {estado.mensaje ?? (estado.errores ? "Revisa los campos marcados." : undefined)}
       </FormMessage>
-      <Button type="submit" disabled={!listo || ocupado}>
-        {ocupado ? "Guardando…" : mascota ? "Guardar cambios" : "Agregar mascota"}
-      </Button>
+      <BarraAccion>
+        <Button type="submit" className="flex-1 lg:flex-none" disabled={!listo || ocupado}>
+          {ocupado ? "Guardando…" : mascota ? "Guardar cambios" : "Agregar mascota"}
+        </Button>
+      </BarraAccion>
     </form>
   );
 }

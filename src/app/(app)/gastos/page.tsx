@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink, buttonClass } from "@/components/Button";
-import { List, ListRow } from "@/components/Card";
+import { Card, List, ListRow } from "@/components/Card";
 import { Collar } from "@/components/Collar";
 import { cx } from "@/components/cx";
 import { EmptyState } from "@/components/EmptyState";
+import { Icono } from "@/components/Icono";
 import { PageHeader } from "@/components/PageHeader";
 import { cargarContexto, cargarGastos, cargarNombres } from "@/features/gastos/datos";
 import {
@@ -17,11 +18,14 @@ import {
   totales,
 } from "@/features/gastos/logica";
 import { FormularioGasto } from "@/features/gastos/FormularioGasto";
-import { ResumenGastos } from "@/features/gastos/ResumenGastos";
+import { ResumenGastos, TotalDelMes } from "@/features/gastos/ResumenGastos";
 import { formatFecha } from "@/lib/fechas";
 import { formatSoles } from "@/lib/moneda";
 
 export const metadata: Metadata = { title: "Gastos" };
+
+const FLECHA =
+  "flex size-12 items-center justify-center rounded-full active:bg-ink/10 lg:hover:bg-ink/5";
 
 function ruta(mes: string, mascota?: string) {
   return `/gastos?${new URLSearchParams({ mes, ...(mascota && { mascota }) })}`;
@@ -38,7 +42,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
         <PageHeader title="Gastos" />
         <EmptyState
           title="Primero, tu mascota"
-          action={<ButtonLink href="/mascotas">Ir a Mascotas</ButtonLink>}
+          action={<ButtonLink href="/mascotas/nueva">Agregar mascota</ButtonLink>}
         >
           Los gastos se anotan por mascota. Agrega una o pide que te inviten.
         </EmptyState>
@@ -61,42 +65,63 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
 
   return (
     <>
-      <PageHeader title="Gastos" />
+      <PageHeader
+        title="Gastos"
+        action={
+          inicial && (
+            <Link href="#gastado" className="flex min-h-12 flex-col items-end justify-center">
+              <span className="text-sm text-muted">{nombreMes(mes)}</span>
+              <span className="font-heading text-xl leading-tight font-bold tabular-nums">
+                {formatSoles(suma.total)}
+              </span>
+              <span className="sr-only">Ver lo que se gastó</span>
+            </Link>
+          )
+        }
+      />
 
       {inicial && (
-        <section aria-labelledby="anotar" className="mb-10">
-          <h2 id="anotar" className="mb-4">
-            Anotar gasto
-          </h2>
-          <FormularioGasto
-            mascotas={opciones.map((m) => ({ id: m.id, nombre: m.nombre, pagadores: m.miembros }))}
-            inicial={{
-              mascota: inicial.id,
-              monto: "",
-              categoria: "",
-              fecha: hoy,
-              pagador: yo,
-              nota: "",
-            }}
-            yo={yo}
-            hoy={hoy}
-          />
+        <section id="anotar" aria-labelledby="anotar-titulo" className="mb-8">
+          <Card>
+            <h2 id="anotar-titulo" className="mb-3">
+              Anotar gasto
+            </h2>
+            <FormularioGasto
+              mascotas={opciones.map((m) => ({ id: m.id, nombre: m.nombre, pagadores: m.miembros }))}
+              inicial={{
+                mascota: inicial.id,
+                monto: "",
+                categoria: "",
+                fecha: hoy,
+                pagador: yo,
+                nota: "",
+              }}
+              yo={yo}
+              hoy={hoy}
+            />
+          </Card>
         </section>
       )}
 
-      {inicial && <h2 className="mb-4">Lo que se gastó</h2>}
+      <h2 id="gastado" className="mb-3">
+        Lo que se gastó
+      </h2>
       {mascotas.length > 1 && (
         <nav aria-label="Filtrar por mascota" className="mb-4">
-          <ul className="flex flex-wrap gap-2">
+          <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none]">
             {[undefined, ...mascotas].map((m) => {
               const activa = m?.id === elegida?.id;
               return (
-                <li key={m?.id ?? "todas"}>
+                <li key={m?.id ?? "todas"} className="shrink-0">
                   <Link
                     href={ruta(mes, m?.id)}
                     scroll={false}
                     aria-current={activa ? "page" : undefined}
-                    className={buttonClass(activa ? "primary" : "secondary")}
+                    className={cx(
+                      buttonClass(activa ? "primary" : "secondary"),
+                      "min-h-11! rounded-full!",
+                      !activa && "border-line!",
+                    )}
                   >
                     {m?.nombre ?? "Todas"}
                   </Link>
@@ -107,25 +132,29 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
         </nav>
       )}
 
-      <nav aria-label="Cambiar de mes" className="mb-4 flex items-center justify-between gap-2">
+      <nav aria-label="Cambiar de mes" className="flex items-center justify-between gap-2">
         <Link
           href={ruta(mesVecino(mes, -1), elegida?.id)}
           scroll={false}
-          className={buttonClass("quiet")}
+          aria-label="Anterior"
+          className={FLECHA}
         >
-          Anterior
+          <Icono nombre="atras" />
         </Link>
-        <h2 className="text-center">{nombreMes(mes)}</h2>
+        <h3 className="text-center">{nombreMes(mes)}</h3>
         <Link
           href={ruta(mesVecino(mes, 1), elegida?.id)}
           scroll={false}
+          aria-label="Siguiente"
           aria-hidden={mes === actual || undefined}
           tabIndex={mes === actual ? -1 : undefined}
-          className={cx(buttonClass("quiet"), mes === actual && "invisible")}
+          className={cx(FLECHA, mes === actual && "invisible")}
         >
-          Siguiente
+          <Icono nombre="adelante" />
         </Link>
       </nav>
+
+      <TotalDelMes total={suma.total} />
 
       {gastos.length === 0 ? (
         <EmptyState title="Sin gastos anotados">
@@ -134,7 +163,6 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
       ) : (
         <div className="flex flex-col gap-6">
           <ResumenGastos
-            total={suma.total}
             porCategoria={suma.porCategoria.map(([clave, monto]) => ({
               clave,
               monto,
@@ -147,7 +175,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
             }))}
           />
           <section>
-            <h2 className="mb-2">Detalle</h2>
+            <h3 className="mb-2">Detalle</h3>
             <List>
               {gastos.map((gasto) => {
                 const mascota = mascotaDe.get(gasto.pet_id)!;

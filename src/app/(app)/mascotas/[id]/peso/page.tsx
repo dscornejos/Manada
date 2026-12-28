@@ -7,7 +7,6 @@ import { hoyDeLaPersona, leerAutores, leerMascota, leerPesos } from "@/features/
 import { FormularioPeso } from "@/features/mascotas/FormularioPeso";
 import { cambio, formatKg } from "@/features/mascotas/formato";
 import { puedeAgregar, puedeCorregir } from "@/features/mascotas/modelo";
-import { Volver } from "@/features/mascotas/Volver";
 import { formatFecha } from "@/lib/fechas";
 
 export const metadata: Metadata = { title: "Peso" };
@@ -20,8 +19,7 @@ export default async function PaginaPeso({ params }: PageProps<"/mascotas/[id]/p
 
   return (
     <>
-      <Volver href={`/mascotas/${id}`}>{mascota.name}</Volver>
-      <PageHeader title="Peso" />
+      <PageHeader volver={{ href: `/mascotas/${id}`, texto: `Volver a ${mascota.name}` }} title="Peso" />
       <div className="flex flex-col gap-6">
         {puedeAgregar(rol) && (
           <Card>

@@ -28,7 +28,7 @@ export default async function PaginaEditarGasto({ params }: PageProps<"/gastos/[
   if (!puedeCorregir(mascota.rol, gasto.created_by, contexto.yo)) {
     return (
       <>
-        <PageHeader title="Editar gasto" />
+        <PageHeader volver={{ href: "/gastos", texto: "Volver a Gastos" }} title="Editar gasto" />
         <EmptyState
           title="No puedes cambiar este gasto"
           action={<ButtonLink href="/gastos">Ver los gastos</ButtonLink>}
@@ -48,7 +48,7 @@ export default async function PaginaEditarGasto({ params }: PageProps<"/gastos/[
 
   return (
     <>
-      <PageHeader title="Editar gasto" />
+      <PageHeader volver={{ href: "/gastos", texto: "Volver a Gastos" }} title="Editar gasto" />
       <p className="mb-4 text-muted">Gasto de {mascota.nombre}.</p>
       <div className="flex flex-col gap-6">
         <FormularioGasto

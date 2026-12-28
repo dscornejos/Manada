@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Card } from "@/components/Card";
+import { Card, FilaEnlace, List } from "@/components/Card";
 import { PageHeader } from "@/components/PageHeader";
 import { BorrarCuenta } from "@/features/cuenta/BorrarCuenta";
 import { leerReparto } from "@/features/cuenta/datos";
@@ -9,37 +8,34 @@ import { requireUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Borrar tu cuenta" };
 
-const ENLACE = "inline-flex min-h-11 items-center underline underline-offset-4";
-
 export default async function PaginaCuenta() {
   await requireUser();
   const { seBorran, siguen, faltaDueno } = await leerReparto();
 
   return (
     <>
-      <Link href="/ajustes" className={ENLACE}>
-        Volver a Ajustes
-      </Link>
-      <PageHeader title="Borrar tu cuenta" />
+      <PageHeader volver={{ href: "/ajustes", texto: "Volver a Ajustes" }} title="Borrar tu cuenta" />
 
       {faltaDueno.length > 0 ? (
-        <Card className="flex flex-col gap-3">
-          <h2>Antes, elige quién sigue a cargo</h2>
-          <p>
-            Eres la única persona dueña de {nombres(faltaDueno)}, y otras personas también
-            {faltaDueno.length === 1 ? " la cuidan" : " las cuidan"}. Haz dueño a alguien más, o
-            borra la mascota desde su perfil.
-          </p>
-          <ul>
+        <div className="flex flex-col gap-4">
+          <Card className="flex flex-col gap-3">
+            <h2>Antes, elige quién sigue a cargo</h2>
+            <p>
+              Eres la única persona dueña de {nombres(faltaDueno)}, y otras personas también
+              {faltaDueno.length === 1 ? " la cuidan" : " las cuidan"}. Haz dueño a alguien más, o
+              borra la mascota desde su perfil.
+            </p>
+          </Card>
+          <List>
             {faltaDueno.map((mascota) => (
-              <li key={mascota.id}>
-                <Link href={`/mascotas/${mascota.id}/personas`} className={ENLACE}>
-                  Elegir dueño para {mascota.nombre}
-                </Link>
-              </li>
+              <FilaEnlace
+                key={mascota.id}
+                href={`/mascotas/${mascota.id}/personas`}
+                title={`Elegir dueño para ${mascota.nombre}`}
+              />
             ))}
-          </ul>
-        </Card>
+          </List>
+        </div>
       ) : (
         <>
           <Card className="flex flex-col gap-3">

@@ -28,6 +28,8 @@ el servicio. Las variables `NEXT_PUBLIC_*` se incrustan al compilar.
 5. Authentication > Providers > Google: actívalo con las credenciales de Google Cloud.
 6. Para correos reales configura un SMTP propio; el de fábrica solo escribe a tu equipo.
 
+Para abrir la app a familias reales y medir si la usan, sigue [docs/piloto.md](docs/piloto.md).
+
 ### Supabase en tu computadora
 
 Con Docker encendido no necesitas un proyecto en la nube:

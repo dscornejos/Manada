@@ -1,9 +1,12 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { BarraAccion } from "@/components/BarraAccion";
 import { Button, ButtonLink } from "@/components/Button";
 import { Field, SelectField, TextareaField } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
+import { Pastilla } from "@/components/Pastilla";
+import { sinPerderPantalla } from "@/lib/envio";
 import { guardarGasto, type EstadoGasto } from "./actions";
 import type { Miembro } from "./datos";
 import { CATEGORIAS } from "./logica";
@@ -31,7 +34,12 @@ export function FormularioGasto({
   hoy: string;
 }) {
   const [estado, accion, guardando] = useActionState<EstadoGasto, FormData>(
-    guardarGasto.bind(null, id),
+    (anterior, datos) =>
+      sinPerderPantalla(() => guardarGasto(id, anterior, datos), {
+        guardados: anterior.guardados,
+        error:
+          "No pudimos confirmar que se guardó. Revisa tu conexión y mira la lista antes de intentarlo otra vez.",
+      }),
     {},
   );
   const [mascota, setMascota] = useState(inicial.mascota);
@@ -66,6 +74,18 @@ export function FormularioGasto({
       noValidate
       className="flex flex-col gap-4"
     >
+      <Field
+        key={`monto-${vez}`}
+        label="Monto en soles"
+        name="monto"
+        inputMode="decimal"
+        placeholder="0.00"
+        className="min-h-16 font-heading text-3xl! font-bold tabular-nums"
+        autoComplete="off"
+        required
+        defaultValue={inicial.monto}
+        error={errores.monto}
+      />
       {id ? (
         <input type="hidden" name="mascota" value={mascota} />
       ) : (
@@ -73,20 +93,15 @@ export function FormularioGasto({
           <legend className="mb-2 font-semibold">Mascota</legend>
           <div className="flex flex-wrap gap-2">
             {mascotas.map((m) => (
-              <label
+              <Pastilla
                 key={m.id}
-                className="flex min-h-12 max-w-full cursor-pointer items-center gap-3 rounded-input border border-field bg-surface px-3 has-checked:border-2 has-checked:border-ink has-checked:font-bold"
+                name="mascota"
+                value={m.id}
+                checked={mascota === m.id}
+                onChange={() => elegir(m.id)}
               >
-                <input
-                  type="radio"
-                  name="mascota"
-                  value={m.id}
-                  checked={mascota === m.id}
-                  onChange={() => elegir(m.id)}
-                  className="size-4 shrink-0 accent-primary"
-                />
-                <span className="min-w-0 break-words">{m.nombre}</span>
-              </label>
+                {m.nombre}
+              </Pastilla>
             ))}
           </div>
           {errores.mascota && (
@@ -96,16 +111,6 @@ export function FormularioGasto({
           )}
         </fieldset>
       )}
-      <Field
-        key={`monto-${vez}`}
-        label="Monto en soles"
-        name="monto"
-        inputMode="decimal"
-        autoComplete="off"
-        required
-        defaultValue={inicial.monto}
-        error={errores.monto}
-      />
       <SelectField
         key={`categoria-${vez}`}
         label="Categoría"
@@ -123,48 +128,56 @@ export function FormularioGasto({
           </option>
         ))}
       </SelectField>
-      <Field
-        key={`fecha-${vez}`}
-        label="Fecha"
-        name="fecha"
-        type="date"
-        required
-        min="2000-01-01"
-        max={hoy}
-        defaultValue={inicial.fecha}
-        error={errores.fecha}
-      />
-      <SelectField
-        label="Quién pagó"
-        name="pagador"
-        value={pagador}
-        onChange={(e) => setPagador(e.target.value)}
-        error={errores.pagador}
-      >
-        {pagadores.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.nombre}
-          </option>
-        ))}
-      </SelectField>
+      <div className="grid grid-cols-2 items-start gap-3">
+        <Field
+          key={`fecha-${vez}`}
+          label="Fecha"
+          name="fecha"
+          type="date"
+          required
+          min="2000-01-01"
+          max={hoy}
+          defaultValue={inicial.fecha}
+          error={errores.fecha}
+        />
+        <SelectField
+          label="Quién pagó"
+          name="pagador"
+          value={pagador}
+          onChange={(e) => setPagador(e.target.value)}
+          error={errores.pagador}
+        >
+          {pagadores.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.nombre}
+            </option>
+          ))}
+        </SelectField>
+      </div>
       <TextareaField
         key={`nota-${vez}`}
         label="Nota (opcional)"
         name="nota"
-        rows={3}
+        rows={2}
         maxLength={500}
         defaultValue={inicial.nota}
         error={errores.nota}
       />
       <FormMessage>{estado.error}</FormMessage>
       <FormMessage tono="ok">{estado.guardado}</FormMessage>
-      <Button type="submit" disabled={guardando}>
-        {guardando ? "Guardando…" : id ? "Guardar cambios" : "Guardar gasto"}
-      </Button>
-      {id && (
-        <ButtonLink href="/gastos" variant="quiet">
-          Cancelar
-        </ButtonLink>
+      {id ? (
+        <BarraAccion>
+          <Button type="submit" className="flex-1 lg:flex-none" disabled={guardando}>
+            {guardando ? "Guardando…" : "Guardar cambios"}
+          </Button>
+          <ButtonLink href="/gastos" variant="secondary">
+            Cancelar
+          </ButtonLink>
+        </BarraAccion>
+      ) : (
+        <Button type="submit" disabled={guardando}>
+          {guardando ? "Guardando…" : "Guardar gasto"}
+        </Button>
       )}
     </form>
   );

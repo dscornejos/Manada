@@ -5,7 +5,6 @@ import { BorrarRegistro } from "@/features/mascotas/Acciones";
 import { hoyDeLaPersona, leerMascota, leerRegistro } from "@/features/mascotas/datos";
 import { FormularioRegistro } from "@/features/mascotas/FormularioRegistro";
 import { puedeCorregir } from "@/features/mascotas/modelo";
-import { Volver } from "@/features/mascotas/Volver";
 
 export const metadata: Metadata = { title: "Editar registro de salud" };
 
@@ -20,8 +19,7 @@ export default async function PaginaEditarRegistro({
 
   return (
     <>
-      <Volver href={`/mascotas/${id}/salud`}>Salud</Volver>
-      <PageHeader title="Editar registro" />
+      <PageHeader volver={{ href: `/mascotas/${id}/salud`, texto: "Volver a Salud" }} title="Editar registro" />
       <FormularioRegistro petId={id} registro={registro} hoy={hoy} />
       <div className="mt-8">
         <BorrarRegistro petId={id} registroId={registro.id} />

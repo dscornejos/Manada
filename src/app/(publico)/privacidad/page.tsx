@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FormMessage } from "@/components/FormMessage";
-import { Logo } from "@/components/Logo";
+import { PageHeader } from "@/components/PageHeader";
 import { leerContacto } from "@/features/cuenta/contacto";
+import { getUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Privacidad",
@@ -25,8 +26,14 @@ function Lista({ children }: { children: ReactNode }) {
   return <ul className="flex list-disc flex-col gap-2 pl-5">{children}</ul>;
 }
 
-export default function PaginaPrivacidad() {
+export default async function PaginaPrivacidad() {
+  // En la app instalada no hay botón de atrás: la flecha regresa a donde estaba.
+  const volver = (await getUser())
+    ? { href: "/ajustes", texto: "Volver a Ajustes" }
+    : { href: "/", texto: "Volver al inicio" };
   const { responsable, correo } = leerContacto(process.env);
+  // El mismo servicio envía los códigos de ingreso y los recordatorios (ver docs/piloto.md).
+  const conCorreo = Boolean(process.env.SMTP_HOST?.trim());
   const contacto = correo && (
     <a href={`mailto:${correo}`} className={`${ENLACE} break-all`}>
       {correo}
@@ -34,11 +41,8 @@ export default function PaginaPrivacidad() {
   );
 
   return (
-    <main className="mx-auto w-full max-w-[40rem] px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
-      <Link href="/" className="inline-flex min-h-11 items-center">
-        <Logo />
-      </Link>
-      <h1 className="mt-8 mb-3">Tu privacidad en Manada</h1>
+    <main className="mx-auto w-full max-w-[40rem] px-4 pt-(--arriba) [--arriba:calc(0.75rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
+      <PageHeader volver={volver} title="Tu privacidad en Manada" />
       <p>
         Manada guarda lo necesario para que tu familia comparta el cuidado de sus mascotas. No
         vendemos tus datos, no mostramos publicidad y no los usamos para entrenar inteligencia
@@ -97,8 +101,15 @@ export default function PaginaPrivacidad() {
             vence a los 7 días.
           </li>
           <li>
+            Si un dueño crea el link del carné de vacunas, quien lo tenga ve sin cuenta el nombre, la
+            foto, el color de collar, la especie, la raza, el sexo, el nacimiento, las vacunas, las
+            desparasitaciones y sus próximas fechas. No ve notas, adjuntos, gastos ni personas. Ese link no vence: un
+            dueño puede desactivarlo cuando quiera.
+          </li>
+          <li>
             Quien administra Manada puede acceder a la base de datos, solo para mantener el
-            servicio o ayudarte.
+            servicio o ayudarte. También cuenta cuántas familias marcan cuidados cada semana, para
+            saber si la app sirve: ve totales, no lo que hizo cada persona.
           </li>
         </Lista>
       </Seccion>
@@ -112,6 +123,12 @@ export default function PaginaPrivacidad() {
           <li>Supabase: la base de datos, los archivos y el ingreso.</li>
           <li>Vercel: el sitio web.</li>
           <li>GitHub: las copias de seguridad, cifradas.</li>
+          {conCorreo && (
+            <li>
+              Un servicio de correo: tu código de ingreso y, si no te llegan avisos al celular, tus
+              recordatorios.
+            </li>
+          )}
           <li>
             Google, si entras con tu cuenta de Google; y el servicio de avisos de tu navegador, si
             los activas.

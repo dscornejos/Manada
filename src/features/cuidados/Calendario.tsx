@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { CollarColor } from "@/components/Collar";
 import { cx } from "@/components/cx";
+import { Icono } from "@/components/Icono";
 import { formatFecha, sumarDias } from "@/lib/fechas";
 import { agrupar, porFechaYHora, semanasDelMes, sumarMeses } from "./mes";
 import type { Contexto, Evento } from "./datos";
+import { enlaceHoy, type FiltrosCalendario } from "./enlaces";
 import { mayuscula } from "./textos";
 
 const DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
@@ -28,18 +30,8 @@ const LISTO: Record<CollarColor, string> = {
   naranja: "border-collar-naranja",
 };
 
-export type FiltrosCalendario = { mes: string; dia: string | null; persona: string };
-
-function enlace(filtros: FiltrosCalendario, cambios: Partial<FiltrosCalendario>) {
-  const { mes, dia, persona } = { ...filtros, ...cambios };
-  const query = new URLSearchParams({ mes });
-  if (dia) query.set("dia", dia);
-  if (persona !== "todas") query.set("persona", persona);
-  return `/hoy?${query}`;
-}
-
 /** Una banda por mascota: llena si falta algo, solo el borde si ya está todo. */
-function Collares({ eventos, ctx }: { eventos: Evento[]; ctx: Contexto }) {
+export function Collares({ eventos, ctx }: { eventos: Evento[]; ctx: Contexto }) {
   const porMascota = agrupar(eventos, (e) => e.pet_id);
   const presentes = ctx.mascotas.filter((m) => porMascota.has(m.id));
   const visibles =
@@ -62,7 +54,7 @@ function Collares({ eventos, ctx }: { eventos: Evento[]; ctx: Contexto }) {
   );
 }
 
-function resumenDelDia(eventos: Evento[]) {
+export function resumenDelDia(eventos: Evento[]) {
   if (!eventos.length) return "sin cuidados";
   const faltan = eventos.filter((e) => e.status === "pending").length;
   const total = eventos.length === 1 ? "1 cuidado" : `${eventos.length} cuidados`;
@@ -76,37 +68,37 @@ export function Calendario({
 }: {
   ctx: Contexto;
   eventos: Evento[];
-  filtros: FiltrosCalendario;
+  filtros: FiltrosCalendario & { mes: string };
 }) {
   const { mes, dia } = filtros;
   const porDia = agrupar([...eventos].sort(porFechaYHora), (e) => e.due_on);
   const semanas = semanasDelMes(mes);
   const nombreMes = mayuscula(`${formatFecha(`${mes}-01`, { month: "long" })} ${mes.slice(0, 4)}`);
   const flecha =
-    "inline-flex min-h-11 min-w-11 items-center justify-center rounded-button px-2 underline underline-offset-4 hover:bg-ink/5";
+    "flex size-11 items-center justify-center rounded-full active:bg-ground lg:hover:bg-ground";
 
   return (
     <div className="flex flex-col gap-3">
       <section aria-labelledby="mes" className="rounded-list bg-surface p-2">
         <div className="flex items-center justify-between gap-2 pb-1">
           <Link
-            href={enlace(filtros, { mes: sumarMeses(mes, -1), dia: null })}
+            href={enlaceHoy(filtros, { mes: sumarMeses(mes, -1), dia: null })}
             scroll={false}
             aria-label="Mes anterior"
             className={flecha}
           >
-            Anterior
+            <Icono nombre="atras" />
           </Link>
           <h2 id="mes" aria-live="polite" className="text-center">
             {nombreMes}
           </h2>
           <Link
-            href={enlace(filtros, { mes: sumarMeses(mes, 1), dia: null })}
+            href={enlaceHoy(filtros, { mes: sumarMeses(mes, 1), dia: null })}
             scroll={false}
             aria-label="Mes siguiente"
             className={flecha}
           >
-            Siguiente
+            <Icono nombre="adelante" />
           </Link>
         </div>
         <table className="w-full table-fixed border-separate border-spacing-0.5">
@@ -131,7 +123,7 @@ export function Calendario({
                   return (
                     <td key={fecha} className="p-0">
                       <Link
-                        href={enlace(filtros, { dia: fecha })}
+                        href={enlaceHoy(filtros, { dia: fecha })}
                         scroll={false}
                         aria-current={elegido ? "true" : undefined}
                         aria-label={`${formatFecha(fecha, { weekday: "long", day: "numeric", month: "long" })}${esHoy ? ", hoy" : ""}: ${resumenDelDia(suyos)}`}

@@ -48,11 +48,34 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001
 select public.reopen_care_event((select id from e));
 select t.igual('deshacer deja uno', (select count(*)::int from public.care_events where plan_id = '00000000-0000-0000-0000-0000000000a4'), 1);
 
+-- Desde que se hizo, marcado antes de tiempo: siempre queda una próxima fecha
+create function t.antes(empieza_en int, cada int) returns text language plpgsql as $$
+declare plan uuid;
+begin
+  insert into public.care_plans (pet_id, kind, title, starts_on, repeat_every, repeat_unit, repeat_from)
+  select id, 'bath', 'Antes de tiempo', t.hoy() + empieza_en, cada, 'day', 'completed' from p returning id into plan;
+  perform public.complete_care_event((select id from public.care_events where plan_id = plan));
+  return (select string_agg((due_on - t.hoy())::text, ' ') from public.care_events where plan_id = plan and status = 'pending');
+end $$;
+select t.igual('la siguiente cae el mismo día que tocaba', t.antes(7, 7), '7');
+select t.igual('la siguiente cae antes de ese día', t.antes(10, 7), '7');
+select t.igual('la siguiente cae después', t.antes(3, 7), '7');
+update public.care_plans set starts_on = t.hoy() + 20 where title = 'Antes de tiempo';
+select t.igual('mover el inicio para más adelante manda', (
+  select string_agg(distinct (due_on - t.hoy())::text, ' ') from public.care_events e
+  join public.care_plans c on c.id = e.plan_id where c.title = 'Antes de tiempo' and e.status = 'pending'), '20');
+select public.reopen_care_event(e.id) from public.care_events e
+  join public.care_plans c on c.id = e.plan_id where c.title = 'Antes de tiempo' and e.status = 'done';
+select t.igual('deshacer deja solo la que tocaba', (
+  select string_agg((due_on - t.hoy())::text, ' ' order by due_on) from public.care_events e
+  join public.care_plans c on c.id = e.plan_id where c.title = 'Antes de tiempo'), '3 7 10');
+delete from public.care_plans where title = 'Antes de tiempo';
+
 -- Cambiar la regla recalcula lo pendiente y conserva lo hecho
 select public.complete_care_event((select id from public.care_events where plan_id = '00000000-0000-0000-0000-0000000000a2' order by due_on, due_time limit 1));
 update public.care_plans set times = '{09:00}' where id = '00000000-0000-0000-0000-0000000000a2';
 select t.igual('nueva hora más lo hecho',
-  (select count(*)::int from public.care_events where plan_id = '00000000-0000-0000-0000-0000000000a2'), 62);
+  (select count(*)::int from public.care_events where plan_id = '00000000-0000-0000-0000-0000000000a2'), 61);
 update public.care_plans set active = false where id = '00000000-0000-0000-0000-0000000000a2';
 select t.igual('terminado conserva historial',
   (select count(*)::int from public.care_events where plan_id = '00000000-0000-0000-0000-0000000000a2'), 1);

@@ -311,7 +311,10 @@ export async function borrarPeso(petId: string, pesoId: string): Promise<Estado>
   return { ok: true, ir: `/mascotas/${petId}/peso` };
 }
 
-/** Crea un plan de cuidado por cada plantilla elegida, con su primera fecha. */
+/**
+ * Crea un plan de cuidado por cada plantilla elegida, con su primera fecha.
+ * Si la persona lo pide, guarda en Salud la última vacuna que ya le pusieron.
+ */
 export async function agregarPlantillas(petId: string, formData: FormData): Promise<Estado> {
   const { supabase } = await requireUser();
   if (!esId(petId)) return { mensaje: SIN_PERMISO };
@@ -336,6 +339,7 @@ export async function agregarPlantillas(petId: string, formData: FormData): Prom
   const hoy = hoyDeLosCuidados();
   const puestos = new Set(planes.data.map((p) => p.title));
   const errores: Record<string, string> = {};
+  const vacunas: { title: string; occurred_on: string }[] = [];
   const nuevos = plantillas.data
     .filter((p) => !puestos.has(p.title))
     .map((p) => {
@@ -343,10 +347,26 @@ export async function agregarPlantillas(petId: string, formData: FormData): Prom
       const fecha = String(formData.get(campo) ?? "");
       if (!z.iso.date().safeParse(fecha).success || fecha < hoy) {
         errores[campo] = "Elige hoy o una fecha futura.";
+      } else if (fecha > "2100-12-31") {
+        errores[campo] = "Revisa el año. Elige una fecha antes de 2101.";
       }
-      // Solo sirve para calcular la próxima en pantalla, pero una futura es un error de dedo.
+      // Sirve para calcular la próxima en pantalla; una futura es un error de dedo.
       const ultima = String(formData.get(`ultima-${p.id}`) ?? "");
       if (ultima > hoy) errores[`ultima-${p.id}`] = "La última vez no puede ser futura.";
+      if (p.kind === "vaccine" && formData.get(`guardar-${p.id}`) === "on") {
+        const vacuna = esquemaRegistro(hoy).safeParse({
+          kind: "vaccine",
+          title: String(formData.get(`vacuna-${p.id}`) ?? ""),
+          occurred_on: ultima,
+          note: "",
+        });
+        for (const { path, message } of vacuna.error?.issues ?? []) {
+          errores[path[0] === "title" ? `vacuna-${p.id}` : `ultima-${p.id}`] ??= message;
+        }
+        if (vacuna.data?.occurred_on) {
+          vacunas.push({ title: vacuna.data.title, occurred_on: vacuna.data.occurred_on });
+        } else if (vacuna.data) errores[`ultima-${p.id}`] ??= "Elige la fecha.";
+      }
       return {
         pet_id: petId,
         kind: p.kind,
@@ -360,6 +380,24 @@ export async function agregarPlantillas(petId: string, formData: FormData): Prom
     });
   if (Object.keys(errores).length > 0) return { errores };
 
+  // Primero las vacunas, sin repetir las que ya están: así se puede reintentar si falla lo demás.
+  if (vacunas.length > 0) {
+    const antes = await supabase
+      .from("health_records")
+      .select("title, occurred_on")
+      .eq("pet_id", petId)
+      .eq("kind", "vaccine");
+    if (antes.error) return falla("No se pudieron leer las vacunas:", antes.error);
+    const clave = (v: { title: string; occurred_on: string | null }) => `${v.occurred_on} ${v.title}`;
+    const anotadas = new Set(antes.data.map(clave));
+    const faltan = vacunas.filter((v) => !anotadas.has(clave(v)));
+    if (faltan.length > 0) {
+      const { error } = await supabase
+        .from("health_records")
+        .insert(faltan.map((v) => ({ ...v, pet_id: petId, kind: "vaccine" as const })));
+      if (error) return falla("No se pudieron guardar las vacunas:", error, SIN_PERMISO);
+    }
+  }
   if (nuevos.length > 0) {
     const { error } = await supabase.from("care_plans").insert(nuevos);
     if (error) return falla("No se pudieron agregar los cuidados:", error, SIN_PERMISO);

@@ -4,11 +4,18 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/Button";
 import { FormMessage } from "@/components/FormMessage";
 import { Sheet } from "@/components/Sheet";
+import { sinPerderPantalla } from "@/lib/envio";
 import { borrarGasto, type EstadoGasto } from "./actions";
 
 export function BorrarGasto({ id }: { id: string }) {
   const [abierto, setAbierto] = useState(false);
-  const [estado, accion, borrando] = useActionState<EstadoGasto>(borrarGasto.bind(null, id), {});
+  const [estado, accion, borrando] = useActionState<EstadoGasto>(
+    () =>
+      sinPerderPantalla(() => borrarGasto(id), {
+        error: "No pudimos confirmar que se borró. Revisa tu conexión e inténtalo otra vez.",
+      }),
+    {},
+  );
 
   return (
     <>

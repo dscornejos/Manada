@@ -1,5 +1,5 @@
 import { Cargando } from "@/features/cuidados/Cargando";
 
 export default function CargandoPagina() {
-  return <Cargando titulo="Calendario" />;
+  return <Cargando titulo="Hoy" />;
 }

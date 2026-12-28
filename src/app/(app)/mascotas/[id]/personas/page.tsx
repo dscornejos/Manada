@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CollarHeader } from "@/components/Collar";
 import { FormMessage } from "@/components/FormMessage";
@@ -25,15 +24,7 @@ export default async function PaginaPersonas({
 
   return (
     <>
-      {/* prefetch={false}: el perfil lo construye otra parte. */}
-      <Link
-        href={`/mascotas/${mascota.id}`}
-        prefetch={false}
-        className="inline-flex min-h-11 items-center underline underline-offset-4"
-      >
-        Volver a {mascota.nombre}
-      </Link>
-      <PageHeader title="Personas" />
+      <PageHeader volver={{ href: `/mascotas/${mascota.id}`, texto: `Volver a ${mascota.nombre}` }} title="Personas" />
       <div className="mb-4">
         <CollarHeader nombre={mascota.nombre} color={mascota.color} fotoUrl={mascota.fotoUrl} />
       </div>

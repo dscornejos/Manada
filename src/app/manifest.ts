@@ -12,6 +12,12 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#edf2f1",
     theme_color: "#edf2f1",
+    categories: ["lifestyle", "health"],
+    // Al mantener presionado el ícono de la app.
+    shortcuts: [
+      { name: "Nuevo cuidado", url: "/cuidados/nuevo" },
+      { name: "Anotar gasto", url: "/gastos/nuevo" },
+    ],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

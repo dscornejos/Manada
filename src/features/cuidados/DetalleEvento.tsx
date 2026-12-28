@@ -1,4 +1,4 @@
-import { CollarHeader } from "@/components/Collar";
+import { TarjetaMascota } from "@/components/Collar";
 import type { Contexto, Evento, Mascota } from "./datos";
 import { Dato } from "./Piezas";
 import { aLas, cuando, detalleEvento, mayuscula } from "./textos";
@@ -16,9 +16,8 @@ export function DetalleEvento({
 }) {
   const atrasado = evento.status === "pending" && evento.due_on < ctx.hoy;
   return (
-    <div>
-      <CollarHeader {...mascota} />
-      <dl className="mt-2 divide-y divide-line rounded-list bg-surface">
+    <TarjetaMascota {...mascota}>
+      <dl className="mt-2 divide-y divide-line">
         <Dato nombre={atrasado ? "Tocaba" : "Fecha"}>
           {mayuscula(cuando(evento.due_on, ctx.hoy))}
           {evento.due_time && ` ${aLas(evento.due_time)}`}
@@ -33,6 +32,6 @@ export function DetalleEvento({
         {evento.note && <Dato nombre="Nota de esta vez">{evento.note}</Dato>}
         {notaDelPlan && <Dato nombre="Nota del cuidado">{notaDelPlan}</Dato>}
       </dl>
-    </div>
+    </TarjetaMascota>
   );
 }

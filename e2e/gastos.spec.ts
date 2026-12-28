@@ -89,7 +89,9 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   const ana = await abrir(browser, dueno.galletas, baseURL!);
   await ana.page.goto("/gastos");
   await expect(ana.page.getByRole("heading", { name: "Sin gastos anotados" })).toBeVisible();
-  await expect(ana.page.getByRole("link", { name: "Anotar gasto" })).toHaveCount(0);
+  // El formulario y el total del mes están a la vista sin tocar nada.
+  await expect(ana.page.getByLabel("Monto en soles")).toBeInViewport();
+  await expect(ana.page.getByRole("link", { name: /Ver lo que se gastó/ })).toBeInViewport();
   await ana.page.getByLabel("Monto en soles").fill("gratis");
   await ana.page.getByLabel("Nota (opcional)").fill("Saco grande");
   await ana.page.getByRole("button", { name: "Guardar gasto" }).click();
@@ -101,6 +103,7 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   await ana.page.getByLabel("Categoría").selectOption({ label: "Comida" });
   await ana.page.getByRole("button", { name: "Guardar gasto" }).click();
   await expect(total(ana.page)).toContainText("120.50");
+  await expect(ana.page.getByRole("link", { name: /Ver lo que se gastó/ })).toContainText("120.50");
 
   // Cuidador: agrega y corrige solo lo suyo.
   const beto = await abrir(browser, cuidador.galletas, baseURL!);
@@ -126,7 +129,7 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   const caro = await abrir(browser, lector.galletas, baseURL!);
   await caro.page.goto("/gastos");
   await expect(total(caro.page)).toContainText("210.50");
-  await expect(caro.page.getByRole("button", { name: "Guardar gasto" })).toHaveCount(0);
+  await expect(caro.page.getByRole("button", { name: /Anotar|Guardar gasto/ })).toHaveCount(0);
   await expect(caro.page.getByRole("link", { name: /^Editar/ })).toHaveCount(0);
   await caro.page.goto("/gastos/nuevo");
   await expect(caro.page).toHaveURL(/\/gastos$/);
@@ -144,7 +147,9 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   // Con otra mascota, se elige por su nombre y el gasto queda en la elegida.
   const otra = await dueno.supabase.rpc("create_pet", { p_name: "Michi", p_species: "cat" });
   expect(otra.error).toBeNull();
-  await ana.page.goto("/gastos");
+  // El atajo del ícono de la app llega al formulario.
+  await ana.page.goto("/gastos/nuevo");
+  await expect(ana.page).toHaveURL(/\/gastos$/);
   const mascotas = ana.page.getByRole("group", { name: "Mascota" });
   await expect(mascotas.getByRole("radio")).toHaveCount(2);
   await expect(mascotas.getByRole("radio", { name: "Luna" })).toBeChecked();
@@ -163,8 +168,34 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   await ana.page.getByLabel("Monto en soles").fill("7");
   const filtro = ana.page.getByRole("navigation", { name: "Filtrar por mascota" });
   await filtro.getByRole("link", { name: "Michi" }).click();
+  await expect(filtro.getByRole("link", { name: "Michi" })).toHaveAttribute("aria-current", "page");
   await expect(mascotas.getByRole("radio", { name: "Michi" })).toBeChecked();
   await expect(ana.page.getByLabel("Monto en soles")).toHaveValue("7");
 
   expect([...ana.errores, ...beto.errores, ...caro.errores]).toEqual([]);
+});
+
+test("sin conexión, un gasto no pierde lo escrito", async ({ browser, baseURL }) => {
+  test.skip(!LOCAL, "Falta el Supabase local");
+
+  const dueno = await cuenta("Ana");
+  const { error } = await dueno.supabase.rpc("create_pet", { p_name: "Luna", p_species: "dog" });
+  expect(error).toBeNull();
+
+  const { page } = await abrir(browser, dueno.galletas, baseURL!);
+  await page.goto("/gastos");
+  await page.getByLabel("Monto en soles").fill("45.50");
+  await page.getByLabel("Categoría").selectOption({ label: "Comida" });
+  await page.getByLabel("Nota (opcional)").fill("Saco grande");
+
+  await page.context().setOffline(true);
+  await page.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(page.getByText("No pudimos confirmar que se guardó")).toBeVisible();
+  await expect(page.getByLabel("Monto en soles")).toHaveValue("45.50");
+  await expect(page.getByLabel("Categoría")).toHaveValue("food");
+  await expect(page.getByLabel("Nota (opcional)")).toHaveValue("Saco grande");
+
+  await page.context().setOffline(false);
+  await page.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(page.getByRole("status")).toContainText("Guardado");
 });

@@ -14,7 +14,7 @@ export default async function PaginaCuidados() {
 
   return (
     <>
-      <PageHeader title="Cuidados" action={planes.length > 0 && <BotonNuevo ctx={ctx} />} />
+      <PageHeader volver={{ href: "/hoy", texto: "Volver al calendario" }} title="Cuidados" action={planes.length > 0 && <BotonNuevo ctx={ctx} />} />
       {ctx.mascotas.length === 0 ? (
         <SinMascotas />
       ) : planes.length === 0 ? (

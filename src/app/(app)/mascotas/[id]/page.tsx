@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ButtonLink } from "@/components/Button";
-import { Card, List } from "@/components/Card";
-import { CollarHeader, type CollarColor } from "@/components/Collar";
+import { Card, FilaEnlace, List } from "@/components/Card";
+import { CollarPuesto, type CollarColor } from "@/components/Collar";
 import { FormMessage } from "@/components/FormMessage";
-import {
-  hoyDeLaPersona,
-  leerMascota,
-  leerPesos,
-  leerRegistros,
-} from "@/features/mascotas/datos";
+import { Icono } from "@/components/Icono";
+import { hoyDeLaPersona, leerMascota, leerPesos, leerRegistros } from "@/features/mascotas/datos";
 import { edad, formatKg } from "@/features/mascotas/formato";
 import { ESPECIES, puedeAgregar, SEXOS } from "@/features/mascotas/modelo";
-import { Volver } from "@/features/mascotas/Volver";
 import { formatFecha } from "@/lib/fechas";
+
+const SOBRE_COLLAR =
+  "flex size-12 items-center justify-center rounded-full outline-current! active:bg-ink/20";
 
 export async function generateMetadata({ params }: PageProps<"/mascotas/[id]">): Promise<Metadata> {
   const { mascota } = await leerMascota((await params).id);
@@ -41,10 +38,7 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
     ],
     ["Nacimiento", mascota.birth_date ? formatFecha(mascota.birth_date) : "Sin anotar"],
     ["Sexo", mascota.sex === "unknown" ? "Sin anotar" : SEXOS[mascota.sex]],
-    [
-      "Esterilización",
-      mascota.neutered === null ? "Sin anotar" : mascota.neutered ? "Sí" : "No",
-    ],
+    ["Esterilización", mascota.neutered === null ? "Sin anotar" : mascota.neutered ? "Sí" : "No"],
   ];
 
   const secciones = [
@@ -63,6 +57,11 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
         ? `${formatKg(pesos[0].kg)} el ${formatFecha(pesos[0].weighed_on)}`
         : "Sin pesajes",
     },
+    {
+      href: `/mascotas/${id}/carne`,
+      titulo: "Carné de vacunas",
+      detalle: "Para mostrar o enviar con un link o QR",
+    },
     { href: `/mascotas/${id}/personas`, titulo: "Personas", detalle: "Quién la cuida" },
     ...(puedeAgregar(rol) && !mascota.archived_at
       ? [
@@ -77,19 +76,50 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
 
   return (
     <>
-      <Volver href="/mascotas">Mascotas</Volver>
-      <h1 className="sr-only">Perfil de {mascota.name}</h1>
-      <div className="flex flex-col gap-6">
-        <CollarHeader
-          as="h2"
+      <div className="-mx-4 -mt-(--arriba) mb-6">
+        <CollarPuesto
           nombre={mascota.name}
           color={mascota.collar_color as CollarColor}
           fotoUrl={fotoUrl}
-        />
-
+          size="lg"
+        >
+          <div className="flex min-h-14 items-center justify-between px-1 pt-[env(safe-area-inset-top)]">
+            <Link href="/mascotas" aria-label="Volver a Mascotas" className={SOBRE_COLLAR}>
+              <Icono nombre="atras" />
+            </Link>
+            {rol === "owner" && (
+              <Link
+                href={`/mascotas/${id}/editar`}
+                aria-label="Editar perfil"
+                className={SOBRE_COLLAR}
+              >
+                <Icono nombre="editar" />
+              </Link>
+            )}
+          </div>
+        </CollarPuesto>
+        <div className="mt-3 px-4 text-center">
+          <h1 className="break-words">{mascota.name}</h1>
+          <p className="text-muted">
+            {[
+              mascota.breed ?? ESPECIES[mascota.species],
+              mascota.birth_date && edad(mascota.birth_date, hoy),
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-col gap-4">
         {mascota.archived_at && (
           <FormMessage tono="info">{mascota.name} está en el archivo.</FormMessage>
         )}
+
+        <List>
+          {secciones.map(({ href, titulo, detalle }) => (
+            <FilaEnlace key={href} href={href} title={titulo} detail={detalle} />
+          ))}
+        </List>
 
         <Card>
           <dl className="grid grid-cols-2 gap-4">
@@ -117,27 +147,6 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
           </div>
         </Card>
 
-        <List>
-          {secciones.map(({ href, titulo, detalle }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                // La pantalla de personas llega con su parte; sin precarga no hay 404 antes.
-                prefetch={href.endsWith("/personas") ? false : undefined}
-                className="flex min-h-16 flex-col justify-center rounded-list px-4 py-3 hover:bg-ground/60"
-              >
-                <span className="font-semibold">{titulo}</span>
-                <span className="text-sm text-muted">{detalle}</span>
-              </Link>
-            </li>
-          ))}
-        </List>
-
-        {rol === "owner" && (
-          <ButtonLink href={`/mascotas/${id}/editar`} variant="secondary">
-            Editar perfil
-          </ButtonLink>
-        )}
         {rol === "viewer" && (
           <p className="text-muted">Tienes acceso de solo lectura: puedes ver, pero no cambiar.</p>
         )}
