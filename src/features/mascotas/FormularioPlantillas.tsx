@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/Button";
 import { Card } from "@/components/Card";
-import { Field } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
 import { estadoRevision, textoRepeticion } from "@/features/cuidados/plantillas";
 import { agregarPlantillas } from "./actions";
+import { FechasPlantilla } from "./FechasPlantilla";
 import type { Plantilla } from "./modelo";
 import { useFormulario } from "./useFormulario";
 
@@ -59,14 +59,7 @@ export function FormularioPlantillas({
                 </p>
                 {revision && <p className="text-sm font-semibold">{revision}</p>}
                 {marcada && (
-                  <Field
-                    label={`Primera fecha de ${p.title.toLocaleLowerCase("es-PE")}`}
-                    name={`fecha-${p.id}`}
-                    type="date"
-                    min={hoy}
-                    defaultValue={hoy}
-                    error={estado.errores?.[`fecha-${p.id}`]}
-                  />
+                  <FechasPlantilla plantilla={p} hoy={hoy} errores={estado.errores ?? {}} />
                 )}
               </Card>
             </li>
