@@ -72,7 +72,7 @@ export default async function PaginaCarne({ params }: PageProps<"/mascotas/[id]/
               <Link href="/cuidados" className={ENLACE}>
                 Cuidados
               </Link>
-              . Si marcaste una vacuna y no aparece, agrégala en Salud.
+              . Si falta una vacuna que ya le pusieron, agrégala en Salud.
             </p>
           )}
         </section>
