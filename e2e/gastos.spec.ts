@@ -174,3 +174,28 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
 
   expect([...ana.errores, ...beto.errores, ...caro.errores]).toEqual([]);
 });
+
+test("sin conexión, un gasto no pierde lo escrito", async ({ browser, baseURL }) => {
+  test.skip(!LOCAL, "Falta el Supabase local");
+
+  const dueno = await cuenta("Ana");
+  const { error } = await dueno.supabase.rpc("create_pet", { p_name: "Luna", p_species: "dog" });
+  expect(error).toBeNull();
+
+  const { page } = await abrir(browser, dueno.galletas, baseURL!);
+  await page.goto("/gastos");
+  await page.getByLabel("Monto en soles").fill("45.50");
+  await page.getByLabel("Categoría").selectOption({ label: "Comida" });
+  await page.getByLabel("Nota (opcional)").fill("Saco grande");
+
+  await page.context().setOffline(true);
+  await page.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(page.getByText("No pudimos confirmar que se guardó")).toBeVisible();
+  await expect(page.getByLabel("Monto en soles")).toHaveValue("45.50");
+  await expect(page.getByLabel("Categoría")).toHaveValue("food");
+  await expect(page.getByLabel("Nota (opcional)")).toHaveValue("Saco grande");
+
+  await page.context().setOffline(false);
+  await page.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(page.getByRole("status")).toContainText("Guardado");
+});

@@ -6,6 +6,7 @@ import { Button, ButtonLink } from "@/components/Button";
 import { Field, SelectField, TextareaField } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
 import { Pastilla } from "@/components/Pastilla";
+import { sinPerderPantalla } from "@/lib/envio";
 import { guardarGasto, type EstadoGasto } from "./actions";
 import type { Miembro } from "./datos";
 import { CATEGORIAS } from "./logica";
@@ -33,7 +34,12 @@ export function FormularioGasto({
   hoy: string;
 }) {
   const [estado, accion, guardando] = useActionState<EstadoGasto, FormData>(
-    guardarGasto.bind(null, id),
+    (anterior, datos) =>
+      sinPerderPantalla(() => guardarGasto(id, anterior, datos), {
+        guardados: anterior.guardados,
+        error:
+          "No pudimos confirmar que se guardó. Revisa tu conexión y mira la lista antes de intentarlo otra vez.",
+      }),
     {},
   );
   const [mascota, setMascota] = useState(inicial.mascota);
