@@ -13,6 +13,8 @@ import {
 import { useRouter } from "next/navigation";
 import { cx } from "@/components/cx";
 import type { Resultado } from "./acciones";
+import { HojaVacuna } from "./GuardarVacuna";
+import type { VacunaPorGuardar } from "./vacuna";
 
 const SIN_CONEXION: Resultado = {
   ok: false,
@@ -33,6 +35,7 @@ export const useEjecutar = () => useContext(ContextoAvisos);
 export function Avisos({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [aviso, setAviso] = useState<(Resultado & { vez: number }) | null>(null);
+  const [vacuna, setVacuna] = useState<VacunaPorGuardar | null>(null);
   const caja = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,13 +66,19 @@ export function Avisos({ children }: { children: ReactNode }) {
     }
     if (!resultado) return true;
     const final = resultado;
-    startTransition(() => setAviso({ ...final, vez: Date.now() }));
+    startTransition(() => {
+      setAviso({ ...final, vez: Date.now() });
+      if (final.vacuna) setVacuna(final.vacuna);
+    });
     return final.ok;
   }, []);
 
   return (
     <ContextoAvisos value={ejecutar}>
       {children}
+      {vacuna && (
+        <HojaVacuna key={vacuna.eventoId} vacuna={vacuna} onClose={() => setVacuna(null)} />
+      )}
       <div
         ref={caja}
         tabIndex={-1}
