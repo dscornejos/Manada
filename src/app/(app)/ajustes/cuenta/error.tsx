@@ -6,10 +6,10 @@ import { PageHeader } from "@/components/PageHeader";
 
 export default function ErrorCuenta({ retry }: { retry: () => void }) {
   return (
-    <div className="flex flex-col items-start gap-4">
-      <PageHeader title="Borrar tu cuenta" />
+    <div className="flex flex-col gap-4">
+      <PageHeader volver={{ href: "/ajustes", texto: "Volver a Ajustes" }} title="Borrar tu cuenta" />
       <FormMessage>No pudimos revisar tus mascotas. Revisa tu conexión y vuelve a intentarlo.</FormMessage>
-      <Button onClick={() => retry()}>Reintentar</Button>
+      <Button className="self-start" onClick={() => retry()}>Reintentar</Button>
     </div>
   );
 }

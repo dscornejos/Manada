@@ -15,7 +15,7 @@ export function BorrarCuenta() {
 
   return (
     <>
-      <Button variant="quiet" className="text-danger" onClick={() => setAbierta(true)}>
+      <Button variant="quiet" className="text-danger!" onClick={() => setAbierta(true)}>
         Borrar mi cuenta
       </Button>
       <Sheet open={abierta} onClose={() => setAbierta(false)} title="¿Borrar tu cuenta?">

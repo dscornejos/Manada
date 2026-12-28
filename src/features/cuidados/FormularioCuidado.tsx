@@ -6,6 +6,7 @@ import { Button, ButtonLink } from "@/components/Button";
 import { CollarHeader, type CollarColor } from "@/components/Collar";
 import { Field, SelectField, TextareaField } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
+import { Pastilla } from "@/components/Pastilla";
 import { guardarPlan } from "./acciones";
 import { MAXIMO_AVISOS, MAXIMO_HORAS } from "./esquema";
 import { ETIQUETA_TIPO, type TipoCuidado, type UnidadRepeticion } from "./plantillas";
@@ -163,18 +164,19 @@ export function FormularioCuidado({
           </div>
         ) : (
           <Grupo titulo="¿Para quién es?" error={errores.pet_id}>
-            {mascotas.map((m) => (
-              <Opcion
-                key={m.id}
-                type="radio"
-                name="pet_id"
-                value={m.id}
-                checked={v.pet_id === m.id}
-                onChange={() => cambiar({ pet_id: m.id, assigned_to: "" })}
-              >
-                {m.nombre}
-              </Opcion>
-            ))}
+            <div className="flex flex-wrap gap-2">
+              {mascotas.map((m) => (
+                <Pastilla
+                  key={m.id}
+                  name="pet_id"
+                  value={m.id}
+                  checked={v.pet_id === m.id}
+                  onChange={() => cambiar({ pet_id: m.id, assigned_to: "" })}
+                >
+                  {m.nombre}
+                </Pastilla>
+              ))}
+            </div>
           </Grupo>
         ))}
 

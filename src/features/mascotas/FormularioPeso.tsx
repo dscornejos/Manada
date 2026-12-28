@@ -1,5 +1,6 @@
 "use client";
 
+import { BarraAccion } from "@/components/BarraAccion";
 import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
@@ -39,9 +40,17 @@ export function FormularioPeso({ petId, peso, hoy }: { petId: string; peso?: Pes
       </div>
       <FormMessage>{estado.mensaje}</FormMessage>
       {estado.ok && !peso && <FormMessage tono="ok">Peso anotado.</FormMessage>}
-      <Button type="submit" disabled={!listo || ocupado}>
-        {ocupado ? "Guardando…" : peso ? "Guardar cambios" : "Anotar peso"}
-      </Button>
+      {peso ? (
+        <BarraAccion>
+          <Button type="submit" className="flex-1 lg:flex-none" disabled={!listo || ocupado}>
+            {ocupado ? "Guardando…" : "Guardar cambios"}
+          </Button>
+        </BarraAccion>
+      ) : (
+        <Button type="submit" disabled={!listo || ocupado}>
+          {ocupado ? "Guardando…" : "Anotar peso"}
+        </Button>
+      )}
     </form>
   );
 }

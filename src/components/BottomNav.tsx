@@ -93,7 +93,7 @@ export function BottomNav({ puedeAnotar }: { puedeAnotar: boolean }) {
               detail="Vacuna, medicina, baño o lo que toque"
             />
             <FilaEnlace
-              href="/gastos?anotar=1"
+              href="/gastos#anotar"
               onClick={cerrar}
               title="Un gasto"
               detail="Cuánto fue y quién lo pagó"
