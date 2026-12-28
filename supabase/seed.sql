@@ -17,7 +17,11 @@ where (species, title) in (('dog', 'Vacuna múltiple'), ('cat', 'Vacuna triple f
 insert into public.care_templates
   (species, kind, title, repeat_every, repeat_unit, repeat_from, note, reviewed_by_vet, sort_order)
 values
-  -- Perros
+  -- Perros. Lo diario va primero: es lo que hace que la familia vuelva cada día.
+  ('dog', 'other', 'Paseo', 1, 'day', 'scheduled',
+   'Al editarlo puedes poner una hora para cada paseo del día.', false, 1),
+  ('dog', 'other', 'Comida y agua', 1, 'day', 'scheduled',
+   'Así toda la familia sabe si ya comió. Al editarlo puedes poner una hora por comida.', false, 2),
   ('dog', 'vaccine', 'Vacuna antirrábica', 1, 'year', 'scheduled',
    'En el Perú es gratuita y obligatoria una vez al año, desde los 3 meses.', false, 10),
   ('dog', 'vaccine', 'Revisión de sus vacunas', 1, 'year', 'scheduled',
