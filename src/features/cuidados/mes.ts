@@ -50,6 +50,29 @@ export function porFechaYHora(a: ConFecha, b: ConFecha) {
   return clave(a) < clave(b) ? -1 : clave(a) > clave(b) ? 1 : 0;
 }
 
+/** Hasta esta hora, la dosis de anoche que sigue pendiente va antes que la de hoy. */
+const FIN_DE_LA_MADRUGADA = "06:00";
+
+/**
+ * La vez que toca ahora, entre las de un plan: la última que ya llegó o que ya se marcó. Si fue otro
+ * día y hoy hay una, la primera de hoy. Si aún no llega ninguna, la próxima. Una vez hecha también
+ * cuenta: quien abre el enlace ve quién la hizo, en vez de marcar la siguiente por error.
+ */
+export function laQueToca<T extends ConFecha & { status: string }>(eventos: T[], hoy: string, hora: string) {
+  const enOrden = [...eventos].sort(porFechaYHora);
+  // Una hora antes ya cuenta: la pastilla de las 8 se puede dar a las 7:15.
+  const limite = `${String(Number(hora.slice(0, 2)) + 1).padStart(2, "0")}${hora.slice(2)}`;
+  const llego = (e: T) =>
+    e.status !== "pending" ||
+    e.due_on < hoy ||
+    (e.due_on === hoy && (!e.due_time || e.due_time.slice(0, 5) <= limite));
+  const ultima = enOrden.findLast(llego);
+  if (!ultima) return enOrden[0];
+  const deAnoche = ultima.status === "pending" && hora < FIN_DE_LA_MADRUGADA;
+  if (ultima.due_on >= hoy || deAnoche) return ultima;
+  return enOrden.find((e) => e.due_on === hoy) ?? ultima;
+}
+
 export function agrupar<T>(filas: T[], clave: (fila: T) => string) {
   const grupos = new Map<string, T[]>();
   for (const fila of filas) {

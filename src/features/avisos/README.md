@@ -24,9 +24,19 @@ Reglas, en `private.due_reminders`:
 - No avisa de lo hecho u omitido, de planes terminados ni de mascotas archivadas.
 - Tampoco de horas que ya habían pasado al crear el cuidado, ni con más de 12 horas de retraso.
 
-`public/sw.js` espera un JSON `{ title, body, url, tag }`. Solo se llama a servicios de push
+`public/sw.js` espera un JSON `{ title, body, url, tag, marcar }`. Solo se llama a servicios de push
 conocidos (`push.ts`), porque cualquier cuenta puede registrar otra dirección `https`. Un
 dispositivo que responde 404 o 410 se borra.
+
+### Marcar desde el aviso
+
+Con `marcar` (el id del cuidado), el aviso trae el botón "Ya lo hice", que llama a
+`POST /api/cuidados/marcar` con la sesión de ese navegador y muestra cómo quedó, sin abrir la app.
+Los avisos de días antes no lo llevan.
+
+iPhone y Safari no muestran botones en los avisos web (WebKit no implementa `actions`; revisado en
+diciembre de 2026). Ahí el aviso dice "Toca para marcarlo" y abre el cuidado con "Ya lo hice" como
+primer botón. Abrir un enlace nunca marca nada: WhatsApp y los navegadores abren enlaces solos.
 
 La tarea `cuidados-nocturna` corre a las 00:10 de Lima y crea los cuidados que siguen con
 `private.refresh_care_events()`. No depende de la app ni de estas variables.

@@ -9,6 +9,7 @@ import { leerContexto, leerEvento, leerPlan, puedeEditar } from "@/features/cuid
 import { DetalleEvento } from "@/features/cuidados/DetalleEvento";
 import { puedeCambiar } from "@/features/cuidados/FilaEvento";
 import { BotonGuardarVacuna } from "@/features/cuidados/GuardarVacuna";
+import { mensajeDeEvento } from "@/features/cuidados/textos";
 import { vacunaPorGuardar } from "@/features/cuidados/vacuna";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -40,6 +41,7 @@ export default async function PaginaEvento({ params }: PageProps<"/cuidados/even
                 id={evento.id}
                 responsable={evento.assigned_to}
                 cuidadores={mascota.cuidadores}
+                mensaje={mensajeDeEvento(evento, mascota.nombre, ctx)}
               />
             )
           : puedeCambiar(evento, mascota, ctx.yo) && (

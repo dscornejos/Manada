@@ -128,3 +128,20 @@ export function detalleConFecha(evento: EventoParaTexto, ctx: Contexto) {
   // "8:00 a. m." ya termina en punto.
   return `${evento.due_on < ctx.hoy ? `Tocaba ${dia}` : mayuscula(dia)}${hora || "."} ${quien}`;
 }
+
+/** Para pedirlo en el grupo: "Toca hoy a las 8:00 p. m.: Pastilla de Misha. ¿Quién se encarga?". */
+export function mensajeDeEvento(
+  evento: EventoParaTexto & { plan: { title: string } },
+  mascota: string,
+  ctx: Contexto,
+) {
+  const hora = evento.due_time ? ` ${aLas(evento.due_time)}` : "";
+  const quien = evento.assigned_to
+    ? `Se encarga ${ctx.nombres.get(evento.assigned_to) ?? EXMIEMBRO}.`
+    : "¿Quién se encarga?";
+  return `${evento.due_on < ctx.hoy ? "Tocaba" : "Toca"} ${cuando(evento.due_on, ctx.hoy)}${hora}: ${evento.plan.title} de ${mascota}. ${quien} Márcalo aquí:`;
+}
+
+export function mensajeDePlan(titulo: string, mascota: string) {
+  return `${titulo} de ${mascota}: mira aquí si ya está hecho o márcalo cuando lo hagas.`;
+}

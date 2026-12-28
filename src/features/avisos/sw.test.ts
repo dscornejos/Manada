@@ -13,7 +13,7 @@ function ventana(ruta: string): Ventana {
   return v;
 }
 
-function cargar(ventanas: Ventana[] = []) {
+function cargar(ventanas: Ventana[] = [], { Notification = { maxActions: 2 } as object, fetch = vi.fn() } = {}) {
   const oyentes: Record<string, (evento: unknown) => void> = {};
   const self = {
     location: { origin: ORIGEN },
@@ -21,6 +21,7 @@ function cargar(ventanas: Ventana[] = []) {
       oyentes[tipo] = oyente;
     },
     skipWaiting: vi.fn(),
+    Notification,
     registration: { showNotification: vi.fn().mockResolvedValue(undefined) },
     clients: {
       claim: vi.fn(),
@@ -28,7 +29,7 @@ function cargar(ventanas: Ventana[] = []) {
       openWindow: vi.fn(),
     },
   };
-  runInNewContext(codigo, { self, URL });
+  runInNewContext(codigo, { self, URL, fetch, AbortSignal });
 
   async function lanzar(tipo: string, evento: object) {
     let espera: Promise<unknown> = Promise.resolve();
@@ -37,6 +38,8 @@ function cargar(ventanas: Ventana[] = []) {
   }
   return { self, lanzar };
 }
+
+const PENDIENTE = { title: "Luna", body: "Toca hoy: Pastilla", url: "/cuidados/evento/e1", tag: "t1", marcar: "e1" };
 
 const aviso = (url?: unknown) => ({ notification: { close: vi.fn(), data: { url } } });
 
@@ -81,6 +84,59 @@ describe("sw.js", () => {
     expect(abierta.navigate).toHaveBeenCalledWith(`${ORIGEN}/cuidados/1`);
     expect(abierta.focus).toHaveBeenCalled();
     expect(self.clients.openWindow).not.toHaveBeenCalled();
+  });
+
+  it("ofrece marcar desde el aviso donde se puede", async () => {
+    const { self, lanzar } = cargar();
+    await lanzar("push", { data: { json: () => PENDIENTE } });
+    expect(self.registration.showNotification).toHaveBeenCalledWith(
+      "Luna",
+      expect.objectContaining({
+        body: "Toca hoy: Pastilla",
+        actions: [{ action: "hecho", title: "Ya lo hice" }],
+      }),
+    );
+  });
+
+  it("en iPhone, sin botones, dice que se toque el aviso", async () => {
+    const { self, lanzar } = cargar([], { Notification: {} });
+    await lanzar("push", { data: { json: () => PENDIENTE } });
+    const [, opciones] = self.registration.showNotification.mock.calls[0];
+    expect(opciones.body).toBe("Toca hoy: Pastilla\nToca para marcarlo.");
+    expect(opciones).not.toHaveProperty("actions");
+  });
+
+  const tocarBoton = {
+    action: "hecho",
+    notification: { ...PENDIENTE, close: vi.fn(), data: { url: PENDIENTE.url, marcar: "e1" } },
+  };
+
+  it("el botón marca sin abrir la app y cuenta cómo quedó", async () => {
+    const mensaje = "Ya estaba marcado. Lo hizo Mateo a las 8:05 a. m.";
+    const fetch = vi.fn().mockResolvedValue({ json: async () => ({ ok: true, mensaje }) });
+    const { self, lanzar } = cargar([], { fetch });
+    await lanzar("notificationclick", tocarBoton);
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/cuidados/marcar",
+      expect.objectContaining({ method: "POST", body: '{"id":"e1"}' }),
+    );
+    expect(self.registration.showNotification).toHaveBeenCalledWith(
+      "Luna",
+      expect.objectContaining({ body: mensaje, tag: "t1", data: { url: PENDIENTE.url } }),
+    );
+    expect(self.clients.openWindow).not.toHaveBeenCalled();
+  });
+
+  it("sin conexión avisa que no se marcó y deja abrirlo", async () => {
+    const { self, lanzar } = cargar([], { fetch: vi.fn().mockRejectedValue(new TypeError()) });
+    await lanzar("notificationclick", tocarBoton);
+    expect(self.registration.showNotification).toHaveBeenCalledWith(
+      "Luna",
+      expect.objectContaining({
+        body: expect.stringContaining("No pudimos marcarlo"),
+        data: { url: PENDIENTE.url },
+      }),
+    );
   });
 
   it("nunca abre otro sitio", async () => {

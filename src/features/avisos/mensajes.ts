@@ -17,7 +17,14 @@ export type Aviso = {
 };
 
 /** Lo que espera `public/sw.js`. */
-export type MensajePush = { title: string; body: string; url: string; tag: string };
+export type MensajePush = {
+  title: string;
+  body: string;
+  url: string;
+  tag: string;
+  /** El cuidado que marca el botón "Ya lo hice". */
+  marcar?: string;
+};
 
 export type Correo = {
   to: string;
@@ -42,6 +49,8 @@ export function avisoPush(aviso: Aviso, ahora: Date): MensajePush {
     body: queToca(aviso, ahora),
     url: ruta(aviso),
     tag: `cuidado-${aviso.evento}`,
+    // Un aviso de días antes no lleva botón: un toque daría por hecho lo que aún no toca.
+    ...(aviso.dia <= hoyEn(aviso.zona, ahora) && { marcar: aviso.evento }),
   };
 }
 

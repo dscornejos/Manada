@@ -3,7 +3,7 @@ import type { CollarColor } from "@/components/Collar";
 import { hoyEn, sumarDias } from "@/lib/fechas";
 import { requireUser } from "@/lib/supabase/server";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
-import { agrupar } from "./mes";
+import { agrupar, laQueToca } from "./mes";
 import { diaYHora } from "./textos";
 
 export type Mascota = {
@@ -203,6 +203,20 @@ export async function leerPlan(id: string): Promise<Plan | null> {
 
 export const LIMITE_HISTORIAL = 30;
 const LIMITE_PROXIMAS = 5;
+
+/** El id de la vez que toca ahora. null si el plan no tiene ninguna fecha. */
+export async function leerLaQueToca(planId: string, { hoy, timezone }: Contexto) {
+  const { supabase } = await requireUser();
+  const delPlan = () => supabase.from("care_events").select("id, due_on, due_time, status").eq("plan_id", planId);
+  const [hasta, desde] = await Promise.all([
+    delPlan().lte("due_on", hoy).order("due_on", { ascending: false }).limit(50),
+    delPlan().gt("due_on", hoy).order("due_on").limit(50),
+  ]);
+  if (hasta.error) fallar("lo que toca", hasta.error);
+  if (desde.error) fallar("lo que toca", desde.error);
+  const { hora } = diaYHora(new Date().toISOString(), timezone);
+  return laQueToca([...hasta.data, ...desde.data], hoy, hora)?.id ?? null;
+}
 
 /** Lo atrasado, las próximas veces y lo último que se marcó de un plan. */
 export async function leerEventosDelPlan(planId: string, hoy: string) {
