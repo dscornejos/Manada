@@ -102,7 +102,7 @@ export function BottomNav({ puedeAnotar }: { puedeAnotar: boolean }) {
               href="/mascotas/nueva"
               onClick={cerrar}
               title="Una mascota"
-              detail="Para sumarla a tu manada"
+              detail="Su perfil, su salud y su peso"
             />
           </List>
         </Sheet>
