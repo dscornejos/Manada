@@ -18,6 +18,7 @@ export function FechasPlantilla({
 }) {
   const [ultima, setUltima] = useState("");
   const [proxima, setProxima] = useState(hoy);
+  const [guardar, setGuardar] = useState(false);
   const nombre = plantilla.title.toLocaleLowerCase("es-PE");
   const tocaba = proximaVez(ultima, plantilla, hoy)?.tocaba;
 
@@ -38,6 +39,38 @@ export function FechasPlantilla({
           hint="Con esa fecha calculamos la próxima. Si no la sabes, déjala vacía."
           error={errores[`ultima-${plantilla.id}`]}
         />
+      )}
+      {plantilla.kind === "vaccine" && ultima && (
+        <div className="flex flex-col gap-3">
+          <div>
+            <label className="flex min-h-11 items-center gap-3 font-semibold">
+              <input
+                type="checkbox"
+                name={`guardar-${plantilla.id}`}
+                checked={guardar}
+                onChange={(e) => setGuardar(e.target.checked)}
+                aria-describedby={`guardar-${plantilla.id}-ayuda`}
+                className="size-5 shrink-0 accent-primary"
+              />
+              Guardar esta vacuna en Salud
+            </label>
+            <p id={`guardar-${plantilla.id}-ayuda`} className="text-sm text-muted">
+              Así queda en su historial y sale en su carné.
+            </p>
+          </div>
+          {guardar && (
+            <Field
+              label="Qué vacuna le pusieron"
+              name={`vacuna-${plantilla.id}`}
+              defaultValue={plantilla.title}
+              maxLength={120}
+              autoComplete="off"
+              hint="Como aparece en su cartilla."
+              error={errores[`vacuna-${plantilla.id}`]}
+              required
+            />
+          )}
+        </div>
       )}
       <Field
         label={`Próxima fecha de ${nombre}`}

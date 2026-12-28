@@ -57,6 +57,11 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
         ? `${formatKg(pesos[0].kg)} el ${formatFecha(pesos[0].weighed_on)}`
         : "Sin pesajes",
     },
+    {
+      href: `/mascotas/${id}/carne`,
+      titulo: "Carné de vacunas",
+      detalle: "Para mostrar o enviar con un link o QR",
+    },
     { href: `/mascotas/${id}/personas`, titulo: "Personas", detalle: "Quién la cuida" },
     ...(puedeAgregar(rol) && !mascota.archived_at
       ? [
