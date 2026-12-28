@@ -8,7 +8,6 @@ import { AVISO_PLANTILLAS } from "@/features/cuidados/plantillas";
 import { leerMascota, leerPlantillas } from "@/features/mascotas/datos";
 import { FormularioPlantillas } from "@/features/mascotas/FormularioPlantillas";
 import { hoyDeLosCuidados, puedeAgregar } from "@/features/mascotas/modelo";
-import { Volver } from "@/features/mascotas/Volver";
 
 export const metadata: Metadata = { title: "Cuidados sugeridos" };
 
@@ -27,8 +26,7 @@ export default async function PaginaPlantillas({
 
   return (
     <>
-      <Volver href={`/mascotas/${id}`}>{mascota.name}</Volver>
-      <PageHeader title="Cuidados sugeridos" />
+      <PageHeader volver={{ href: `/mascotas/${id}`, texto: `Volver a ${mascota.name}` }} title="Cuidados sugeridos" />
       <div className="flex flex-col gap-4">
         {consulta.foto === "error" && (
           <FormMessage>

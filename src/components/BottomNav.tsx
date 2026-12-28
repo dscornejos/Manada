@@ -2,93 +2,119 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState } from "react";
+import { List, FilaEnlace } from "./Card";
 import { cx } from "./cx";
+import { Icono, type NombreIcono } from "./Icono";
+import { Sheet } from "./Sheet";
 
-const SECCIONES: { href: string; texto: string; icono: ReactNode }[] = [
-  {
-    href: "/hoy",
-    texto: "Calendario",
-    icono: (
-      <>
-        <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-        <path d="M3.5 10h17M8 3v4M16 3v4" />
-      </>
-    ),
-  },
-  {
-    href: "/mascotas",
-    texto: "Mascotas",
-    icono: (
-      <>
-        <path d="M4 6q8 6 16 0" />
-        <circle cx="12" cy="15.5" r="5" />
-      </>
-    ),
-  },
-  {
-    href: "/gastos",
-    texto: "Gastos",
-    icono: (
-      <>
-        <rect x="3" y="6" width="18" height="13" rx="2" />
-        <path d="M3 10.5h18M7 15h4" />
-      </>
-    ),
-  },
-  {
-    href: "/ajustes",
-    texto: "Ajustes",
-    icono: (
-      <>
-        <path d="M4 8h9M19 8h1M4 16h1M11 16h9" />
-        <circle cx="16" cy="8" r="2.5" />
-        <circle cx="8" cy="16" r="2.5" />
-      </>
-    ),
-  },
+const SECCIONES: { href: string; texto: string; icono: NombreIcono }[] = [
+  { href: "/hoy", texto: "Hoy", icono: "hoy" },
+  { href: "/mascotas", texto: "Mascotas", icono: "mascotas" },
+  { href: "/gastos", texto: "Gastos", icono: "gastos" },
+  { href: "/ajustes", texto: "Ajustes", icono: "ajustes" },
 ];
 
+/** Al escribir, el pie de la pantalla es del botón de guardar. */
+const FORMULARIO = /\/(nuevo|nueva|editar|plantillas)$|^\/gastos\/.|\/(salud|peso)\/./;
+
 /** Barra inferior en celulares y tablets; columna lateral en escritorio. */
-export function BottomNav() {
+export function BottomNav({ puedeAnotar }: { puedeAnotar: boolean }) {
   const pathname = usePathname();
+  const [abierta, setAbierta] = useState(false);
+  const cerrar = () => setAbierta(false);
+  const enFormulario = FORMULARIO.test(pathname);
 
   return (
-    <nav
-      aria-label="Secciones"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] lg:inset-y-0 lg:right-auto lg:w-56 lg:border-t-0 lg:border-r lg:p-3"
-    >
-      <ul className="mx-auto flex max-w-[40rem] lg:flex-col lg:gap-1">
-        {SECCIONES.map(({ href, texto, icono }) => {
-          const activa = pathname === href || pathname.startsWith(`${href}/`);
-          return (
-            <li key={href} className="min-w-0 flex-1 lg:flex-none">
-              <Link
-                href={href}
-                aria-current={activa ? "page" : undefined}
-                className={cx(
-                  "flex min-h-16 flex-col items-center justify-center gap-1 text-xs lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-button lg:px-3 lg:text-base",
-                  activa ? "font-bold text-ink lg:bg-ground" : "text-muted",
-                )}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={activa ? 2.5 : 1.75}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="size-6"
+    <>
+      {/* Reserva el alto de la barra para que no tape lo último de la pantalla. */}
+      {!enFormulario && (
+        <div aria-hidden="true" className="h-[calc(5rem+env(safe-area-inset-bottom))] lg:hidden" />
+      )}
+      <nav
+        aria-label="Secciones"
+        className={cx(
+          "fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] select-none lg:inset-y-0 lg:right-auto lg:block lg:w-56 lg:border-t-0 lg:border-r lg:p-3",
+          enFormulario && "hidden",
+        )}
+      >
+        <ul className="mx-auto flex max-w-[40rem] items-center lg:flex-col lg:items-stretch lg:gap-1">
+          {SECCIONES.map(({ href, texto, icono }) => {
+            const activa = pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <li key={href} className={cx("min-w-0 flex-1 lg:order-1 lg:flex-none", ORDEN[href])}>
+                <Link
+                  href={href}
+                  aria-current={activa ? "page" : undefined}
+                  className={cx(
+                    "flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs -outline-offset-3 lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-button lg:px-3 lg:text-base",
+                    activa ? "font-bold text-ink lg:bg-ground" : "text-muted",
+                  )}
                 >
-                  {icono}
-                </svg>
-                {texto}
-              </Link>
+                  <span
+                    className={cx(
+                      "flex h-8 w-14 items-center justify-center rounded-full transition-colors lg:h-auto lg:w-auto",
+                      activa && "bg-line lg:bg-transparent",
+                    )}
+                  >
+                    <Icono nombre={icono} grosor={activa ? 2.5 : 1.75} />
+                  </span>
+                  {texto}
+                </Link>
+              </li>
+            );
+          })}
+          {puedeAnotar && (
+            <li className="order-2 flex flex-1 justify-center lg:order-first lg:mb-2 lg:flex-none">
+              <button
+                type="button"
+                aria-label="Anotar"
+                aria-haspopup="dialog"
+                onClick={() => setAbierta(true)}
+                className="flex size-14 cursor-pointer items-center justify-center rounded-full bg-primary text-on-primary transition-transform active:scale-95 lg:h-12 lg:w-full lg:gap-2 lg:rounded-button"
+              >
+                <Icono nombre="mas" className="size-7 lg:size-5" />
+                <span aria-hidden="true" className="hidden font-semibold lg:inline">
+                  Anotar
+                </span>
+              </button>
             </li>
-          );
-        })}
-      </ul>
-    </nav>
+          )}
+        </ul>
+      </nav>
+
+      {puedeAnotar && (
+        <Sheet open={abierta} onClose={cerrar} title="¿Qué quieres anotar?">
+          <List className="-mx-4">
+            <FilaEnlace
+              href="/cuidados/nuevo"
+              onClick={cerrar}
+              title="Un cuidado"
+              detail="Vacuna, medicina, baño o lo que toque"
+            />
+            <FilaEnlace
+              href="/gastos?anotar=1"
+              onClick={cerrar}
+              title="Un gasto"
+              detail="Cuánto fue y quién lo pagó"
+            />
+            <FilaEnlace
+              href="/mascotas/nueva"
+              onClick={cerrar}
+              title="Una mascota"
+              detail="Para sumarla a tu manada"
+            />
+          </List>
+        </Sheet>
+      )}
+    </>
   );
 }
+
+/** El botón de anotar va al centro: dos secciones a cada lado. */
+const ORDEN: Record<string, string> = {
+  "/hoy": "order-1",
+  "/mascotas": "order-1",
+  "/gastos": "order-3",
+  "/ajustes": "order-3",
+};

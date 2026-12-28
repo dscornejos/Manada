@@ -5,7 +5,6 @@ import { PageHeader } from "@/components/PageHeader";
 import { Avisos } from "@/features/cuidados/Avisos";
 import { leerContexto, leerEventosDelPlan, leerPlan } from "@/features/cuidados/datos";
 import { DetallePlan } from "@/features/cuidados/DetallePlan";
-import { Volver } from "@/features/cuidados/Piezas";
 import { requireUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Cuidado" };
@@ -21,8 +20,7 @@ export default async function PaginaCuidado({ params }: PageProps<"/cuidados/[id
 
   return (
     <Avisos>
-      <Volver href="/cuidados">Todos los cuidados</Volver>
-      <PageHeader title={plan.title} />
+      <PageHeader volver={{ href: "/cuidados", texto: "Volver a todos los cuidados" }} title={plan.title} />
       <DetallePlan ctx={ctx} plan={plan} mascota={mascota} {...eventos} />
     </Avisos>
   );

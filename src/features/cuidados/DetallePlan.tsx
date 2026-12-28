@@ -1,5 +1,5 @@
 import { List } from "@/components/Card";
-import { CollarHeader } from "@/components/Collar";
+import { TarjetaMascota } from "@/components/Collar";
 import { FormMessage } from "@/components/FormMessage";
 import { formatFecha } from "@/lib/fechas";
 import { AccionesPlan } from "./AccionesPlan";
@@ -43,9 +43,8 @@ export function DetallePlan({
   const nada = !atrasados.length && !proximos.length && !historial.length;
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <CollarHeader {...mascota} />
-        <dl className="mt-2 divide-y divide-line rounded-list bg-surface">
+      <TarjetaMascota {...mascota}>
+        <dl className="mt-2 divide-y divide-line">
           <Dato nombre="Tipo">{ETIQUETA_TIPO[plan.kind]}</Dato>
           <Dato nombre="Cuándo">{describirRegla(plan)}</Dato>
           <Dato nombre={plan.repeat_every ? "Primera fecha" : "Fecha"}>{formatFecha(plan.starts_on)}</Dato>
@@ -56,7 +55,7 @@ export function DetallePlan({
           <Dato nombre="Avisos">{describirAvisos(plan.remind_days_before)}</Dato>
           {plan.note && <Dato nombre="Nota">{plan.note}</Dato>}
         </dl>
-      </div>
+      </TarjetaMascota>
 
       {!plan.active && <FormMessage tono="info">Este cuidado está terminado.</FormMessage>}
       {puedeEditar(mascota) && (

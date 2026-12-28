@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { ButtonLink } from "@/components/Button";
-import { Card } from "@/components/Card";
+import { Card, FilaEnlace, List } from "@/components/Card";
 import { FormMessage } from "@/components/FormMessage";
 import { PageHeader } from "@/components/PageHeader";
 import { BotonCerrarSesion } from "@/features/avisos/BotonCerrarSesion";
@@ -26,18 +25,23 @@ export default async function PaginaAjustes() {
         )}
       </Card>
 
-      <section className="mt-8 flex flex-col items-start gap-3">
-        <h2>Tu celular</h2>
-        <p className="text-muted">Instala Manada, activa los avisos y elige a qué hora llegan.</p>
-        <ButtonLink href="/ajustes/avisos" variant="secondary">
-          Avisos e instalación
-        </ButtonLink>
+      <section className="mt-6">
+        <h2 className="mb-2 px-4 text-base">Tu celular</h2>
+        <List>
+          <FilaEnlace
+            href="/ajustes/avisos"
+            title="Avisos e instalación"
+            detail="Instala Manada, activa los avisos y elige a qué hora llegan."
+          />
+        </List>
       </section>
 
-      <section className="mt-8 flex flex-col items-start gap-3">
-        <h2>Tu cuenta</h2>
-        {usuario.email && <p className="break-all text-muted">Entraste como {usuario.email}</p>}
-        <BotonCerrarSesion cerrarSesion={cerrarSesion} />
+      <section className="mt-6">
+        <h2 className="mb-2 px-4 text-base">Tu cuenta</h2>
+        <Card className="flex flex-col items-start gap-3">
+          {usuario.email && <p className="break-all text-muted">Entraste como {usuario.email}</p>}
+          <BotonCerrarSesion cerrarSesion={cerrarSesion} />
+        </Card>
       </section>
     </>
   );

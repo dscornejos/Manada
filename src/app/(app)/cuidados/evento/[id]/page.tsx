@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { FilaEnlace, List } from "@/components/Card";
 import { PageHeader } from "@/components/PageHeader";
 import { DeshacerEvento, MarcarEvento } from "@/features/cuidados/AccionesEvento";
 import { Avisos } from "@/features/cuidados/Avisos";
 import { leerContexto, leerEvento, leerPlan, puedeEditar } from "@/features/cuidados/datos";
 import { DetalleEvento } from "@/features/cuidados/DetalleEvento";
 import { puedeCambiar } from "@/features/cuidados/FilaEvento";
-import { Volver } from "@/features/cuidados/Piezas";
 import { requireUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Cuidado" };
@@ -24,8 +24,7 @@ export default async function PaginaEvento({ params }: PageProps<"/cuidados/even
 
   return (
     <Avisos>
-      <Volver href={evento.due_on > ctx.hoy ? `/hoy?dia=${evento.due_on}` : "/hoy"}>Volver al calendario</Volver>
-      <PageHeader title={evento.plan.title} />
+      <PageHeader volver={{ href: evento.due_on > ctx.hoy ? `/hoy?dia=${evento.due_on}` : "/hoy", texto: "Volver al calendario" }} title={evento.plan.title} />
       <div className="flex flex-col gap-6">
         <DetalleEvento ctx={ctx} evento={evento} mascota={mascota} notaDelPlan={plan?.note ?? null} />
         {evento.status === "pending"
@@ -41,7 +40,9 @@ export default async function PaginaEvento({ params }: PageProps<"/cuidados/even
                 <DeshacerEvento id={evento.id} />
               </div>
             )}
-        <Volver href={`/cuidados/${evento.plan_id}`}>Ver todas las fechas y el historial</Volver>
+        <List>
+          <FilaEnlace href={`/cuidados/${evento.plan_id}`} title="Ver todas las fechas y el historial" />
+        </List>
       </div>
     </Avisos>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BarraAccion } from "@/components/BarraAccion";
 import { Button, ButtonLink } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Field } from "@/components/Field";
@@ -76,12 +77,14 @@ export function FormularioPlantillas({
       <FormMessage>
         {estado.mensaje ?? (estado.errores ? "Revisa las fechas marcadas." : undefined)}
       </FormMessage>
-      <Button type="submit" disabled={!listo || ocupado}>
-        {ocupado ? "Agregando…" : "Agregar al calendario"}
-      </Button>
-      <ButtonLink href={`/mascotas/${petId}`} variant="quiet">
-        Omitir por ahora
-      </ButtonLink>
+      <BarraAccion>
+        <Button type="submit" className="flex-1 lg:flex-none" disabled={!listo || ocupado}>
+          {ocupado ? "Agregando…" : "Agregar al calendario"}
+        </Button>
+        <ButtonLink href={`/mascotas/${petId}`} variant="quiet">
+          Omitir por ahora
+        </ButtonLink>
+      </BarraAccion>
     </form>
   );
 }

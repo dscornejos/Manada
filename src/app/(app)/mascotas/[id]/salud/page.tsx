@@ -6,7 +6,6 @@ import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
 import { firmar, leerAutores, leerMascota, leerRegistros } from "@/features/mascotas/datos";
 import { puedeAgregar, puedeCorregir, TIPOS_SALUD } from "@/features/mascotas/modelo";
-import { Volver } from "@/features/mascotas/Volver";
 import { formatFecha } from "@/lib/fechas";
 
 export const metadata: Metadata = { title: "Salud" };
@@ -27,8 +26,7 @@ export default async function PaginaSalud({ params }: PageProps<"/mascotas/[id]/
 
   return (
     <>
-      <Volver href={`/mascotas/${id}`}>{mascota.name}</Volver>
-      <PageHeader title="Salud" action={registros.length > 0 ? agregar : undefined} />
+      <PageHeader volver={{ href: `/mascotas/${id}`, texto: `Volver a ${mascota.name}` }} title="Salud" action={registros.length > 0 ? agregar : undefined} />
       {registros.length === 0 ? (
         <EmptyState title="Sin registros todavía" action={agregar}>
           Aquí van las alergias, los antecedentes, las vacunas aplicadas y las consultas de{" "}

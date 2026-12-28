@@ -12,7 +12,7 @@ const VARIANTES: Record<Variant, string> = {
 
 export function buttonClass(variant: Variant = "primary", className?: string) {
   return cx(
-    "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-button px-5 py-2 text-center text-base font-semibold disabled:cursor-not-allowed disabled:opacity-55",
+    "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-button px-5 py-2 text-center text-base font-semibold transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55",
     VARIANTES[variant],
     className,
   );

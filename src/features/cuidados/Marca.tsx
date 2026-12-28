@@ -17,7 +17,7 @@ function Circulo({ estado }: { estado: Estado }) {
     <span
       aria-hidden="true"
       className={cx(
-        "flex size-7 shrink-0 items-center justify-center rounded-full border-2",
+        "flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200",
         estado === "done" && "border-ink bg-ink text-on-primary",
         estado === "skipped" && "border-field text-muted",
         estado === "pending" && "border-field bg-surface",
@@ -79,7 +79,7 @@ export function Marca({
           );
         });
       }}
-      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-ground"
+      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform active:scale-90"
     >
       <Circulo estado={visible} />
     </button>

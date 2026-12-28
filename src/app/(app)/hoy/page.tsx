@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { List, FilaEnlace } from "@/components/Card";
+import { buttonClass } from "@/components/Button";
 import { PageHeader } from "@/components/PageHeader";
 import { Avisos } from "@/features/cuidados/Avisos";
 import { Calendario } from "@/features/cuidados/Calendario";
 import { leerContexto, leerEventos, leerHoy } from "@/features/cuidados/datos";
 import { DiaPorMascota } from "@/features/cuidados/DiaPorMascota";
+import { enlaceHoy, resumenDeHoy } from "@/features/cuidados/enlaces";
 import { FiltroPersona } from "@/features/cuidados/FiltroPersona";
-import { diaValido, mesValido, sumarMeses, tocaA } from "@/features/cuidados/mes";
+import { diaValido, mesValido, semanaDe, sumarMeses, tocaA } from "@/features/cuidados/mes";
+import { Semana } from "@/features/cuidados/Semana";
+import { mayuscula } from "@/features/cuidados/textos";
 import { SinMascotas } from "@/features/cuidados/Vacios";
-import { sumarDias } from "@/lib/fechas";
+import { formatFecha, sumarDias } from "@/lib/fechas";
 import { requireUser } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Calendario" };
+export const metadata: Metadata = { title: "Hoy" };
 
-/** El mes y, debajo, el día elegido con cada mascota. Sin elegir nada, muestra hoy. */
+/** Lo atrasado y lo del día, con la semana arriba. El mes se abre con `?mes=`. */
 export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
   await requireUser();
   const [ctx, query] = await Promise.all([leerContexto(), searchParams]);
@@ -21,17 +26,21 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
   if (!ctx.mascotas.length) {
     return (
       <>
-        <PageHeader title="Calendario" />
+        <PageHeader title="Hoy" />
         <SinMascotas />
       </>
     );
   }
 
   const pedido = diaValido(query.dia);
-  const mes = mesValido(query.mes ?? pedido?.slice(0, 7), ctx.hoy);
-  const primero = `${mes}-01`;
-  const ultimo = sumarDias(`${sumarMeses(mes, 1)}-01`, -1);
-  const dia = pedido?.startsWith(mes) ? pedido : ctx.hoy.startsWith(mes) ? ctx.hoy : null;
+  const mes = query.mes === undefined ? null : mesValido(query.mes, ctx.hoy);
+  const dia = !mes
+    ? (pedido ?? ctx.hoy)
+    : pedido?.startsWith(mes)
+      ? pedido
+      : ctx.hoy.startsWith(mes)
+        ? ctx.hoy
+        : null;
 
   const personas = new Map(ctx.mascotas.flatMap((m) => m.cuidadores.map((c) => [c.id, c.nombre])));
   // Un filtro que ya no existe se ignora.
@@ -40,36 +49,98 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
       ? query.persona
       : "todas";
 
-  const [delMes, deHoy] = await Promise.all([
-    leerEventos(ctx.mascotas.map((m) => m.id), primero, ultimo),
+  const semana = semanaDe(dia ?? ctx.hoy);
+  const [desde, hasta] = mes
+    ? [`${mes}-01`, sumarDias(`${sumarMeses(mes, 1)}-01`, -1)]
+    : [semana[0], semana[6]];
+  const [visibles, deHoy] = await Promise.all([
+    leerEventos(
+      ctx.mascotas.map((m) => m.id),
+      desde,
+      hasta,
+    ),
     dia === ctx.hoy ? leerHoy(ctx) : null,
   ]);
-  const eventos = delMes.filter((e) => tocaA(e, persona));
-  const suyos = (lista: typeof delMes = []) => lista.filter((e) => tocaA(e, persona));
+  const suyos = (lista: typeof visibles = []) => lista.filter((e) => tocaA(e, persona));
+  const eventos = suyos(visibles);
+  const delDia = deHoy ? suyos(deHoy.deHoy) : eventos.filter((e) => e.due_on === dia);
+  const atrasados = suyos(deHoy?.atrasados);
+
+  const filtros = { mes, dia, persona };
+  const fecha = dia && formatFecha(dia, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
+  const resumen =
+    deHoy &&
+    resumenDeHoy(delDia.filter((e) => e.status === "pending").length, atrasados.length, delDia.length);
 
   return (
     <Avisos>
-      <PageHeader title="Calendario" />
-      <div className="flex flex-col gap-6">
-        <Calendario ctx={ctx} eventos={eventos} filtros={{ mes, dia, persona }} />
-        {(personas.size > 1 || persona !== "todas") && (
-          <FiltroPersona
-            persona={persona}
-            personas={[...personas].map(([id, nombre]) => ({ id, nombre }))}
-          />
+      <PageHeader
+        title={
+          dia === ctx.hoy ? (
+            <>
+              <span className="sr-only">Hoy, {fecha}</span>
+              <span aria-hidden="true">
+                Hoy
+                <span className="block font-body text-base font-normal text-muted">{fecha}</span>
+              </span>
+            </>
+          ) : fecha ? (
+            <span className="text-2xl">{mayuscula(fecha)}</span>
+          ) : (
+            "Calendario"
+          )
+        }
+        action={
+          <Link
+            href={enlaceHoy(
+              filtros,
+              mes ? { mes: null, dia: dia === ctx.hoy ? null : dia } : { mes: (dia ?? ctx.hoy).slice(0, 7) },
+            )}
+            scroll={false}
+            className={buttonClass("secondary", "min-h-11 shrink-0 border-line px-4")}
+          >
+            {mes ? "Ver semana" : "Ver mes"}
+          </Link>
+        }
+      />
+      <div className="flex flex-col gap-4">
+        {mes ? (
+          <Calendario ctx={ctx} eventos={eventos} filtros={{ ...filtros, mes }} />
+        ) : (
+          <Semana ctx={ctx} dias={semana} eventos={eventos} filtros={{ ...filtros, dia: dia ?? ctx.hoy }} />
         )}
+        <div className="flex min-h-11 items-center justify-between gap-4 empty:hidden">
+          {dia !== ctx.hoy && (
+            <Link
+              href={enlaceHoy(filtros, { mes: null, dia: null })}
+              scroll={false}
+              className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+            >
+              Volver a hoy
+            </Link>
+          )}
+          {resumen && <p className="min-w-0 flex-1 font-semibold">{resumen}</p>}
+          {(personas.size > 1 || persona !== "todas") && (
+            <FiltroPersona
+              persona={persona}
+              personas={[...personas].map(([id, nombre]) => ({ id, nombre }))}
+            />
+          )}
+        </div>
         <DiaPorMascota
           ctx={ctx}
           dia={dia}
-          delDia={deHoy ? suyos(deHoy.deHoy) : eventos.filter((e) => e.due_on === dia)}
-          atrasados={suyos(deHoy?.atrasados)}
+          delDia={delDia}
+          atrasados={atrasados}
           proximos={suyos(deHoy?.proximos)}
         />
-        <p>
-          <Link href="/cuidados" className="inline-flex min-h-11 items-center underline underline-offset-4">
-            Ver todos los cuidados
-          </Link>
-        </p>
+        <List>
+          <FilaEnlace
+            href="/cuidados"
+            title="Ver todos los cuidados"
+            detail="Lo que se repite, cada cuánto y su historial"
+          />
+        </List>
       </div>
     </Avisos>
   );

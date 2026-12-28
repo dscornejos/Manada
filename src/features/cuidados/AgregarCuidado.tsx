@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/Button";
+import { Icono } from "@/components/Icono";
 import { Sheet } from "@/components/Sheet";
 import { ETIQUETA_TIPO } from "./plantillas";
 
@@ -20,7 +21,12 @@ export function AgregarCuidado({
 
   return (
     <>
-      <Button variant="secondary" onClick={() => setAbierta(true)}>
+      <Button
+        variant="quiet"
+        className="min-h-13 w-full justify-start! rounded-none! border-t border-line px-4! no-underline! -outline-offset-3"
+        onClick={() => setAbierta(true)}
+      >
+        <Icono nombre="mas" className="size-5" />
         Agregar para {mascota.nombre}
       </Button>
       <Sheet open={abierta} onClose={() => setAbierta(false)} title={`Agregar para ${mascota.nombre}`}>

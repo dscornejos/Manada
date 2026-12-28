@@ -5,7 +5,6 @@ import { BorrarPeso } from "@/features/mascotas/Acciones";
 import { hoyDeLaPersona, leerMascota, leerPeso } from "@/features/mascotas/datos";
 import { FormularioPeso } from "@/features/mascotas/FormularioPeso";
 import { puedeCorregir } from "@/features/mascotas/modelo";
-import { Volver } from "@/features/mascotas/Volver";
 
 export const metadata: Metadata = { title: "Editar peso" };
 
@@ -20,8 +19,7 @@ export default async function PaginaEditarPeso({
 
   return (
     <>
-      <Volver href={`/mascotas/${id}/peso`}>Peso</Volver>
-      <PageHeader title="Editar peso" />
+      <PageHeader volver={{ href: `/mascotas/${id}/peso`, texto: "Volver a Peso" }} title="Editar peso" />
       <FormularioPeso petId={id} peso={peso} hoy={hoy} />
       <div className="mt-8">
         <BorrarPeso petId={id} pesoId={peso.id} />

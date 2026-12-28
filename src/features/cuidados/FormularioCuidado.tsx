@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { BarraAccion } from "@/components/BarraAccion";
 import { Button, ButtonLink } from "@/components/Button";
 import { CollarHeader, type CollarColor } from "@/components/Collar";
 import { Field, SelectField, TextareaField } from "@/components/Field";
@@ -390,14 +391,14 @@ export function FormularioCuidado({
       />
 
       <FormMessage>{estado.error}</FormMessage>
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={guardando}>
+      <BarraAccion>
+        <Button type="submit" disabled={guardando} className="flex-1 lg:flex-none">
           {guardando ? "Guardando…" : planId ? "Guardar cambios" : "Crear cuidado"}
         </Button>
         <ButtonLink variant="secondary" href={cancelar}>
           Cancelar
         </ButtonLink>
-      </div>
+      </BarraAccion>
     </form>
   );
 }

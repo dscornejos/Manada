@@ -27,7 +27,7 @@ export default async function PaginaNuevoCuidado({ searchParams }: PageProps<"/c
 
   return (
     <>
-      <PageHeader title="Nuevo cuidado" />
+      <PageHeader volver={{ href: fecha ? `/hoy?dia=${fecha}` : "/hoy", texto: "Volver al calendario" }} title="Nuevo cuidado" />
       {mascotas.length === 0 ? (
         <SinMascotas />
       ) : (

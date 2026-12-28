@@ -1,5 +1,5 @@
 import { ButtonLink } from "@/components/Button";
-import { CollarHeader, type CollarColor } from "@/components/Collar";
+import { TarjetaMascota, type CollarColor } from "@/components/Collar";
 import { List, ListRow } from "@/components/Card";
 import { Logo } from "@/components/Logo";
 
@@ -61,11 +61,10 @@ export default function PaginaBienvenida() {
         <h2 id="ejemplo" className="mb-4">
           Hoy en casa, un ejemplo
         </h2>
-        <div className="flex flex-col gap-6 pb-6">
+        <div className="flex flex-col gap-4 pb-6">
           {EJEMPLO.map((mascota) => (
-            <div key={mascota.nombre}>
-              <CollarHeader nombre={mascota.nombre} color={mascota.color} as="h3" />
-              <List className="mt-2">
+            <TarjetaMascota key={mascota.nombre} nombre={mascota.nombre} color={mascota.color} as="h3">
+              <List className="mt-2 rounded-none! border-t border-line">
                 {mascota.cuidados.map((cuidado) => (
                   <ListRow
                     key={cuidado.titulo}
@@ -75,7 +74,7 @@ export default function PaginaBienvenida() {
                   />
                 ))}
               </List>
-            </div>
+            </TarjetaMascota>
           ))}
         </div>
       </section>

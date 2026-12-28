@@ -1,5 +1,6 @@
 "use client";
 
+import { BarraAccion } from "@/components/BarraAccion";
 import { Button } from "@/components/Button";
 import { Field, SelectField, TextareaField } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
@@ -86,9 +87,11 @@ export function FormularioRegistro({
       <FormMessage>
         {estado.mensaje ?? (estado.errores ? "Revisa los campos marcados." : undefined)}
       </FormMessage>
-      <Button type="submit" disabled={!listo || ocupado}>
-        {ocupado ? "Guardando…" : registro ? "Guardar cambios" : "Agregar registro"}
-      </Button>
+      <BarraAccion>
+        <Button type="submit" className="flex-1 lg:flex-none" disabled={!listo || ocupado}>
+          {ocupado ? "Guardando…" : registro ? "Guardar cambios" : "Agregar registro"}
+        </Button>
+      </BarraAccion>
     </form>
   );
 }
