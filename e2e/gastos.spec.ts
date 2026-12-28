@@ -158,5 +158,13 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   await expect(ana.page.getByRole("status")).toHaveText(/^Guardado: S\/.15\.00 en \S+ de \d{4}\.$/);
   await expect(ana.page.getByText(/^Michi · .* · Pagó Ana$/)).toBeVisible();
 
+  // Al filtrar por una mascota, el formulario queda en ella y conserva lo escrito.
+  await mascotas.getByRole("radio", { name: "Luna" }).check();
+  await ana.page.getByLabel("Monto en soles").fill("7");
+  const filtro = ana.page.getByRole("navigation", { name: "Filtrar por mascota" });
+  await filtro.getByRole("link", { name: "Michi" }).click();
+  await expect(mascotas.getByRole("radio", { name: "Michi" })).toBeChecked();
+  await expect(ana.page.getByLabel("Monto en soles")).toHaveValue("7");
+
   expect([...ana.errores, ...beto.errores, ...caro.errores]).toEqual([]);
 });

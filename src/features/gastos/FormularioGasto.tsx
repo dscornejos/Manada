@@ -36,6 +36,19 @@ export function FormularioGasto({
   );
   const [mascota, setMascota] = useState(inicial.mascota);
   const [pagador, setPagador] = useState(inicial.pagador);
+  // Al filtrar la lista por otra mascota, el formulario la sigue sin perder lo escrito.
+  const [filtrada, setFiltrada] = useState(inicial.mascota);
+  if (filtrada !== inicial.mascota) {
+    setFiltrada(inicial.mascota);
+    elegir(inicial.mascota);
+  }
+
+  function elegir(nueva: string) {
+    setMascota(nueva);
+    const hay = mascotas.find((m) => m.id === nueva)?.pagadores;
+    if (!hay?.some((p) => p.id === pagador)) setPagador(yo);
+  }
+
   const pagadores = mascotas.find((m) => m.id === mascota)?.pagadores ?? [];
   const errores = estado.errores ?? {};
   // Al guardar uno nuevo, estos campos se vuelven a crear vacíos para anotar otro.
@@ -69,10 +82,7 @@ export function FormularioGasto({
                   name="mascota"
                   value={m.id}
                   checked={mascota === m.id}
-                  onChange={() => {
-                    setMascota(m.id);
-                    if (!m.pagadores.some((p) => p.id === pagador)) setPagador(yo);
-                  }}
+                  onChange={() => elegir(m.id)}
                   className="size-4 shrink-0 accent-primary"
                 />
                 <span className="min-w-0 break-words">{m.nombre}</span>
