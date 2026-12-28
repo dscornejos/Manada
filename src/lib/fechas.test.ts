@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { formatFecha, hoyEn, sumarDias } from "./fechas";
+import { formatFecha, hoyEn, sumarDias, sumarPeriodo } from "./fechas";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -41,5 +41,19 @@ describe("hoyEn", () => {
   it("usa la zona horaria pedida", () => {
     expect(hoyEn("America/Lima", ahora)).toBe("2026-12-22");
     expect(hoyEn("Europe/Madrid", ahora)).toBe("2026-12-23");
+  });
+});
+
+describe("sumarPeriodo", () => {
+  it.each([
+    ["2026-12-22", 1, "year", "2027-12-22"],
+    ["2026-11-15", 3, "month", "2027-02-15"],
+    ["2026-01-31", 1, "month", "2026-02-28"],
+    ["2028-02-29", 1, "year", "2029-02-28"],
+    ["2026-12-31", 2, "month", "2027-02-28"],
+    ["2026-12-22", 2, "week", "2027-01-05"],
+    ["2026-12-31", 1, "day", "2027-01-01"],
+  ] as const)("%s más %i %s es %s", (fecha, cantidad, unidad, esperada) => {
+    expect(sumarPeriodo(fecha, cantidad, unidad)).toBe(esperada);
   });
 });

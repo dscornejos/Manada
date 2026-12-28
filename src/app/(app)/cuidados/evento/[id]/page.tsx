@@ -7,7 +7,9 @@ import { Avisos } from "@/features/cuidados/Avisos";
 import { leerContexto, leerEvento, leerPlan, puedeEditar } from "@/features/cuidados/datos";
 import { DetalleEvento } from "@/features/cuidados/DetalleEvento";
 import { puedeCambiar } from "@/features/cuidados/FilaEvento";
+import { BotonGuardarVacuna } from "@/features/cuidados/GuardarVacuna";
 import { Volver } from "@/features/cuidados/Piezas";
+import { vacunaPorGuardar } from "@/features/cuidados/vacuna";
 import { requireUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Cuidado" };
@@ -20,7 +22,7 @@ export default async function PaginaEvento({ params }: PageProps<"/cuidados/even
   const [ctx, evento] = await Promise.all([leerContexto(), leerEvento(id)]);
   const mascota = ctx.mascotas.find((m) => m.id === evento?.pet_id);
   if (!evento || !mascota) notFound();
-  const plan = await leerPlan(evento.plan_id);
+  const [plan, vacuna] = await Promise.all([leerPlan(evento.plan_id), vacunaPorGuardar(evento, ctx)]);
 
   return (
     <Avisos>
@@ -28,6 +30,11 @@ export default async function PaginaEvento({ params }: PageProps<"/cuidados/even
       <PageHeader title={evento.plan.title} />
       <div className="flex flex-col gap-6">
         <DetalleEvento ctx={ctx} evento={evento} mascota={mascota} notaDelPlan={plan?.note ?? null} />
+        {vacuna && (
+          <div>
+            <BotonGuardarVacuna vacuna={vacuna} />
+          </div>
+        )}
         {evento.status === "pending"
           ? puedeEditar(mascota) && (
               <MarcarEvento

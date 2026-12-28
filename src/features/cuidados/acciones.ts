@@ -4,12 +4,18 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/supabase/server";
-import { leerContexto } from "./datos";
+import { leerContexto, leerEvento } from "./datos";
 import { erroresPorCampo, leerPlan, type ErroresPlan } from "./esquema";
 import { mensajeDeError, SIN_PERMISO } from "./errores";
 import { detalleEvento } from "./textos";
+import { vacunaPorGuardar, type VacunaPorGuardar } from "./vacuna";
 
-export type Resultado = { ok: boolean; mensaje: string };
+export type Resultado = {
+  ok: boolean;
+  mensaje: string;
+  /** Al marcar una vacuna: se ofrece guardarla en Salud. */
+  vacuna?: VacunaPorGuardar;
+};
 export type EstadoPlan = { error?: string; errores?: ErroresPlan };
 
 const uuid = z.uuid();
@@ -45,7 +51,18 @@ export async function marcarEvento(entrada: z.input<typeof entradaMarcar>): Prom
   if (data.done_by !== usuario.id || data.status !== estado) {
     return { ok: true, mensaje: `Ya estaba marcado. ${detalleEvento(data, await leerContexto())}` };
   }
-  return { ok: true, mensaje: estado === "done" ? "Marcado como hecho." : "Omitido esta vez." };
+  if (estado === "skipped") return { ok: true, mensaje: "Omitido esta vez." };
+  return { ok: true, mensaje: "Marcado como hecho.", vacuna: await ofrecerVacuna(id) };
+}
+
+/** El cuidado ya quedó marcado: si esto falla, solo se deja de ofrecer. */
+async function ofrecerVacuna(id: string) {
+  try {
+    const [evento, ctx] = await Promise.all([leerEvento(id), leerContexto()]);
+    return (evento && (await vacunaPorGuardar(evento, ctx))) ?? undefined;
+  } catch (error) {
+    console.error("No se pudo ofrecer guardar la vacuna:", error);
+  }
 }
 
 export async function reabrirEvento(id: string): Promise<Resultado> {
