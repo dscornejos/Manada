@@ -43,3 +43,25 @@ export function sumarDias(fecha: string, dias: number): string {
   resultado.setUTCDate(resultado.getUTCDate() + dias);
   return resultado.toISOString().slice(0, 10);
 }
+
+/**
+ * Suma días, semanas, meses o años igual que la base: si el día no existe en
+ * el mes que toca, usa el último (31 de enero más un mes es 28 de febrero).
+ */
+export function sumarPeriodo(
+  fecha: string,
+  cantidad: number,
+  unidad: "day" | "week" | "month" | "year",
+): string {
+  if (unidad === "day") return sumarDias(fecha, cantidad);
+  if (unidad === "week") return sumarDias(fecha, cantidad * 7);
+  if (!Number.isInteger(cantidad)) throw new RangeError(`Cantidad no válida: ${cantidad}`);
+  const resultado = aUtc(fecha);
+  const dia = resultado.getUTCDate();
+  resultado.setUTCDate(1);
+  resultado.setUTCMonth(resultado.getUTCMonth() + cantidad * (unidad === "year" ? 12 : 1));
+  const ultimo = new Date(resultado);
+  ultimo.setUTCMonth(ultimo.getUTCMonth() + 1, 0);
+  resultado.setUTCDate(Math.min(dia, ultimo.getUTCDate()));
+  return resultado.toISOString().slice(0, 10);
+}

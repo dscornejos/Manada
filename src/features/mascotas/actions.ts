@@ -344,6 +344,9 @@ export async function agregarPlantillas(petId: string, formData: FormData): Prom
       if (!z.iso.date().safeParse(fecha).success || fecha < hoy) {
         errores[campo] = "Elige hoy o una fecha futura.";
       }
+      // Solo sirve para calcular la próxima en pantalla, pero una futura es un error de dedo.
+      const ultima = String(formData.get(`ultima-${p.id}`) ?? "");
+      if (ultima > hoy) errores[`ultima-${p.id}`] = "La última vez no puede ser futura.";
       return {
         pet_id: petId,
         kind: p.kind,

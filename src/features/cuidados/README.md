@@ -11,4 +11,8 @@ Rutinas y cuidados: qué toca hoy, quién lo hizo y el calendario.
 
 Al mirar hoy, cada mascota muestra también lo atrasado y los próximos 7 días.
 
+Al marcar una vacuna como hecha se ofrece guardarla en Salud y anotar su costo (`GuardarVacuna.tsx`).
+El gasto queda unido a esa vez por `care_event_id`; si se deja para después, el botón sigue en
+`/cuidados/evento/[id]`.
+
 Hoy sigue la zona horaria del perfil. La base crea los eventos con la hora de Lima.
