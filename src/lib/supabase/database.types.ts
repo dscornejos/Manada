@@ -147,6 +147,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"pet_cards": {
+                  Row: {
+                    "created_at": string,"pet_id": string,"token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"pet_id": string,"token"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"pet_id"?: string,"token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pet_cards_pet_id_fkey"
+      columns: ["pet_id"]
+isOneToOne: true
+      referencedRelation: "pets"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"pet_invitations": {
                   Row: {
                     "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"created_by": string | null,"expires_at": string,"id": string,"pet_id": string,"revoked_at": string | null,"role": Database["public"]['Enums']["member_role"],"token_hash": string
@@ -353,6 +373,9 @@ isOneToOne: false
 "create_pet":
 { Args: { "p_birth_date"?: string,"p_birth_date_approximate"?: boolean,"p_breed"?: string,"p_collar_color"?: string,"p_diet_note"?: string,"p_name": string,"p_neutered"?: boolean,"p_sex"?: Database["public"]['Enums']["pet_sex"],"p_species": Database["public"]['Enums']["pet_species"] }; Returns: string
                            },
+"create_pet_card":
+{ Args: { "p_pet_id": string }; Returns: string
+                           },
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -363,6 +386,12 @@ isOneToOne: false
 { Args: { "p_token": string }; Returns: {
               "expires_at": string,"pet_name": string,"pet_photo_path": string,"role": Database["public"]['Enums']["member_role"]
             }[]
+                           },
+"preview_pet_card":
+{ Args: { "p_pet_id": string }; Returns: Json
+                           },
+"read_pet_card":
+{ Args: { "p_token": string }; Returns: Json
                            },
 "register_push_subscription":
 { Args: { "p_auth_key": string,"p_endpoint": string,"p_p256dh": string,"p_user_agent"?: string }; Returns: undefined

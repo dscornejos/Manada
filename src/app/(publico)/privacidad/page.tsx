@@ -99,6 +99,12 @@ export default async function PaginaPrivacidad() {
             vence a los 7 días.
           </li>
           <li>
+            Si un dueño crea el link del carné de vacunas, quien lo tenga ve sin cuenta el nombre, la
+            foto, el color de collar, la especie, la raza, el sexo, el nacimiento, las vacunas, las
+            desparasitaciones y sus próximas fechas. No ve notas, adjuntos, gastos ni personas. Ese link no vence: un
+            dueño puede desactivarlo cuando quiera.
+          </li>
+          <li>
             Quien administra Manada puede acceder a la base de datos, solo para mantener el
             servicio o ayudarte.
           </li>
