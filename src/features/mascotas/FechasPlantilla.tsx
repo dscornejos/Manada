@@ -44,6 +44,7 @@ export function FechasPlantilla({
         name={`fecha-${plantilla.id}`}
         type="date"
         min={hoy}
+        max="2100-12-31"
         value={proxima}
         onChange={(e) => setProxima(e.target.value)}
         hint={

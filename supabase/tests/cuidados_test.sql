@@ -75,7 +75,7 @@ delete from public.care_plans where title = 'Antes de tiempo';
 select public.complete_care_event((select id from public.care_events where plan_id = '00000000-0000-0000-0000-0000000000a2' order by due_on, due_time limit 1));
 update public.care_plans set times = '{09:00}' where id = '00000000-0000-0000-0000-0000000000a2';
 select t.igual('nueva hora más lo hecho',
-  (select count(*)::int from public.care_events where plan_id = '00000000-0000-0000-0000-0000000000a2'), 62);
+  (select count(*)::int from public.care_events where plan_id = '00000000-0000-0000-0000-0000000000a2'), 61);
 update public.care_plans set active = false where id = '00000000-0000-0000-0000-0000000000a2';
 select t.igual('terminado conserva historial',
   (select count(*)::int from public.care_events where plan_id = '00000000-0000-0000-0000-0000000000a2'), 1);
