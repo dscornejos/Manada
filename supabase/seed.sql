@@ -1,11 +1,16 @@
 -- Plantillas de cuidados por especie (parte 10). Son sugerencias editables.
--- Una IA las contrastó el 2026-12-22 con guías generales. Eso no es una revisión veterinaria:
+-- Una IA las contrastó el 2026-12-28 con guías veterinarias. Eso no es una revisión veterinaria:
 -- reviewed_by_vet sigue en false y la app lo muestra. Fuentes:
---   Vacunas: WSAVA 2024, https://wsava.org/wp-content/uploads/2024/04/WSAVA-Vaccination-guidelines-2024.pdf
+--   Vacunas: WSAVA 2024, https://wsava.org/wp-content/uploads/2024/05/2024-Guidelines-for-the-Vaccination-of-Dogs-and-Cats.pdf y
+--     guía COLAVAC-Perú 2018, https://pdfs.semanticscholar.org/54df/962ad7f080bcbce162aeeb13736c48ab605d.pdf
 --   Rabia en el Perú: https://www.gob.pe/116482-vacunacion-contra-la-rabia-canina
---   Parásitos: https://capcvet.org/guidelines/general-guidelines y
---     https://www.troccap.com/canine-guidelines/general-considerations-canine/
---   Pulgas en gatos: https://vcahospitals.com/know-your-pet/pyrethrinpyrethroid-poisoning-in-cats
+--   Parásitos: https://capcvet.org/guidelines/general-guidelines (sin control mensual, 4 veces al año),
+--     https://www.troccap.com/canine-guidelines/general-considerations-canine/ (trópicos: cada mes) y
+--     https://www.esccap.org/uploads/docs/ag51r456_0778_ESCCAP_GL1__English_2026_v23.pdf (según riesgo)
+--   Por eso se propone cada 3 meses y la nota dice cuándo preguntar por cada mes.
+--   Lo que dura un producto se cuenta desde que se aplica: esas plantillas usan 'completed'.
+--   Pulgas en gatos: https://vcahospitals.com/know-your-pet/pyrethrinpyrethroid-poisoning-in-cats y
+--     https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/permethrin-toxicity-in-cats
 --   Controles: https://www.aaha.org/resources/preventive-healthcare-for-pets/
 --   Aseo: https://www.aspca.org/news/home-pet-grooming-top-tips-and-recommendations
 -- Se puede correr varias veces: si una plantilla ya existe, se actualiza su texto.
@@ -19,13 +24,13 @@ insert into public.care_templates
 values
   -- Perros
   ('dog', 'vaccine', 'Vacuna antirrábica', 1, 'year', 'scheduled',
-   'En el Perú es gratuita y obligatoria una vez al año, desde los 3 meses.', false, 10),
+   'En el Perú es obligatoria una vez al año, desde los 3 meses. En las campañas del Minsa es gratis.', false, 10),
   ('dog', 'vaccine', 'Revisión de sus vacunas', 1, 'year', 'scheduled',
-   'No todas tocan cada año: pregunta por la múltiple y la de leptospirosis. Los cachorros van más seguido.', false, 11),
-  ('dog', 'deworming', 'Desparasitación interna', 3, 'month', 'scheduled',
-   'Los cachorros, y a veces los adultos, van más seguido. Pregunta el producto y la dosis para su peso.', false, 20),
-  ('dog', 'antiparasitic', 'Antipulgas y garrapatas', 1, 'month', 'scheduled',
-   'Cada producto dura distinto: ajusta la fecha a lo que diga el tuyo.', false, 30),
+   'De adulto, la múltiple suele ir cada 3 años y la de leptospirosis, cada año. De cachorro van cada 2 a 4 semanas hasta las 16 semanas o más, con un refuerzo hacia los 6 meses. Pregunta cuál le toca.', false, 11),
+  ('dog', 'deworming', 'Desparasitación interna', 3, 'month', 'completed',
+   'Los cachorros van más seguido. Pregunta si le conviene cada mes, sobre todo si vive en una zona cálida o come carne o vísceras crudas. Pregunta también el producto y la dosis para su peso.', false, 20),
+  ('dog', 'antiparasitic', 'Antipulgas y garrapatas', 1, 'month', 'completed',
+   'Protégelo todo el año. Cada producto dura distinto: ajusta la fecha a lo que diga el tuyo. Si vive con un gato, evita los que tienen permetrina.', false, 30),
   ('dog', 'bath', 'Baño', 1, 'month', 'scheduled',
    'Ajusta la frecuencia según su pelaje y su piel.', false, 40),
   ('dog', 'grooming', 'Cepillado', 1, 'week', 'scheduled',
@@ -37,13 +42,13 @@ values
 
   -- Gatos
   ('cat', 'vaccine', 'Vacuna antirrábica', 1, 'year', 'scheduled',
-   'Pregunta a tu veterinario desde qué edad y cada cuánto le toca.', false, 10),
+   'En el Perú se recomienda una vez al año, desde las 16 semanas. Confírmalo con tu veterinario.', false, 10),
   ('cat', 'vaccine', 'Revisión de sus vacunas', 1, 'year', 'scheduled',
-   'No todas tocan cada año: pregunta por la triple felina y la de leucemia. Los gatitos van más seguido.', false, 11),
-  ('cat', 'deworming', 'Desparasitación interna', 3, 'month', 'scheduled',
-   'Los gatitos van más seguido. Pregunta el producto y la dosis para su peso.', false, 20),
-  ('cat', 'antiparasitic', 'Antipulgas', 1, 'month', 'scheduled',
-   'Usa solo productos para gatos: algunos de perro pueden ser mortales para ellos.', false, 30),
+   'De adulto, la triple felina suele ir cada 3 años, o más seguido si tiene más riesgo. De gatito va cada 2 a 4 semanas hasta las 16 semanas o más, con un refuerzo hacia los 6 meses. Si sale a la calle, pregunta por la de leucemia.', false, 11),
+  ('cat', 'deworming', 'Desparasitación interna', 3, 'month', 'completed',
+   'Los gatitos van más seguido. Si sale a la calle o vive con muchos gatos, pregunta si le conviene cada mes. Pregunta también el producto y la dosis para su peso.', false, 20),
+  ('cat', 'antiparasitic', 'Antipulgas', 1, 'month', 'completed',
+   'Usa solo productos para gatos: algunos de perro pueden ser mortales para ellos. Protégelo todo el año y ajusta la fecha a lo que dure el tuyo.', false, 30),
   ('cat', 'grooming', 'Cepillado', 1, 'week', 'scheduled',
    'Ayuda a bajar los pelos que se traga al lamerse.', false, 50),
   ('cat', 'grooming', 'Corte de uñas', 2, 'week', 'scheduled',

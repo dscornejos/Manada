@@ -32,6 +32,24 @@ select t.igual('aviso de antipulgas en gatos',
     where species = 'cat' and kind = 'antiparasitic' and note like 'Usa solo productos para gatos%'),
   1);
 
+-- Lo que dura un antiparasitario se cuenta desde que se aplica, no desde la fecha prevista
+select t.igual('antiparasitarios cuentan desde que se hacen',
+  (select count(*)::int from public.care_templates
+    where kind in ('deworming', 'antiparasitic') and repeat_from <> 'completed'),
+  0);
+
+-- Cada 3 meses es solo el punto de partida: la nota manda a preguntar por cada mes
+select t.igual('desparasitación pregunta por cada mes',
+  (select count(*)::int from public.care_templates
+    where kind = 'deworming' and repeat_every = 3 and note like '%si le conviene cada mes%'),
+  2);
+
+-- La permetrina de los productos para perros es tóxica para los gatos de la casa
+select t.igual('aviso de permetrina en perros',
+  (select count(*)::int from public.care_templates
+    where species = 'dog' and kind = 'antiparasitic' and note like '%permetrina%'),
+  1);
+
 -- Cada plantilla con repetición tiene cantidad y unidad, y las de una vez no
 select t.igual('repetición completa',
   (select count(*)::int from public.care_templates
