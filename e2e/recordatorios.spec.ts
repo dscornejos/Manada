@@ -106,7 +106,7 @@ test("el recordatorio llega una vez a quien cuida y abre el cuidado", async ({ b
   const enlace = /http:\/\/localhost:3100\/cuidados\/evento\/\S+/.exec(correo.Text)![0];
   await mateo.page.goto(enlace);
   await expect(mateo.page.getByRole("heading", { level: 1, name: "Pastilla" })).toBeVisible();
-  await expect(mateo.page.getByRole("button", { name: /hecho/i }).first()).toBeVisible();
+  await expect(mateo.page.getByRole("button", { name: "Ya lo hice" })).toBeVisible();
 
   const { data: envios } = await admin
     .from("reminder_deliveries")

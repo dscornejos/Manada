@@ -305,6 +305,108 @@ test("Hoy abre con lo atrasado y lo del día; el mes y anotar están a un toque"
   expect(errores).toEqual([]);
 });
 
+test("marcar desde la notificación, sin abrir la app", async ({ browser }) => {
+  const { rosa, mateo, lucia, toby } = await familia(browser);
+  await rosa.supabase
+    .from("care_plans")
+    .insert({ pet_id: toby, kind: "medication", title: "Pastilla", starts_on: HOY });
+  const { data: evento } = await rosa.supabase.from("care_events").select("id").single();
+
+  /** Recibe el aviso, toca "Ya lo hice" y devuelve lo que dice el aviso que queda. */
+  async function tocarYaLoHice({ page }: { page: Page }) {
+    await page.goto("/hoy");
+    const nuevo = page.context().waitForEvent("serviceworker");
+    await page.evaluate(() => navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready));
+    const sw = await nuevo;
+    return sw.evaluate(async (id) => {
+      /* eslint-disable @typescript-eslint/no-explicit-any */
+      const yo = self as any;
+      // El navegador de pruebas no muestra avisos: se imita solo esa parte.
+      let visible: any;
+      yo.registration.showNotification = async (title: string, opciones: object) => {
+        visible = { title, ...opciones, close() {} };
+      };
+      const lanzar = async (tipo: string, datos: object) => {
+        const pendientes: Promise<unknown>[] = [];
+        const waitUntil = (p: Promise<unknown>) => pendientes.push(p);
+        yo.dispatchEvent(Object.assign(new Event(tipo), datos, { waitUntil }));
+        await Promise.all(pendientes);
+      };
+      const datos = { title: "Toby", body: "Toca hoy", url: `/cuidados/evento/${id}`, tag: "t", marcar: id };
+      await lanzar("push", { data: { json: () => datos } });
+      const [boton] = visible.actions;
+      if (boton.title !== "Ya lo hice") throw new Error(boton.title);
+      await lanzar("notificationclick", { notification: visible, action: boton.action });
+      return visible.body as string;
+    }, evento!.id);
+  }
+
+  expect(await tocarYaLoHice(lucia)).toMatch(/^No tienes permiso/);
+  expect(await tocarYaLoHice(mateo)).toBe("Marcado como hecho.");
+  expect(await tocarYaLoHice(rosa)).toMatch(/^Ya estaba marcado\. Lo hizo Mateo/);
+  await rosa.page.reload();
+  await expect(rosa.page.getByText(/^Lo hizo Mateo a las?/)).toBeVisible();
+
+  // Sin sesión no se marca nada, y otro sitio no puede mandar un formulario.
+  const anonimo = await (await browser.newContext()).request.post("/api/cuidados/marcar", { data: { id: evento!.id } });
+  expect(anonimo.status()).toBe(401);
+  const formulario = await rosa.page.request.post("/api/cuidados/marcar", { form: { id: evento!.id } });
+  expect(formulario.status()).toBe(415);
+});
+
+test("el enlace del grupo abre la vez que toca y se marca con un botón", async ({ browser }) => {
+  const { rosa, mateo, lucia, toby } = await familia(browser);
+  const { data: plan } = await rosa.supabase
+    .from("care_plans")
+    .insert({
+      pet_id: toby,
+      kind: "medication",
+      title: "Pastilla",
+      starts_on: sumarDias(HOY, -1),
+      repeat_every: 1,
+      repeat_unit: "day",
+    })
+    .select("id")
+    .single();
+  const compartido = (page: Page) =>
+    page.evaluate(() => (window as unknown as { compartido: ShareData }).compartido);
+  await rosa.page.addInitScript(() => {
+    navigator.share = async (datos) => {
+      Object.assign(window, { compartido: datos });
+    };
+  });
+
+  await rosa.page.goto(`/cuidados/${plan!.id}`);
+  await rosa.page.getByRole("button", { name: "Compartir enlace fijo" }).click();
+  const { url, text } = await compartido(rosa.page);
+  expect(url).toMatch(new RegExp(`/cuidados/${plan!.id}/toca$`));
+  expect(text).toContain("Pastilla de Toby");
+
+  // Abrirlo no marca nada; el botón está a la vista.
+  await mateo.page.goto(url!);
+  await expect(mateo.page).toHaveURL(/\/cuidados\/evento\//);
+  const boton = mateo.page.getByRole("button", { name: "Ya lo hice" });
+  await expect(boton).toBeInViewport();
+  await expect(mateo.page.getByText("Hoy", { exact: true }).first()).toBeVisible();
+
+  await rosa.page.goto(url!);
+  await rosa.page.getByRole("button", { name: "Pedirlo en el grupo" }).click();
+  expect((await compartido(rosa.page)).text).toBe("Toca hoy: Pastilla de Toby. ¿Quién se encarga? Márcalo aquí:");
+
+  await boton.click();
+  await expect(mateo.page.getByText(/^Lo hiciste tú/)).toBeVisible();
+  // Quien llega después ve quién lo hizo, no la pastilla de mañana.
+  await lucia.page.goto(url!);
+  await expect(lucia.page.getByText(/^Lo hizo Mateo/)).toBeVisible();
+  await expect(lucia.page.getByRole("button", { name: "Ya lo hice" })).toHaveCount(0);
+
+  // Sin sesión pide entrar y recuerda a dónde iba.
+  const sinSesion = await (await browser.newContext()).newPage();
+  await sinSesion.goto(url!);
+  await expect(sinSesion).toHaveURL(new RegExp(`/entrar\\?next=${encodeURIComponent(new URL(url!).pathname)}`));
+  for (const { errores } of [rosa, mateo, lucia]) expect(errores).toEqual([]);
+});
+
 test("nadie de fuera ve un cuidado ajeno", async ({ browser }) => {
   const [rosa, extrana] = await Promise.all([persona(browser, "Rosa"), persona(browser, "Eva")]);
   const { data: pet } = await rosa.supabase.rpc("create_pet", { p_name: "Toby", p_species: "dog" });
@@ -318,6 +420,7 @@ test("nadie de fuera ve un cuidado ajeno", async ({ browser }) => {
   for (const ruta of [
     `/cuidados/${plan!.id}`,
     `/cuidados/${plan!.id}/editar`,
+    `/cuidados/${plan!.id}/toca`,
     `/cuidados/evento/${evento!.id}`,
     "/cuidados/no-es-un-id",
   ]) {

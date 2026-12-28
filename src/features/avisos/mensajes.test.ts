@@ -27,7 +27,13 @@ describe("avisoPush", () => {
       body: "Toca hoy: Antipulgas",
       url: "/cuidados/evento/e1",
       tag: "cuidado-e1",
+      marcar: "e1",
     });
+  });
+
+  it("solo se puede marcar desde el aviso lo que ya toca", () => {
+    expect(avisoPush(aviso({ dia: "2027-03-09" }), AHORA).marcar).toBe("e1");
+    expect(avisoPush(aviso({ dia: "2027-03-11" }), AHORA)).not.toHaveProperty("marcar");
   });
 
   it.each([

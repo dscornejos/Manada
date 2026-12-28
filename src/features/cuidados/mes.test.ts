@@ -1,5 +1,5 @@
-import { expect, it } from "vitest";
-import { diaValido, mesValido, porFechaYHora, semanaDe, semanasDelMes, sumarMeses, tocaA } from "./mes";
+import { describe, expect, it } from "vitest";
+import { diaValido, laQueToca, mesValido, porFechaYHora, semanaDe, semanasDelMes, sumarMeses, tocaA } from "./mes";
 
 it("suma meses cruzando el año", () => {
   expect(sumarMeses("2026-12", 1)).toBe("2027-01");
@@ -55,4 +55,30 @@ it("la semana de un día va de lunes a domingo, aunque cruce el año", () => {
   const semana = ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"];
   expect(semanaDe("2026-12-28")).toEqual(semana);
   expect(semanaDe("2027-01-03")).toEqual(semana);
+});
+
+describe("laQueToca", () => {
+  const HOY = "2026-12-28";
+  // "h": hecha. Lo demás, pendiente.
+  const vez = (texto: string) => {
+    const [due_on, hora, hecha] = texto.split(" ");
+    return { due_on, due_time: hora === "-" ? null : `${hora}:00`, status: hecha ? "done" : "pending", texto };
+  };
+  const elegir = (veces: string[], hora = "10:00") => laQueToca(veces.map(vez), HOY, hora)?.texto;
+
+  it.each([
+    ["la de hoy", ["2026-12-27 -", "2026-12-28 -", "2026-12-29 -"], "10:00", "2026-12-28 -"],
+    ["la de hoy ya hecha, no la de mañana", ["2026-12-28 - h", "2026-12-29 -"], "10:00", "2026-12-28 - h"],
+    ["la de la mañana sin dar, no la de la noche", ["2026-12-28 08:00", "2026-12-28 20:00"], "14:30", "2026-12-28 08:00"],
+    ["la de la noche cuando ya llega", ["2026-12-28 08:00 h", "2026-12-28 20:00"], "19:15", "2026-12-28 20:00"],
+    ["la de la noche marcada antes", ["2026-12-28 08:00 h", "2026-12-28 20:00 h"], "17:00", "2026-12-28 20:00 h"],
+    ["de madrugada, la de anoche sin dar", ["2026-12-27 20:00", "2026-12-28 08:00"], "00:30", "2026-12-27 20:00"],
+    ["la de hoy aunque falte, no la de ayer", ["2026-12-27 20:00 h", "2026-12-28 20:00"], "17:00", "2026-12-28 20:00"],
+    ["un atraso antes que lo de la otra semana", ["2026-12-24 -", "2026-12-31 -"], "10:00", "2026-12-24 -"],
+    ["lo recién hecho con atraso, no lo próximo", ["2026-11-18 - h", "2027-01-27 -"], "10:00", "2026-11-18 - h"],
+    ["la próxima si nunca ha tocado", ["2027-01-10 -", "2027-02-10 -"], "10:00", "2027-01-10 -"],
+    ["nada si no hay fechas", [], "10:00", undefined],
+  ])("%s", (_caso, veces, hora, esperada) => {
+    expect(elegir(veces, hora)).toBe(esperada);
+  });
 });
