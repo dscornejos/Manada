@@ -353,6 +353,9 @@ isOneToOne: false
 "create_pet":
 { Args: { "p_birth_date"?: string,"p_birth_date_approximate"?: boolean,"p_breed"?: string,"p_collar_color"?: string,"p_diet_note"?: string,"p_name": string,"p_neutered"?: boolean,"p_sex"?: Database["public"]['Enums']["pet_sex"],"p_species": Database["public"]['Enums']["pet_species"] }; Returns: string
                            },
+"delete_my_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "finish_reminder":
 { Args: { "p_error"?: string,"p_id": string,"p_retry"?: boolean,"p_sent": boolean }; Returns: undefined
                            },

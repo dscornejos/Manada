@@ -4,6 +4,7 @@ import { Card } from "@/components/Card";
 import { FormMessage } from "@/components/FormMessage";
 import { PageHeader } from "@/components/PageHeader";
 import { BotonCerrarSesion } from "@/features/avisos/BotonCerrarSesion";
+import { EnlacesDeCuenta } from "@/features/cuenta/EnlacesDeCuenta";
 import { FormularioNombre } from "@/features/miembros/FormularioNombre";
 import { leerPerfil } from "@/features/miembros/perfil";
 import { requireUser } from "@/lib/supabase/server";
@@ -39,6 +40,7 @@ export default async function PaginaAjustes() {
         {usuario.email && <p className="break-all text-muted">Entraste como {usuario.email}</p>}
         <BotonCerrarSesion cerrarSesion={cerrarSesion} />
       </section>
+      <EnlacesDeCuenta />
     </>
   );
 }
