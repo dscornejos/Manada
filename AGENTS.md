@@ -19,6 +19,7 @@ Lo que parezca útil pero no esté pedido se propone; no se construye.
 | Invitaciones y roles | `src/features/miembros` | `/invitacion/[token]`, `/mascotas/[id]/personas` |
 | Gastos | `src/features/gastos` | `/gastos/**` |
 | Instalación y avisos | `src/features/avisos` | `/ajustes/avisos`, `/api/recordatorios`, `public/sw.js` |
+| Cuenta y privacidad | `src/features/cuenta` | `/ajustes/cuenta`, `/privacidad`, `/cuenta-borrada` |
 
 - Las páginas en `src/app` solo cargan datos y componen piezas de su carpeta.
 - Trabaja en una rama propia y abre un pull request. No edites la carpeta de otra parte.
@@ -33,8 +34,8 @@ Lo que parezca útil pero no esté pedido se propone; no se construye.
 - Dueño: todo. Cuidador: marca cuidados, cambia planes, agrega registros y corrige los propios.
   Solo lectura: ve todo, incluidos los gastos, y no cambia nada.
 - Se usan funciones, no escrituras directas, para: `create_pet`, `create_invitation`,
-  `preview_invitation`, `accept_invitation`, `complete_care_event`, `reopen_care_event` y
-  `register_push_subscription`.
+  `preview_invitation`, `accept_invitation`, `complete_care_event`, `reopen_care_event`,
+  `register_push_subscription` y `delete_my_account`.
 - `complete_care_event` devuelve cómo quedó el evento. Si otra persona lo marcó antes, muestra su
   nombre; no es un error.
 - Un cuidado se termina con `active = false`. Borrar el plan borra su historial.

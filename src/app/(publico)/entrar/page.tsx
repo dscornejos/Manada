@@ -28,6 +28,13 @@ export default async function PaginaEntrar({ searchParams }: PageProps<"/entrar"
         configurado={supabaseEnv() !== null}
         errorInicial={motivo ? ERRORES_DE_REGRESO[motivo] : undefined}
       />
+      <p className="mt-8 text-sm text-muted">
+        Al entrar aceptas cómo usamos tus datos. Lee{" "}
+        <Link href="/privacidad" className="underline underline-offset-4">
+          tu privacidad en Manada
+        </Link>
+        .
+      </p>
     </main>
   );
 }

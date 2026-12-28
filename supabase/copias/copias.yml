@@ -1,0 +1,46 @@
+# Va en .github/workflows/ de un repositorio PRIVADO, junto a copiar.sh. Nunca en el público:
+# ahí cualquiera podría descargar las copias.
+name: Copia de seguridad
+on:
+  schedule:
+    - cron: "23 8 * * *" # 03:23 en Lima
+  workflow_dispatch:
+    inputs:
+      archivos: { description: "Incluir fotos y adjuntos", type: boolean, default: true }
+permissions: { contents: read }
+concurrency: copia
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar que sea privado
+        run: '[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true ]'
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - name: Instalar el cliente de Postgres 17
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - name: Copiar y cifrar
+        run: |
+          # La base, todos los días; las fotos, los domingos o a pedido.
+          if [ "$PEDIDO" = true ] || { [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%u)" = 7 ]; }; then
+            export CON_ARCHIVOS=1
+          fi
+          bash copiar.sh salida
+        env:
+          PEDIDO: ${{ inputs.archivos }}
+          BASE_URL: ${{ secrets.BASE_URL }}
+          CLAVE_COPIA: ${{ secrets.CLAVE_COPIA }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: copia
+          path: salida/*.gpg
+          if-no-files-found: error
+          compression-level: 0
+          # La página de privacidad promete 30 días.
+          retention-days: 30
