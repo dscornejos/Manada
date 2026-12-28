@@ -137,5 +137,22 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   await ana.page.getByRole("button", { name: "Sí, borrar" }).click();
   await expect(total(ana.page)).toContainText("120.50");
 
+  // Con otra mascota, se elige por su nombre y el gasto queda en la elegida.
+  const otra = await dueno.supabase.rpc("create_pet", { p_name: "Michi", p_species: "cat" });
+  expect(otra.error).toBeNull();
+  await ana.page.goto("/gastos/nuevo");
+  const mascotas = ana.page.getByRole("group", { name: "Mascota" });
+  await expect(mascotas.getByRole("radio")).toHaveCount(2);
+  await expect(mascotas.getByRole("radio", { name: "Luna" })).toBeChecked();
+  await mascotas.getByRole("radio", { name: "Luna" }).press("ArrowDown");
+  await expect(mascotas.getByRole("radio", { name: "Michi" })).toBeChecked();
+  // Beto no cuida a Michi: solo se ofrece a Ana.
+  await expect(ana.page.getByLabel("Quién pagó").getByRole("option")).toHaveText(["Ana"]);
+  await ana.page.getByLabel("Monto en soles").fill("15");
+  await ana.page.getByLabel("Categoría").selectOption({ label: "Accesorios" });
+  await ana.page.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(ana.page).toHaveURL(/\/gastos\?mes=/);
+  await expect(ana.page.getByText(/^Michi · .* · Pagó Ana$/)).toBeVisible();
+
   expect([...ana.errores, ...beto.errores, ...caro.errores]).toEqual([]);
 });

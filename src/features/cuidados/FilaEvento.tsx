@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ListRow } from "@/components/Card";
-import { Collar } from "@/components/Collar";
 import { puedeEditar, type Contexto, type Evento, type Mascota } from "./datos";
 import { Marca } from "./Marca";
 import { aLas, cuando, detalleConFecha, detalleEvento, mayuscula } from "./textos";
@@ -15,13 +14,11 @@ export function FilaEvento({
   evento,
   ctx,
   conFecha = false,
-  conCollar = false,
   fechaComoTitulo = false,
 }: {
   evento: Evento;
   ctx: Contexto;
   conFecha?: boolean;
-  conCollar?: boolean;
   /** Para la página de un plan, donde el nombre se repetiría en cada fila. */
   fechaComoTitulo?: boolean;
 }) {
@@ -31,16 +28,13 @@ export function FilaEvento({
   const pendiente = evento.status === "pending";
   // Lo de otro día se marca desde su pantalla: un toque de más daría por hecha la pastilla de mañana.
   const esFuturo = pendiente && evento.due_on > ctx.hoy;
-  const collar = conCollar && (
-    <Collar nombre={mascota.nombre} color={mascota.color} fotoUrl={mascota.fotoUrl} size="sm" />
-  );
   const fecha = `${mayuscula(cuando(evento.due_on, ctx.hoy))}${evento.due_time ? ` ${aLas(evento.due_time)}` : ""}`;
 
   return (
     <ListRow
       leading={
         esFuturo ? (
-          collar || <span className="w-11 shrink-0" />
+          <span className="w-11 shrink-0" />
         ) : (
           <Marca
             id={evento.id}
@@ -63,7 +57,6 @@ export function FilaEvento({
           ? detalleEvento(pendiente ? { ...evento, due_time: null } : evento, ctx)
           : (conFecha ? detalleConFecha : detalleEvento)(evento, ctx)
       }
-      trailing={!esFuturo && collar}
     />
   );
 }

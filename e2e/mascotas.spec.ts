@@ -76,8 +76,26 @@ test("perfil, salud y peso con los tres roles", async ({ browser }) => {
   await expect(ana.getByRole("heading", { name: "Aún no hay mascotas" })).toBeVisible();
   await ana.getByRole("link", { name: "Agregar mascota" }).click();
 
+  // La raza se busca escribiendo y se elige con un toque o con el teclado.
+  const raza = ana.getByLabel("Raza (opcional)");
+  await raza.pressSequentially("go");
+  await expect(raza).toHaveValue("Go");
+  await ana.getByRole("option", { name: "Golden retriever" }).click();
+  await expect(raza).toHaveValue("Golden retriever");
+  await expect(ana.getByRole("listbox")).toHaveCount(0);
+  await ana.getByLabel("Especie").selectOption("cat");
+  await raza.fill("");
+  await raza.pressSequentially("sia");
+  await ana.getByRole("option", { name: "Siamés" }).click();
+  await expect(raza).toHaveValue("Siamés");
+  await ana.getByLabel("Especie").selectOption("dog");
+  await raza.fill("");
+  await raza.pressSequentially("mes");
+  await raza.press("ArrowDown");
+  await raza.press("Enter");
+  await expect(raza).toHaveValue("Mestizo");
+
   // Un error conserva lo escrito.
-  await ana.getByLabel("Raza (opcional)").fill("Mestizo");
   await ana.getByRole("button", { name: "Agregar mascota" }).click();
   await expect(ana.getByText("Escribe su nombre.")).toBeVisible();
   await expect(ana.getByLabel("Raza (opcional)")).toHaveValue("Mestizo");

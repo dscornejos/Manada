@@ -15,8 +15,29 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - name: Levantar Supabase local
+        run: npx --yes supabase@3.7.0 start -x studio,imgproxy,logflare,vector,realtime,edge-runtime,supavisor
+      - name: Pasar a las pruebas la dirección y las claves locales
+        run: |
+          npx --yes supabase@3.7.0 status -o env | sed -nE \
+            -e 's/^API_URL="?([^"]+)"?$/NEXT_PUBLIC_SUPABASE_URL=\1/p' \
+            -e 's/^PUBLISHABLE_KEY="?([^"]+)"?$/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\1/p' \
+            -e 's/^SECRET_KEY="?([^"]+)"?$/SUPABASE_SECRET_KEY=\1/p' >> "$GITHUB_ENV"
+      - run: pnpm test:e2e --reporter=list,json
+        env: { PLAYWRIGHT_JSON_OUTPUT_NAME: resultados-e2e.json }
+      # Sin Supabase las pruebas se omiten solas y todo saldría en verde.
+      - name: Ninguna prueba omitida
+        run: jq -e '.stats.skipped == 0 and .stats.expected > 0' resultados-e2e.json
   base-de-datos:
     runs-on: ubuntu-latest
     services:

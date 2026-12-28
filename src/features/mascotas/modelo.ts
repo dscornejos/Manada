@@ -2,6 +2,7 @@ import { z } from "zod";
 import { COLORES_COLLAR } from "@/components/Collar";
 import { hoyEn } from "@/lib/fechas";
 import type { Database } from "@/lib/supabase/database.types";
+import { ordenarRaza } from "./razas";
 
 type Tablas = Database["public"]["Tables"];
 export type Mascota = Tablas["pets"]["Row"];
@@ -61,7 +62,7 @@ export const esquemaMascota = (hoy: string) =>
       .min(1, "Escribe su nombre.")
       .max(60, "Usa 60 caracteres como máximo."),
     species: z.enum(["dog", "cat", "other"], "Elige la especie."),
-    breed: opcional(80, "Usa 80 caracteres como máximo."),
+    breed: opcional(80, "Usa 80 caracteres como máximo.").transform((v) => v && ordenarRaza(v)),
     birth_date: fechaPasada(hoy),
     birth_date_approximate: z.string().transform((v) => v === "on"),
     sex: z.enum(["female", "male", "unknown"], "Elige una opción."),
