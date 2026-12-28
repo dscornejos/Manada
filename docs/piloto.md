@@ -18,6 +18,8 @@ En este orden. Lo que falte bloquea el piloto, salvo que diga otra cosa.
 4. **Variables en Vercel.** Todas las de `.env.example`. `PRIVACIDAD_RESPONSABLE` y
    `PRIVACIDAD_CORREO` son obligatorias aquí: sin ellas `/privacidad` no dice a quién escribirle.
    Las `NEXT_PUBLIC_*` se incrustan al compilar, así que después hay que volver a desplegar.
+   En Settings > Functions, elige la región más cercana a la de Supabase: `/hoy` hace varias
+   consultas seguidas. Un proyecto nuevo usa Washington (`iad1`).
 5. **Recordatorios.** Guarda los dos secretos en Vault, como explica
    [avisos](../src/features/avisos/README.md).
 6. **Copias de seguridad.** El plan gratis de Supabase no las hace. Activa
@@ -39,6 +41,20 @@ Con dos celulares, un iPhone y un Android, y dos cuentas que no sean del equipo 
 - [ ] Marcarlo en uno. En el otro aparece quién lo hizo.
 - [ ] `select status_code, created from net._http_response order by created desc limit 5;` da 200.
 - [ ] Borrar una de las cuentas.
+
+## Cada día del piloto
+
+Nada avisa si los recordatorios fallan, y Vercel gratis guarda los registros solo 1 hora. Mira en el
+SQL Editor:
+
+```sql
+-- Avisos que no salieron en las últimas 24 horas. Lo normal es que no haya filas.
+select channel, status, error, count(*) from public.reminder_deliveries
+where status <> 'sent' and created_at between now() - interval '1 day' and now() - interval '1 hour'
+group by 1, 2, 3;
+-- Últimas respuestas de la app: todas deben ser 200.
+select status_code, error_msg, created from net._http_response order by created desc limit 10;
+```
 
 ## La medida
 
