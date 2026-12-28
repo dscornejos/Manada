@@ -38,6 +38,8 @@ export function FormularioGasto({
   const [pagador, setPagador] = useState(inicial.pagador);
   const pagadores = mascotas.find((m) => m.id === mascota)?.pagadores ?? [];
   const errores = estado.errores ?? {};
+  // Al guardar uno nuevo, estos campos se vuelven a crear vacíos para anotar otro.
+  const vez = estado.guardados ?? 0;
 
   return (
     <form
@@ -85,6 +87,7 @@ export function FormularioGasto({
         </fieldset>
       )}
       <Field
+        key={`monto-${vez}`}
         label="Monto en soles"
         name="monto"
         inputMode="decimal"
@@ -94,6 +97,7 @@ export function FormularioGasto({
         error={errores.monto}
       />
       <SelectField
+        key={`categoria-${vez}`}
         label="Categoría"
         name="categoria"
         required
@@ -110,6 +114,7 @@ export function FormularioGasto({
         ))}
       </SelectField>
       <Field
+        key={`fecha-${vez}`}
         label="Fecha"
         name="fecha"
         type="date"
@@ -133,6 +138,7 @@ export function FormularioGasto({
         ))}
       </SelectField>
       <TextareaField
+        key={`nota-${vez}`}
         label="Nota (opcional)"
         name="nota"
         rows={3}
@@ -141,12 +147,15 @@ export function FormularioGasto({
         error={errores.nota}
       />
       <FormMessage>{estado.error}</FormMessage>
+      <FormMessage tono="ok">{estado.guardado}</FormMessage>
       <Button type="submit" disabled={guardando}>
         {guardando ? "Guardando…" : id ? "Guardar cambios" : "Guardar gasto"}
       </Button>
-      <ButtonLink href="/gastos" variant="quiet">
-        Cancelar
-      </ButtonLink>
+      {id && (
+        <ButtonLink href="/gastos" variant="quiet">
+          Cancelar
+        </ButtonLink>
+      )}
     </form>
   );
 }
