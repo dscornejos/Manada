@@ -43,6 +43,11 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
 
   const secciones = [
     {
+      href: `/mascotas/${id}/emergencia`,
+      titulo: "Emergencia",
+      detalle: "A quién llamar y sus alergias",
+    },
+    {
       href: `/mascotas/${id}/salud`,
       titulo: "Salud",
       detalle:

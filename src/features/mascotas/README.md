@@ -8,3 +8,6 @@ Perfil de cada mascota: datos, foto, color de collar, salud y peso.
 - `carne.ts`, `carneDatos.ts`: el carné de vacunas. Un dueño crea el link en `/mascotas/[id]/carne` y
   cualquiera lo abre en `/carne/[token]`. Qué datos salen lo decide `private.pet_card()` en la base.
   Desactivar borra el código: el siguiente link es otro.
+- `emergencia.ts`, `accionesEmergencia.ts`: la ficha de `/mascotas/[id]/emergencia`. Los teléfonos son
+  columnas de `pets` (los cambia un dueño, los ve todo miembro) y las alergias salen de los registros
+  de salud. No forma parte del carné público.
