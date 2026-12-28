@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
 import { TarjetaMascota, type CollarColor } from "@/components/Collar";
 import { List, ListRow } from "@/components/Card";
@@ -77,6 +78,11 @@ export default function PaginaBienvenida() {
             </TarjetaMascota>
           ))}
         </div>
+        <p className="pb-6 text-sm">
+          <Link href="/privacidad" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            Privacidad
+          </Link>
+        </p>
       </section>
 
       <div className="sticky bottom-0 -mx-5 border-t border-line bg-ground px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
