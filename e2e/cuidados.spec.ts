@@ -294,8 +294,8 @@ test("Hoy abre con lo atrasado y lo del día; el mes y anotar están a un toque"
 
   await secciones.getByRole("button", { name: "Anotar" }).click();
   await page.getByRole("dialog").getByRole("link", { name: /Un gasto/ }).click();
-  await expect(page.getByRole("dialog", { name: "Anotar gasto" })).toBeVisible();
-  await page.getByRole("button", { name: "Cerrar" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByLabel("Monto en soles")).toBeInViewport();
   await secciones.getByRole("button", { name: "Anotar" }).click();
   await page.getByRole("dialog").getByRole("link", { name: /Un cuidado/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Nuevo cuidado" })).toBeVisible();

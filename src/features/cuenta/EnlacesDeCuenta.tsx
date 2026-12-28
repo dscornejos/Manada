@@ -1,17 +1,13 @@
-import Link from "next/link";
-
-const ENLACE = "inline-flex min-h-11 items-center underline underline-offset-4";
+import { FilaEnlace, List } from "@/components/Card";
 
 export function EnlacesDeCuenta() {
   return (
-    <section className="mt-8 flex flex-col items-start gap-1">
-      <h2>Tus datos</h2>
-      <Link href="/privacidad" className={ENLACE}>
-        Cómo cuidamos tu privacidad
-      </Link>
-      <Link href="/ajustes/cuenta" className={ENLACE}>
-        Borrar tu cuenta
-      </Link>
+    <section className="mt-6">
+      <h2 className="mb-2 px-4 text-base">Tus datos</h2>
+      <List>
+        <FilaEnlace href="/privacidad" title="Cómo cuidamos tu privacidad" />
+        <FilaEnlace href="/ajustes/cuenta" title="Borrar tu cuenta" />
+      </List>
     </section>
   );
 }

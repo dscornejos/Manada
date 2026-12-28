@@ -98,5 +98,6 @@ test("borrar la cuenta se lleva lo propio y deja lo compartido", async ({ browse
   expect(data).toEqual([{ amount: 50, paid_by: null }]);
   await beto.page.goto(`/mascotas/${luna}/personas`);
   await expect(beto.page.getByText("Beto (tú)")).toBeVisible();
-  await expect(beto.page.getByText("Ana")).toHaveCount(0);
+  // Exacto: "manada" también contiene "ana".
+  await expect(beto.page.getByText("Ana", { exact: true })).toHaveCount(0);
 });

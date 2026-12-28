@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FormMessage } from "@/components/FormMessage";
-import { Logo } from "@/components/Logo";
+import { PageHeader } from "@/components/PageHeader";
 import { leerContacto } from "@/features/cuenta/contacto";
+import { getUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Privacidad",
@@ -25,7 +26,11 @@ function Lista({ children }: { children: ReactNode }) {
   return <ul className="flex list-disc flex-col gap-2 pl-5">{children}</ul>;
 }
 
-export default function PaginaPrivacidad() {
+export default async function PaginaPrivacidad() {
+  // En la app instalada no hay botón de atrás: la flecha regresa a donde estaba.
+  const volver = (await getUser())
+    ? { href: "/ajustes", texto: "Volver a Ajustes" }
+    : { href: "/", texto: "Volver al inicio" };
   const { responsable, correo } = leerContacto(process.env);
   const contacto = correo && (
     <a href={`mailto:${correo}`} className={`${ENLACE} break-all`}>
@@ -34,11 +39,8 @@ export default function PaginaPrivacidad() {
   );
 
   return (
-    <main className="mx-auto w-full max-w-[40rem] px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
-      <Link href="/" className="inline-flex min-h-11 items-center">
-        <Logo />
-      </Link>
-      <h1 className="mt-8 mb-3">Tu privacidad en Manada</h1>
+    <main className="mx-auto w-full max-w-[40rem] px-4 pt-(--arriba) [--arriba:calc(0.75rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
+      <PageHeader volver={volver} title="Tu privacidad en Manada" />
       <p>
         Manada guarda lo necesario para que tu familia comparta el cuidado de sus mascotas. No
         vendemos tus datos, no mostramos publicidad y no los usamos para entrenar inteligencia
