@@ -7,6 +7,16 @@ export function mesValido(mes: unknown, hoy: string) {
   return typeof mes === "string" && MES.test(mes) ? mes : hoy.slice(0, 7);
 }
 
+/** Un día que existe, entre los años que acepta la base. Si no, null. */
+export function diaValido(dia: unknown) {
+  if (typeof dia !== "string" || dia < "2000-01-01" || dia > "2100-12-31") return null;
+  try {
+    return sumarDias(dia, 0);
+  } catch {
+    return null;
+  }
+}
+
 export function sumarMeses(mes: string, meses: number) {
   const [anio, numero] = mes.split("-").map(Number);
   const total = anio * 12 + numero - 1 + meses;

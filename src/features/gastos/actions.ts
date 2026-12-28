@@ -5,12 +5,20 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hoyEn } from "@/lib/fechas";
 import { requireUser } from "@/lib/supabase/server";
-import { esquemaGasto } from "./logica";
+import { formatSoles } from "@/lib/moneda";
+import { esquemaGasto, nombreMes } from "./logica";
 
 const CAMPOS = ["mascota", "monto", "categoria", "fecha", "pagador", "nota"] as const;
 type Campo = (typeof CAMPOS)[number];
 
-export type EstadoGasto = { error?: string; errores?: Partial<Record<Campo, string>> };
+export type EstadoGasto = {
+  error?: string;
+  errores?: Partial<Record<Campo, string>>;
+  /** Aviso de que el gasto nuevo quedó guardado. */
+  guardado?: string;
+  /** Cuántos se guardaron sin salir de la pantalla: el formulario se vacía cuando sube. */
+  guardados?: number;
+};
 
 const SIN_PERMISO = "Ya no puedes cambiar este gasto. Pide a un dueño que lo haga.";
 
@@ -28,9 +36,14 @@ function mensaje(error: { code?: string; message: string }): EstadoGasto {
 /** Crea un gasto o, si llega `id`, corrige ese. */
 export async function guardarGasto(
   id: string | null,
-  _anterior: EstadoGasto,
+  anterior: EstadoGasto,
   formData: FormData,
 ): Promise<EstadoGasto> {
+  const estado = await guardar(id, formData);
+  return { ...estado, guardados: (anterior.guardados ?? 0) + (estado.guardado ? 1 : 0) };
+}
+
+async function guardar(id: string | null, formData: FormData): Promise<EstadoGasto> {
   const { usuario, supabase } = await requireUser();
   const perfil = await supabase
     .from("profiles")
@@ -65,7 +78,11 @@ export async function guardarGasto(
   if (!data.length) return { error: SIN_PERMISO };
 
   revalidatePath("/gastos", "layout");
-  redirect(`/gastos?mes=${fecha.slice(0, 7)}`);
+  const mes = fecha.slice(0, 7);
+  if (id === null) {
+    return { guardado: `Guardado: ${formatSoles(monto)} en ${nombreMes(mes).toLowerCase()}.` };
+  }
+  redirect(`/gastos?mes=${mes}`);
 }
 
 export async function borrarGasto(id: string): Promise<EstadoGasto> {

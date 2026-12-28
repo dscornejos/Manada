@@ -24,7 +24,7 @@ export default async function PaginaEvento({ params }: PageProps<"/cuidados/even
 
   return (
     <Avisos>
-      <Volver href="/hoy">Volver a Hoy</Volver>
+      <Volver href={evento.due_on > ctx.hoy ? `/hoy?dia=${evento.due_on}` : "/hoy"}>Volver al calendario</Volver>
       <PageHeader title={evento.plan.title} />
       <div className="flex flex-col gap-6">
         <DetalleEvento ctx={ctx} evento={evento} mascota={mascota} notaDelPlan={plan?.note ?? null} />

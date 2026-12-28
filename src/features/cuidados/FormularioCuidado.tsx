@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, ButtonLink } from "@/components/Button";
+import { CollarHeader, type CollarColor } from "@/components/Collar";
 import { Field, SelectField, TextareaField } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
 import { guardarPlan } from "./acciones";
@@ -28,6 +29,8 @@ export type ValoresPlan = {
 type MascotaDelFormulario = {
   id: string;
   nombre: string;
+  color: CollarColor;
+  fotoUrl: string | null;
   cuidadores: { id: string; nombre: string }[];
 };
 
@@ -103,12 +106,15 @@ export function FormularioCuidado({
   inicial,
   mascotas,
   cancelar,
+  volverAlDia = false,
 }: {
   /** null para crear. */
   planId?: string | null;
   inicial: ValoresPlan;
   mascotas: MascotaDelFormulario[];
   cancelar: string;
+  /** Al crear, muestra el calendario en la fecha del cuidado. */
+  volverAlDia?: boolean;
 }) {
   const [estado, accion, guardando] = useActionState(guardarPlan.bind(null, planId), {});
   const [v, setV] = useState(inicial);
@@ -126,6 +132,7 @@ export function FormularioCuidado({
     campo?.focus();
   }, [estado]);
 
+  const fija = mascotas.find((m) => m.id === inicial.pet_id);
   const cuidadores = mascotas.find((m) => m.id === v.pet_id)?.cuidadores ?? [];
   const repite = v.repite === "si";
   const horas = v.times.length ? v.times : [""];
@@ -146,23 +153,29 @@ export function FormularioCuidado({
       }}
       className="flex flex-col gap-6"
     >
-      {!planId && (
-        <SelectField
-          label="Mascota"
-          name="pet_id"
-          value={v.pet_id}
-          onChange={(e) => cambiar({ pet_id: e.target.value, assigned_to: "" })}
-          error={errores.pet_id}
-          required
-        >
-          {mascotas.length > 1 && <option value="">Elige una mascota</option>}
-          {mascotas.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.nombre}
-            </option>
-          ))}
-        </SelectField>
-      )}
+      {volverAlDia && <input type="hidden" name="volver" value="calendario" />}
+      {!planId &&
+        (fija ? (
+          <div>
+            <input type="hidden" name="pet_id" value={fija.id} />
+            <CollarHeader {...fija} />
+          </div>
+        ) : (
+          <Grupo titulo="¿Para quién es?" error={errores.pet_id}>
+            {mascotas.map((m) => (
+              <Opcion
+                key={m.id}
+                type="radio"
+                name="pet_id"
+                value={m.id}
+                checked={v.pet_id === m.id}
+                onChange={() => cambiar({ pet_id: m.id, assigned_to: "" })}
+              >
+                {m.nombre}
+              </Opcion>
+            ))}
+          </Grupo>
+        ))}
 
       <SelectField
         label="Tipo de cuidado"

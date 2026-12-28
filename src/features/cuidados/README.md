@@ -2,11 +2,13 @@ Rutinas y cuidados: qué toca hoy, quién lo hizo y el calendario.
 
 | Ruta | Qué muestra |
 | --- | --- |
-| `/hoy` | Lo atrasado, lo de hoy y los próximos 7 días de todas las mascotas |
-| `/calendario` | El mes, con filtros `?mascota=` y `?persona=` |
+| `/hoy` | El calendario: el mes y, debajo, el día elegido (`?dia=`, hoy si falta) con cada mascota. Filtro `?persona=` |
+| `/calendario` | Lleva a `/hoy` con los mismos filtros |
 | `/cuidados` | Todos los planes por mascota |
-| `/cuidados/nuevo?mascota=<id>` | Crear un plan |
+| `/cuidados/nuevo?mascota=<id>&fecha=<día>&tipo=<tipo>` | Crear un plan. Todo es opcional; con `fecha`, al guardar vuelve a ese día |
 | `/cuidados/[id]` | Un plan: regla, atrasos, próximas veces e historial |
 | `/cuidados/evento/[id]` | Una sola vez, lista para marcarla. Aquí deben llevar los recordatorios |
 
-"Hoy" sigue la zona horaria del perfil. La base crea los eventos con la hora de Lima.
+Al mirar hoy, cada mascota muestra también lo atrasado y los próximos 7 días.
+
+Hoy sigue la zona horaria del perfil. La base crea los eventos con la hora de Lima.

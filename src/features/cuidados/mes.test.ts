@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { mesValido, porFechaYHora, semanasDelMes, sumarMeses, tocaA } from "./mes";
+import { diaValido, mesValido, porFechaYHora, semanasDelMes, sumarMeses, tocaA } from "./mes";
 
 it("suma meses cruzando el año", () => {
   expect(sumarMeses("2026-12", 1)).toBe("2027-01");
@@ -42,4 +42,11 @@ it("filtra por persona", () => {
   expect([tocaA(hecho, "ana"), tocaA(hecho, "rosa")]).toEqual([false, true]);
   expect(tocaA({ ...pendiente, assigned_to: null }, "nadie")).toBe(true);
   expect(tocaA({ ...hecho, assigned_to: null }, "nadie")).toBe(false);
+});
+
+it("diaValido acepta solo días que existen, entre 2000 y 2100", () => {
+  expect(diaValido("2026-12-28")).toBe("2026-12-28");
+  for (const malo of [undefined, "", "hoy", "2026-02-30", "2026-12", "1999-12-31", "2101-01-01", ["2026-12-28"]]) {
+    expect(diaValido(malo)).toBeNull();
+  }
 });

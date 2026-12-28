@@ -36,8 +36,23 @@ export function FormularioGasto({
   );
   const [mascota, setMascota] = useState(inicial.mascota);
   const [pagador, setPagador] = useState(inicial.pagador);
+  // Al filtrar la lista por otra mascota, el formulario la sigue sin perder lo escrito.
+  const [filtrada, setFiltrada] = useState(inicial.mascota);
+  if (filtrada !== inicial.mascota) {
+    setFiltrada(inicial.mascota);
+    elegir(inicial.mascota);
+  }
+
+  function elegir(nueva: string) {
+    setMascota(nueva);
+    const hay = mascotas.find((m) => m.id === nueva)?.pagadores;
+    if (!hay?.some((p) => p.id === pagador)) setPagador(yo);
+  }
+
   const pagadores = mascotas.find((m) => m.id === mascota)?.pagadores ?? [];
   const errores = estado.errores ?? {};
+  // Al guardar uno nuevo, estos campos se vuelven a crear vacíos para anotar otro.
+  const vez = estado.guardados ?? 0;
 
   return (
     <form
@@ -54,26 +69,35 @@ export function FormularioGasto({
       {id ? (
         <input type="hidden" name="mascota" value={mascota} />
       ) : (
-        <SelectField
-          label="Mascota"
-          name="mascota"
-          value={mascota}
-          error={errores.mascota}
-          onChange={(e) => {
-            const nueva = e.target.value;
-            setMascota(nueva);
-            const hay = mascotas.find((m) => m.id === nueva)?.pagadores;
-            if (!hay?.some((p) => p.id === pagador)) setPagador(yo);
-          }}
-        >
-          {mascotas.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.nombre}
-            </option>
-          ))}
-        </SelectField>
+        <fieldset>
+          <legend className="mb-2 font-semibold">Mascota</legend>
+          <div className="flex flex-wrap gap-2">
+            {mascotas.map((m) => (
+              <label
+                key={m.id}
+                className="flex min-h-12 max-w-full cursor-pointer items-center gap-3 rounded-input border border-field bg-surface px-3 has-checked:border-2 has-checked:border-ink has-checked:font-bold"
+              >
+                <input
+                  type="radio"
+                  name="mascota"
+                  value={m.id}
+                  checked={mascota === m.id}
+                  onChange={() => elegir(m.id)}
+                  className="size-4 shrink-0 accent-primary"
+                />
+                <span className="min-w-0 break-words">{m.nombre}</span>
+              </label>
+            ))}
+          </div>
+          {errores.mascota && (
+            <p role="alert" className="mt-1 text-sm font-semibold text-danger">
+              {errores.mascota}
+            </p>
+          )}
+        </fieldset>
       )}
       <Field
+        key={`monto-${vez}`}
         label="Monto en soles"
         name="monto"
         inputMode="decimal"
@@ -83,6 +107,7 @@ export function FormularioGasto({
         error={errores.monto}
       />
       <SelectField
+        key={`categoria-${vez}`}
         label="Categoría"
         name="categoria"
         required
@@ -99,6 +124,7 @@ export function FormularioGasto({
         ))}
       </SelectField>
       <Field
+        key={`fecha-${vez}`}
         label="Fecha"
         name="fecha"
         type="date"
@@ -122,6 +148,7 @@ export function FormularioGasto({
         ))}
       </SelectField>
       <TextareaField
+        key={`nota-${vez}`}
         label="Nota (opcional)"
         name="nota"
         rows={3}
@@ -130,12 +157,15 @@ export function FormularioGasto({
         error={errores.nota}
       />
       <FormMessage>{estado.error}</FormMessage>
+      <FormMessage tono="ok">{estado.guardado}</FormMessage>
       <Button type="submit" disabled={guardando}>
         {guardando ? "Guardando…" : id ? "Guardar cambios" : "Guardar gasto"}
       </Button>
-      <ButtonLink href="/gastos" variant="quiet">
-        Cancelar
-      </ButtonLink>
+      {id && (
+        <ButtonLink href="/gastos" variant="quiet">
+          Cancelar
+        </ButtonLink>
+      )}
     </form>
   );
 }

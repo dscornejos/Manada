@@ -63,7 +63,7 @@ export function AccionesPlan({
       >
         <p className="mb-5">
           {ultima === "terminar"
-            ? `${titulo} dejará de aparecer en Hoy y en el calendario desde hoy. Su historial se conserva y puedes reanudarlo.`
+            ? `${titulo} dejará de aparecer en el calendario desde hoy. Su historial se conserva y puedes reanudarlo.`
             : `Se borrará ${titulo} con todo su historial de quién lo hizo. No se puede deshacer. Si solo quieres que deje de aparecer, termínalo.`}
         </p>
         <Button

@@ -127,10 +127,10 @@ export const DIAS_PROXIMOS = 7;
 /** Lo atrasado, lo de hoy (con lo que se marcó hoy) y lo de los próximos días. */
 export async function leerHoy({ mascotas, hoy, timezone }: Contexto) {
   const ids = mascotas.map((m) => m.id);
-  if (!ids.length) return { atrasados: [], deHoy: [], proximos: [], hayPlanes: false };
+  if (!ids.length) return { atrasados: [], deHoy: [], proximos: [] };
   const { supabase } = await requireUser();
 
-  const [atrasados, desdeHoy, marcados, planes] = await Promise.all([
+  const [atrasados, desdeHoy, marcados] = await Promise.all([
     // De un cuidado terminado ya no se reclama lo atrasado.
     leerTodo<Evento>("lo atrasado", (a, b) =>
       supabase
@@ -156,9 +156,7 @@ export async function leerHoy({ mascotas, hoy, timezone }: Contexto) {
         .order("id")
         .range(a, b),
     ),
-    supabase.from("care_plans").select("id").in("pet_id", ids).limit(1),
   ]);
-  if (planes.error) fallar("los planes", planes.error);
 
   return {
     atrasados,
@@ -167,7 +165,6 @@ export async function leerHoy({ mascotas, hoy, timezone }: Contexto) {
       ...marcados.filter((e) => e.done_at && diaYHora(e.done_at, timezone).dia === hoy),
     ],
     proximos: desdeHoy.filter((e) => e.due_on > hoy && e.status === "pending"),
-    hayPlanes: planes.data.length > 0,
   };
 }
 
