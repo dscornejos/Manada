@@ -3,6 +3,7 @@ import { Card, FilaEnlace, List } from "@/components/Card";
 import { FormMessage } from "@/components/FormMessage";
 import { PageHeader } from "@/components/PageHeader";
 import { BotonCerrarSesion } from "@/features/avisos/BotonCerrarSesion";
+import { EnlacesDeCuenta } from "@/features/cuenta/EnlacesDeCuenta";
 import { FormularioNombre } from "@/features/miembros/FormularioNombre";
 import { leerPerfil } from "@/features/miembros/perfil";
 import { requireUser } from "@/lib/supabase/server";
@@ -43,6 +44,7 @@ export default async function PaginaAjustes() {
           <BotonCerrarSesion cerrarSesion={cerrarSesion} />
         </Card>
       </section>
+      <EnlacesDeCuenta />
     </>
   );
 }
