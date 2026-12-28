@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { diaValido, mesValido, porFechaYHora, semanasDelMes, sumarMeses, tocaA } from "./mes";
+import { diaValido, mesValido, porFechaYHora, semanaDe, semanasDelMes, sumarMeses, tocaA } from "./mes";
 
 it("suma meses cruzando el año", () => {
   expect(sumarMeses("2026-12", 1)).toBe("2027-01");
@@ -49,4 +49,10 @@ it("diaValido acepta solo días que existen, entre 2000 y 2100", () => {
   for (const malo of [undefined, "", "hoy", "2026-02-30", "2026-12", "1999-12-31", "2101-01-01", ["2026-12-28"]]) {
     expect(diaValido(malo)).toBeNull();
   }
+});
+
+it("la semana de un día va de lunes a domingo, aunque cruce el año", () => {
+  const semana = ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"];
+  expect(semanaDe("2026-12-28")).toEqual(semana);
+  expect(semanaDe("2027-01-03")).toEqual(semana);
 });

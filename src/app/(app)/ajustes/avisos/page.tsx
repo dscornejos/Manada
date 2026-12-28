@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Card } from "@/components/Card";
 import { PageHeader } from "@/components/PageHeader";
 import { leerAjustesDeAvisos } from "@/features/avisos/datos";
@@ -13,10 +12,7 @@ export default async function PaginaAvisos() {
 
   return (
     <>
-      <Link href="/ajustes" className="inline-flex min-h-11 items-center underline underline-offset-4">
-        Volver a Ajustes
-      </Link>
-      <PageHeader title="Avisos e instalación" />
+      <PageHeader volver={{ href: "/ajustes", texto: "Volver a Ajustes" }} title="Avisos e instalación" />
       <div className="flex flex-col gap-8">
         <PanelCelular dispositivos={dispositivos} />
         <section aria-labelledby="hora" className="flex flex-col gap-3">

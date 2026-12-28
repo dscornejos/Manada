@@ -48,13 +48,19 @@ async function abrir(browser: Browser, galletas: Map<string, string>, baseURL: s
   return { page, errores };
 }
 
+const abrirHoja = (page: Page) => page.getByRole("button", { name: "Anotar gasto" }).click();
+
 async function anotar(page: Page, monto: string, categoria: string) {
+  await abrirHoja(page);
   await page.getByLabel("Monto en soles").fill(monto);
   await page.getByLabel("Categoría").selectOption({ label: categoria });
   await page.getByRole("button", { name: "Guardar gasto" }).click();
   await expect(page.getByRole("status")).toContainText("Guardado");
-  // Queda listo para anotar otro.
+  // La hoja se cierra, y queda lista para anotar otro.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await abrirHoja(page);
   await expect(page.getByLabel("Monto en soles")).toHaveValue("");
+  await page.getByRole("button", { name: "Cerrar" }).click();
 }
 
 const total = (page: Page) => page.getByText("Total del mes").locator("..");
@@ -89,7 +95,10 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   const ana = await abrir(browser, dueno.galletas, baseURL!);
   await ana.page.goto("/gastos");
   await expect(ana.page.getByRole("heading", { name: "Sin gastos anotados" })).toBeVisible();
-  await expect(ana.page.getByRole("link", { name: "Anotar gasto" })).toHaveCount(0);
+  // El total está a la vista antes de escribir nada.
+  await expect(total(ana.page)).toBeInViewport();
+  await expect(ana.page.getByRole("dialog")).toHaveCount(0);
+  await abrirHoja(ana.page);
   await ana.page.getByLabel("Monto en soles").fill("gratis");
   await ana.page.getByLabel("Nota (opcional)").fill("Saco grande");
   await ana.page.getByRole("button", { name: "Guardar gasto" }).click();
@@ -100,6 +109,7 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   await ana.page.getByLabel("Monto en soles").fill("120,50");
   await ana.page.getByLabel("Categoría").selectOption({ label: "Comida" });
   await ana.page.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(ana.page.getByRole("dialog")).toHaveCount(0);
   await expect(total(ana.page)).toContainText("120.50");
 
   // Cuidador: agrega y corrige solo lo suyo.
@@ -126,7 +136,7 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   const caro = await abrir(browser, lector.galletas, baseURL!);
   await caro.page.goto("/gastos");
   await expect(total(caro.page)).toContainText("210.50");
-  await expect(caro.page.getByRole("button", { name: "Guardar gasto" })).toHaveCount(0);
+  await expect(caro.page.getByRole("button", { name: /Anotar|Guardar gasto/ })).toHaveCount(0);
   await expect(caro.page.getByRole("link", { name: /^Editar/ })).toHaveCount(0);
   await caro.page.goto("/gastos/nuevo");
   await expect(caro.page).toHaveURL(/\/gastos$/);
@@ -144,7 +154,9 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   // Con otra mascota, se elige por su nombre y el gasto queda en la elegida.
   const otra = await dueno.supabase.rpc("create_pet", { p_name: "Michi", p_species: "cat" });
   expect(otra.error).toBeNull();
-  await ana.page.goto("/gastos");
+  // El enlace directo abre la hoja.
+  await ana.page.goto("/gastos/nuevo");
+  await expect(ana.page).toHaveURL(/\/gastos\?anotar=1$/);
   const mascotas = ana.page.getByRole("group", { name: "Mascota" });
   await expect(mascotas.getByRole("radio")).toHaveCount(2);
   await expect(mascotas.getByRole("radio", { name: "Luna" })).toBeChecked();
@@ -159,10 +171,14 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   await expect(ana.page.getByText(/^Michi · .* · Pagó Ana$/)).toBeVisible();
 
   // Al filtrar por una mascota, el formulario queda en ella y conserva lo escrito.
+  await abrirHoja(ana.page);
   await mascotas.getByRole("radio", { name: "Luna" }).check();
   await ana.page.getByLabel("Monto en soles").fill("7");
+  await ana.page.getByRole("button", { name: "Cerrar" }).click();
   const filtro = ana.page.getByRole("navigation", { name: "Filtrar por mascota" });
   await filtro.getByRole("link", { name: "Michi" }).click();
+  await expect(filtro.getByRole("link", { name: "Michi" })).toHaveAttribute("aria-current", "page");
+  await abrirHoja(ana.page);
   await expect(mascotas.getByRole("radio", { name: "Michi" })).toBeChecked();
   await expect(ana.page.getByLabel("Monto en soles")).toHaveValue("7");
 

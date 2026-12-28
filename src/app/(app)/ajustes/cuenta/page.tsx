@@ -17,10 +17,7 @@ export default async function PaginaCuenta() {
 
   return (
     <>
-      <Link href="/ajustes" className={ENLACE}>
-        Volver a Ajustes
-      </Link>
-      <PageHeader title="Borrar tu cuenta" />
+      <PageHeader volver={{ href: "/ajustes", texto: "Volver a Ajustes" }} title="Borrar tu cuenta" />
 
       {faltaDueno.length > 0 ? (
         <Card className="flex flex-col gap-3">

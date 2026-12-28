@@ -4,7 +4,6 @@ import { PageHeader } from "@/components/PageHeader";
 import { hoyDeLaPersona, leerMascota } from "@/features/mascotas/datos";
 import { FormularioRegistro } from "@/features/mascotas/FormularioRegistro";
 import { puedeAgregar } from "@/features/mascotas/modelo";
-import { Volver } from "@/features/mascotas/Volver";
 
 export const metadata: Metadata = { title: "Agregar registro de salud" };
 
@@ -18,8 +17,7 @@ export default async function PaginaNuevoRegistro({
 
   return (
     <>
-      <Volver href={`/mascotas/${id}/salud`}>Salud</Volver>
-      <PageHeader title="Agregar registro" />
+      <PageHeader volver={{ href: `/mascotas/${id}/salud`, texto: "Volver a Salud" }} title="Agregar registro" />
       <FormularioRegistro petId={id} hoy={hoy} />
     </>
   );

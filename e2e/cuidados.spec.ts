@@ -258,6 +258,53 @@ test("una plantilla elegida en el perfil aparece en el calendario y se puede edi
   expect(errores).toEqual([]);
 });
 
+test("Hoy abre con lo atrasado y lo del día; el mes y anotar están a un toque", async ({ browser }) => {
+  const { page, supabase, errores } = await persona(browser, "Rosa");
+  await page.goto("/hoy");
+  const secciones = page.getByRole("navigation", { name: "Secciones" });
+  // Sin mascotas no hay nada que anotar.
+  await expect(secciones.getByRole("link")).toHaveCount(4);
+  await expect(secciones.getByRole("button", { name: "Anotar" })).toHaveCount(0);
+
+  const { data: toby } = await supabase.rpc("create_pet", { p_name: "Toby", p_species: "dog" });
+  for (const [title, dias] of [["Baño", -2], ["Paseo", 0]] as const) {
+    const { error } = await supabase
+      .from("care_plans")
+      .insert({ pet_id: toby!, kind: "other", title, starts_on: sumarDias(HOY, dias) });
+    expect(error).toBeNull();
+  }
+  await page.goto("/hoy");
+  await expect(page.getByText("Falta 1 cuidado de hoy y hay 1 atrasado.")).toBeInViewport();
+  await expect(marcar(page, "Baño")).toBeInViewport();
+  await expect(marcar(page, "Paseo")).toBeInViewport();
+  await expect(page.getByRole("table")).toHaveCount(0);
+
+  // La fila entera lleva al cuidado, y la flecha regresa.
+  await page.getByRole("listitem").filter({ hasText: "Tocaba" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Baño" })).toBeVisible();
+  await page.getByRole("link", { name: "Volver al calendario" }).click();
+
+  await page.getByRole("link", { name: "Semana siguiente" }).click();
+  await expect(page).toHaveURL(new RegExp(`/hoy\\?dia=${sumarDias(HOY, 7)}$`));
+  await page.getByRole("link", { name: "Volver a hoy" }).click();
+  await page.getByRole("link", { name: "Ver mes" }).click();
+  await expect(page.getByRole("table")).toBeVisible();
+  await page.getByRole("link", { name: "Ver semana" }).click();
+  await expect(page.getByRole("table")).toHaveCount(0);
+
+  await secciones.getByRole("button", { name: "Anotar" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: /Un gasto/ }).click();
+  await expect(page.getByRole("dialog", { name: "Anotar gasto" })).toBeVisible();
+  await page.getByRole("button", { name: "Cerrar" }).click();
+  await secciones.getByRole("button", { name: "Anotar" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: /Un cuidado/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Nuevo cuidado" })).toBeVisible();
+  // Mientras se escribe, el pie es del botón de guardar.
+  await expect(secciones).toBeHidden();
+  await expect(page.getByRole("button", { name: "Crear cuidado" })).toBeInViewport();
+  expect(errores).toEqual([]);
+});
+
 test("nadie de fuera ve un cuidado ajeno", async ({ browser }) => {
   const [rosa, extrana] = await Promise.all([persona(browser, "Rosa"), persona(browser, "Eva")]);
   const { data: pet } = await rosa.supabase.rpc("create_pet", { p_name: "Toby", p_species: "dog" });

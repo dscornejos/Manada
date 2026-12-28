@@ -2,7 +2,6 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
-import { SelectField } from "@/components/Field";
 
 export function FiltroPersona({
   persona,
@@ -23,20 +22,21 @@ export function FiltroPersona({
   }
 
   return (
-    <div aria-busy={cargando}>
-      <SelectField
-        label="Persona"
+    <label aria-busy={cargando} className="max-w-full shrink-0">
+      <span className="sr-only">Persona</span>
+      <select
+        className="min-h-11 min-w-0 rounded-button border border-line bg-surface px-3 text-base text-ink"
         value={persona === "todas" ? "" : persona}
         onChange={(e) => cambiar(e.target.value)}
       >
-        <option value="">Todas</option>
+        <option value="">De todos</option>
         <option value="nadie">Sin responsable</option>
         {personas.map((p) => (
           <option key={p.id} value={p.id}>
             {p.nombre}
           </option>
         ))}
-      </SelectField>
-    </div>
+      </select>
+    </label>
   );
 }

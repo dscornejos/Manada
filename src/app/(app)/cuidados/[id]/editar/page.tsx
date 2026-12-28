@@ -19,7 +19,7 @@ export default async function PaginaEditarCuidado({ params }: PageProps<"/cuidad
 
   return (
     <>
-      <PageHeader title={`Editar cuidado de ${mascota.nombre}`} />
+      <PageHeader volver={{ href: `/cuidados/${plan.id}`, texto: `Volver a ${plan.title}` }} title={`Editar cuidado de ${mascota.nombre}`} />
       <FormularioCuidado
         planId={plan.id}
         mascotas={[mascota]}

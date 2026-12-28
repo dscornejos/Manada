@@ -19,21 +19,25 @@ function Desglose({ titulo, partes }: { titulo: string; partes: Parte[] }) {
   );
 }
 
+/** Lo primero que se ve en Gastos. */
+export function TotalDelMes({ total }: { total: number }) {
+  return (
+    <p className="py-2 text-center">
+      <span className="block text-muted">Total del mes</span>
+      <span className="block font-heading text-5xl font-bold tabular-nums">{formatSoles(total)}</span>
+    </p>
+  );
+}
+
 export function ResumenGastos({
-  total,
   porCategoria,
   porPersona,
 }: {
-  total: number;
   porCategoria: Parte[];
   porPersona: Parte[];
 }) {
   return (
-    <Card className="flex flex-col gap-4">
-      <p>
-        <span className="block text-sm text-muted">Total del mes</span>
-        <span className="font-heading text-3xl font-bold tabular-nums">{formatSoles(total)}</span>
-      </p>
+    <Card className="flex flex-col gap-5">
       <Desglose titulo="Por categoría" partes={porCategoria} />
       <Desglose titulo="Quién pagó" partes={porPersona} />
     </Card>

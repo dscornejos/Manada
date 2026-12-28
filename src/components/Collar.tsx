@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { cx } from "./cx";
 
 export const COLORES_COLLAR = ["rojo", "azul", "mostaza", "verde", "morado", "naranja"] as const;
@@ -118,24 +118,19 @@ export function Collar({
   );
 }
 
-/**
- * Encabezado de una mascota: la banda gruesa de su collar, con la chapita
- * colgando, y su nombre al lado.
- */
+type DeMascota = { nombre: string; color: CollarColor; fotoUrl?: string | null };
+
+/** La banda de su collar con la chapita colgando, y su nombre al lado. */
 export function CollarHeader({
   nombre,
   color,
   fotoUrl,
   as: Titulo = "h2",
-}: {
-  nombre: string;
-  color: CollarColor;
-  fotoUrl?: string | null;
-  as?: "h2" | "h3";
-}) {
+  enTarjeta = false,
+}: DeMascota & { as?: "h2" | "h3"; enTarjeta?: boolean }) {
   return (
     <div>
-      <div aria-hidden="true" className={cx("h-4 rounded-full", FONDO[color])} />
+      <div aria-hidden="true" className={cx("h-4", !enTarjeta && "rounded-full", FONDO[color])} />
       <div className="flex items-start gap-3 px-4">
         <span aria-hidden="true" className="flex flex-col items-center">
           <span className="-mt-1.5 size-3 rounded-full border-2 border-ink" />
@@ -145,6 +140,59 @@ export function CollarHeader({
         </span>
         <Titulo className="pt-2">{nombre}</Titulo>
       </div>
+    </div>
+  );
+}
+
+/** Una tarjeta con el collar de la mascota por borde superior y, dentro, lo suyo. */
+export function TarjetaMascota({
+  children,
+  className,
+  ...mascota
+}: DeMascota & { as?: "h2" | "h3"; children: ReactNode; className?: string }) {
+  return (
+    <div className={cx("overflow-clip rounded-list bg-surface", className)}>
+      <CollarHeader {...mascota} enTarjeta />
+      {children}
+    </div>
+  );
+}
+
+const CURVA = {
+  md: { caida: "h-8", chapita: "size-20 text-4xl", anillo: "-mt-4" },
+  lg: { caida: "h-12", chapita: "size-32 text-6xl", anillo: "-mt-5" },
+};
+
+/** El collar puesto: cae en curva desde arriba y la chapita cuelga del centro. */
+export function CollarPuesto({
+  nombre,
+  color,
+  fotoUrl,
+  size = "md",
+  children,
+}: DeMascota & {
+  size?: keyof typeof CURVA;
+  /** Botones sobre el collar, en su color de texto. */
+  children?: ReactNode;
+}) {
+  const t = CURVA[size];
+  return (
+    <div className="flex w-full flex-col items-center">
+      <div className={cx("w-full", FONDO[color], SOBRE[color], !children && "h-5")}>{children}</div>
+      <svg
+        viewBox="0 0 100 20"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className={cx("-mt-px w-full", t.caida, TRAZO[color])}
+      >
+        <path d="M0 0H100Q50 38 0 0Z" fill="currentColor" />
+      </svg>
+      <span aria-hidden="true" className={cx("flex flex-col items-center", t.anillo)}>
+        <span className="size-4 rounded-full border-[3px] border-ink" />
+        <span className="-mt-1.5">
+          <Chapita nombre={nombre} color={color} fotoUrl={fotoUrl} className={t.chapita} />
+        </span>
+      </span>
     </div>
   );
 }

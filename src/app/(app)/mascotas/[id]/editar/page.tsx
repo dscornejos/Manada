@@ -4,7 +4,6 @@ import { PageHeader } from "@/components/PageHeader";
 import { ArchivarMascota, BorrarMascota } from "@/features/mascotas/Acciones";
 import { hoyDeLaPersona, leerMascota } from "@/features/mascotas/datos";
 import { FormularioMascota } from "@/features/mascotas/FormularioMascota";
-import { Volver } from "@/features/mascotas/Volver";
 
 export const metadata: Metadata = { title: "Editar perfil" };
 
@@ -16,8 +15,7 @@ export default async function PaginaEditarMascota({ params }: PageProps<"/mascot
 
   return (
     <>
-      <Volver href={`/mascotas/${id}`}>{mascota.name}</Volver>
-      <PageHeader title="Editar perfil" />
+      <PageHeader volver={{ href: `/mascotas/${id}`, texto: `Volver a ${mascota.name}` }} title="Editar perfil" />
       <FormularioMascota mascota={mascota} hoy={hoy} />
 
       <section className="mt-10 flex flex-col items-start gap-3 border-t border-line pt-6">

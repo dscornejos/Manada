@@ -23,16 +23,21 @@ export function sumarMeses(mes: string, meses: number) {
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`;
 }
 
+/** Los siete días, de lunes a domingo, de la semana de `dia`. */
+export function semanaDe(dia: string): string[] {
+  // 0 es lunes.
+  const diaDeSemana = (new Date(`${dia}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const lunes = sumarDias(dia, -diaDeSemana);
+  return Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
+}
+
 /** Semanas completas, de lunes a domingo, que cubren el mes. */
 export function semanasDelMes(mes: string): string[][] {
   const primero = `${mes}-01`;
   const siguiente = `${sumarMeses(mes, 1)}-01`;
-  const [anio, numero] = mes.split("-").map(Number);
-  // 0 es lunes.
-  const diaDeSemana = (new Date(Date.UTC(anio, numero - 1, 1)).getUTCDay() + 6) % 7;
   const semanas: string[][] = [];
-  for (let lunes = sumarDias(primero, -diaDeSemana); lunes < siguiente; lunes = sumarDias(lunes, 7)) {
-    semanas.push(Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i)));
+  for (let semana = semanaDe(primero); semana[0] < siguiente; semana = semanaDe(sumarDias(semana[0], 7))) {
+    semanas.push(semana);
   }
   return semanas;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { Button, ButtonLink } from "@/components/Button";
 import { Field, SelectField, TextareaField } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
@@ -23,12 +23,15 @@ export function FormularioGasto({
   inicial,
   yo,
   hoy,
+  alGuardar,
 }: {
   id?: string | null;
   mascotas: { id: string; nombre: string; pagadores: Miembro[] }[];
   inicial: ValoresGasto;
   yo: string;
   hoy: string;
+  /** Recibe el aviso de lo que se guardó; sin esto, se muestra en el formulario. */
+  alGuardar?: (mensaje: string) => void;
 }) {
   const [estado, accion, guardando] = useActionState<EstadoGasto, FormData>(
     guardarGasto.bind(null, id),
@@ -53,6 +56,10 @@ export function FormularioGasto({
   const errores = estado.errores ?? {};
   // Al guardar uno nuevo, estos campos se vuelven a crear vacíos para anotar otro.
   const vez = estado.guardados ?? 0;
+  const { guardado } = estado;
+  useEffect(() => {
+    if (vez && guardado) alGuardar?.(guardado);
+  }, [vez, guardado, alGuardar]);
 
   return (
     <form
@@ -66,6 +73,18 @@ export function FormularioGasto({
       noValidate
       className="flex flex-col gap-4"
     >
+      <Field
+        key={`monto-${vez}`}
+        label="Monto en soles"
+        name="monto"
+        inputMode="decimal"
+        placeholder="0.00"
+        className="min-h-16 font-heading text-3xl! font-bold tabular-nums"
+        autoComplete="off"
+        required
+        defaultValue={inicial.monto}
+        error={errores.monto}
+      />
       {id ? (
         <input type="hidden" name="mascota" value={mascota} />
       ) : (
@@ -96,16 +115,6 @@ export function FormularioGasto({
           )}
         </fieldset>
       )}
-      <Field
-        key={`monto-${vez}`}
-        label="Monto en soles"
-        name="monto"
-        inputMode="decimal"
-        autoComplete="off"
-        required
-        defaultValue={inicial.monto}
-        error={errores.monto}
-      />
       <SelectField
         key={`categoria-${vez}`}
         label="Categoría"
@@ -157,7 +166,7 @@ export function FormularioGasto({
         error={errores.nota}
       />
       <FormMessage>{estado.error}</FormMessage>
-      <FormMessage tono="ok">{estado.guardado}</FormMessage>
+      {!alGuardar && <FormMessage tono="ok">{guardado}</FormMessage>}
       <Button type="submit" disabled={guardando}>
         {guardando ? "Guardando…" : id ? "Guardar cambios" : "Guardar gasto"}
       </Button>
