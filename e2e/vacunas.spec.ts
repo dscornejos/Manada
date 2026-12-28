@@ -76,11 +76,27 @@ test("la última vez decide la próxima fecha de un cuidado sugerido", async ({ 
   const toca = sumarPeriodo(hace, 1, "year");
   await ultima.fill(hace);
   await expect(proxima).toHaveValue(toca);
+
+  // Solo si lo pide, esa vacuna queda en Salud y sale en el carné.
+  await page.getByLabel("Guardar esta vacuna en Salud").check();
+  await page.getByLabel("Qué vacuna le pusieron").fill(" ");
+  await page.getByRole("button", { name: "Agregar al calendario" }).click();
+  await expect(page.getByText("Escribe de qué se trata.")).toBeVisible();
+  await expect(ultima).toHaveValue(hace);
+  await page.getByLabel("Qué vacuna le pusieron").fill("Antirrábica");
+
+  // Sin la casilla, la fecha solo sirve para calcular la próxima.
+  await page.getByLabel("Revisión de sus vacunas", { exact: true }).check();
+  await page.getByLabel("¿Cuándo fue la última vez? (revisión de sus vacunas)").fill(hace);
   await page.getByRole("button", { name: "Agregar al calendario" }).click();
   await expect(page).toHaveURL(new RegExp(`/mascotas/${toby}$`));
 
   const { data: eventos } = await supabase.from("care_events").select("due_on").order("due_on");
   expect(eventos![0].due_on).toBe(toca);
+  const { data: salud } = await supabase.from("health_records").select("title, kind, occurred_on");
+  expect(salud).toEqual([{ title: "Antirrábica", kind: "vaccine", occurred_on: hace }]);
+  await page.goto(`/mascotas/${toby}/carne`);
+  await expect(page.getByText("Antirrábica", { exact: true })).toBeVisible();
   expect(errores).toEqual([]);
 });
 
