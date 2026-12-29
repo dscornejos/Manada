@@ -51,7 +51,7 @@ export function Avisos({ children }: { children: ReactNode }) {
     if (!aviso) return;
     // Si lo que se tocó ya no está, el foco no debe perderse.
     if (document.activeElement === document.body) caja.current?.focus({ preventScroll: true });
-    if (!aviso.ok) return;
+    if (!aviso.ok || aviso.fijo) return;
     // Para deshacer varios hace falta tiempo de leer cuántos fueron.
     const reloj = setTimeout(() => setAviso(null), aviso.deshacer ? 30_000 : 6000);
     return () => clearTimeout(reloj);
@@ -95,7 +95,7 @@ export function Avisos({ children }: { children: ReactNode }) {
               aviso.ok ? "bg-ink" : "bg-danger",
             )}
           >
-            <p>{aviso.mensaje}</p>
+            <p className="max-h-[40dvh] min-w-0 overflow-y-auto break-words">{aviso.mensaje}</p>
             <div className="flex shrink-0 flex-wrap justify-end">
               {aviso.deshacer && (
                 <button
