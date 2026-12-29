@@ -37,7 +37,8 @@ if [ -n "$(find "$copia/archivos" -type f -print -quit)" ]; then
     [ -f "$copia/archivos/$nombre" ] || continue
     # Lo que ya no usa ninguna mascota se borró a propósito: no vuelve.
     [ "$(consulta "select exists (select 1 from public.pets where photo_path = '$nombre')
-      or exists (select 1 from public.health_records where attachment_path = '$nombre')")" = t ] || continue
+      or exists (select 1 from public.health_records where attachment_path = '$nombre')
+      or exists (select 1 from public.symptoms where photo_path = '$nombre')")" = t ] || continue
     case "$nombre" in *.jpg) tipo=image/jpeg ;; *.png) tipo=image/png ;; *.webp) tipo=image/webp ;; *) tipo=application/pdf ;; esac
     curl -fsS --retry 3 -o /dev/null -H @"$trabajo/cabeceras" -H "Content-Type: $tipo" -H 'x-upsert: true' \
       --data-binary @"$copia/archivos/$nombre" "$SUPABASE_URL/storage/v1/object/pets/$nombre"

@@ -72,8 +72,8 @@ export default async function PaginaPrivacidad() {
           </li>
           <li>
             <strong>Tus mascotas:</strong> lo que tú y tu familia anotan. Puede ser su perfil,
-            salud, peso, cuidados, gastos, fotos, documentos, indicaciones de la casa y los teléfonos
-            de su veterinario y su clínica.
+            salud, síntomas, peso, cuidados, gastos, fotos, documentos, indicaciones de la casa y los
+            teléfonos de su veterinario y su clínica.
           </li>
           <li>
             <strong>Tus avisos:</strong> la hora que eliges y los datos que da tu navegador para
@@ -109,7 +109,7 @@ export default async function PaginaPrivacidad() {
           <li>
             Si un dueño crea el link del carné de vacunas, quien lo tenga ve sin cuenta el nombre, la
             foto, el color de collar, la especie, la raza, el sexo, el nacimiento, las vacunas, las
-            desparasitaciones y sus próximas fechas. No ve notas, adjuntos, gastos ni personas. Ese link no vence: un
+            desparasitaciones y sus próximas fechas. No ve síntomas, notas, adjuntos, gastos ni personas. Ese link no vence: un
             dueño puede desactivarlo cuando quiera.
           </li>
           <li>

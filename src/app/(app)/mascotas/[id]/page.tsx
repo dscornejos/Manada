@@ -57,6 +57,11 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
           : `${registros.length} ${registros.length === 1 ? "registro" : "registros"}`,
     },
     {
+      href: `/mascotas/${id}/sintomas`,
+      titulo: "Síntomas",
+      detalle: "Qué le pasó, cuándo y si se repite",
+    },
+    {
       href: `/mascotas/${id}/peso`,
       titulo: "Peso",
       detalle: pesos[0]
@@ -67,6 +72,11 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
       href: `/mascotas/${id}/carne`,
       titulo: "Carné de vacunas",
       detalle: "Para mostrar o enviar con un link o QR",
+    },
+    {
+      href: `/mascotas/${id}/resumen`,
+      titulo: "Resumen para el veterinario",
+      detalle: "Para la consulta, también en PDF",
     },
     { href: `/mascotas/${id}/personas`, titulo: "Personas", detalle: "Quién la cuida" },
     ...(puedeAgregar(rol) && !mascota.archived_at

@@ -14,6 +14,8 @@ import { Semana } from "@/features/cuidados/Semana";
 import { mayuscula } from "@/features/cuidados/textos";
 import { SinMascotas } from "@/features/cuidados/Vacios";
 import { Estadias } from "@/features/miembros/Estadias";
+import { leerSintomasRecientes } from "@/features/sintomas/datos";
+import { SintomasRecientes } from "@/features/sintomas/SintomasRecientes";
 import { formatFecha, sumarDias } from "@/lib/fechas";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -55,13 +57,14 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
   const [desde, hasta] = mes
     ? [`${mes}-01`, sumarDias(`${sumarMeses(mes, 1)}-01`, -1)]
     : [semana[0], semana[6]];
-  const [visibles, deHoy] = await Promise.all([
+  const [visibles, deHoy, sintomas] = await Promise.all([
     leerEventos(
       ctx.mascotas.map((m) => m.id),
       desde,
       hasta,
     ),
     dia === ctx.hoy ? leerHoy(ctx) : null,
+    dia === ctx.hoy ? leerSintomasRecientes(ctx.mascotas.map((m) => m.id), ctx.hoy) : [],
   ]);
   const suyos = (lista: typeof visibles = []) => lista.filter((e) => tocaA(e, persona));
   const eventos = suyos(visibles);
@@ -130,6 +133,7 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
             />
           )}
         </div>
+        <SintomasRecientes sintomas={sintomas} ctx={ctx} />
         <DiaPorMascota
           ctx={ctx}
           dia={dia}

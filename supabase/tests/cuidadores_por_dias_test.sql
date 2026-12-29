@@ -52,6 +52,7 @@ set local role authenticated;
 insert into public.weights (pet_id, weighed_on, kg) select id, t.hoy(), 8 from p;
 insert into public.expenses (pet_id, amount, category, spent_on) select id, 20, 'food', t.hoy() from p;
 insert into public.health_records (pet_id, kind, title) select id, 'allergy', 'Pollo' from p;
+insert into public.symptoms (pet_id, kind, occurred_on) select id, 'vomit', t.hoy() from p;
 insert into public.care_plans (pet_id, kind, title, starts_on, repeat_every, repeat_unit)
   select id, 'medication', 'Pastilla', t.hoy(), 1, 'day' from p;
 select public.create_pet_card(id) from p;
@@ -106,6 +107,8 @@ select t.igual('durante: lee las indicaciones', (select body from public.house_n
 select t.igual('durante: marca', (select (public.complete_care_event(id)).status from public.care_events
   order by due_on limit 1), 'done'::public.care_status);
 insert into public.weights (pet_id, weighed_on, kg) select id, t.hoy(), 8.1 from p;
+insert into public.symptoms (pet_id, kind, occurred_on) select id, 'cough', t.hoy() from p;
+select t.igual('durante: ve los síntomas', (select count(*)::int from public.symptoms), 2);
 update public.pet_members set ends_on = t.hoy() + 300 where user_id = t.id(2);
 select t.igual('no alarga su propio acceso', (select ends_on from public.pet_members where user_id = t.id(2)), t.hoy());
 update public.house_notes set body = 'x';
@@ -139,11 +142,15 @@ select t.igual('después: no ve nada', t.ve(), 0);
 select t.igual('después: sabe que terminó', (select ends_on from public.my_stays()), t.hoy() - 1);
 select t.falla('después: no anota',
   format('insert into public.weights (pet_id, weighed_on, kg) values (%L, %L, 8)', id, t.hoy()), '%row-level security%') from p;
+select t.falla('después: no anota síntomas',
+  format('insert into public.symptoms (pet_id, kind, occurred_on) values (%L, ''vomit'', %L)', id, t.hoy()), '%row-level security%') from p;
+delete from public.symptoms;
 select t.falla('después: no sube archivos',
   format('insert into storage.objects (bucket_id, name) values (''pets'', %L)', id || '/x.jpg'), '%row-level security%') from p;
 select t.igual('después: no ve el carné por dentro',
   (select count(*)::int from p, public.preview_pet_card(p.id) c where c is not null), 0);
 reset role;
+select t.igual('después: no borra sus síntomas', (select count(*)::int from public.symptoms), 2);
 create temp table e as select id, status from public.care_events;
 grant select on e to authenticated;
 set local role authenticated;
