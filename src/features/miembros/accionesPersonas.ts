@@ -104,6 +104,8 @@ export async function cambiarAcceso(
     .select("user_id, role");
   if (error) return fallo("No se pudo cambiar el acceso", error);
   if (!data.length) return { ok: false, error: SIN_CAMBIO };
+  // El acceso ya cambió, aunque fallen las indicaciones.
+  refrescar(datos.data.petId);
 
   // Uno mismo no tiene indicaciones, y al dejar de ser dueño ya no podría tocarlas.
   if (datos.data.userId !== usuario.id) {
@@ -119,7 +121,6 @@ export async function cambiarAcceso(
       );
     }
   }
-  refrescar(datos.data.petId);
   return { ok: true };
 }
 
