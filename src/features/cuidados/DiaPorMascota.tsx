@@ -76,7 +76,7 @@ function SeccionMascota({
           {delDia.length > 0 ? (
             <Grupo titulo={esHoy ? "Para hoy" : "Para este día"}>
               {[...delDia].sort(porFechaYHora).map((e) => (
-                <FilaEvento key={e.id} evento={e} ctx={ctx} />
+                <FilaEvento key={e.id} evento={e} ctx={ctx} deOtroDia={e.due_on !== dia} />
               ))}
             </Grupo>
           ) : (
