@@ -13,6 +13,7 @@ import { diaValido, mesValido, semanaDe, sumarMeses, tocaA } from "@/features/cu
 import { Semana } from "@/features/cuidados/Semana";
 import { mayuscula } from "@/features/cuidados/textos";
 import { SinMascotas } from "@/features/cuidados/Vacios";
+import { Estadias } from "@/features/miembros/Estadias";
 import { formatFecha, sumarDias } from "@/lib/fechas";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -27,6 +28,7 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
     return (
       <>
         <PageHeader title="Hoy" />
+        <Estadias />
         <SinMascotas />
       </>
     );
@@ -103,6 +105,7 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
           </Link>
         }
       />
+      <Estadias />
       <div className="flex flex-col gap-4">
         {mes ? (
           <Calendario ctx={ctx} eventos={eventos} filtros={{ ...filtros, mes }} />

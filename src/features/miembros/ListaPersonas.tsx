@@ -9,13 +9,22 @@ import { anularInvitacion } from "./accionesPersonas";
 import { EditarPersona } from "./EditarPersona";
 import { Invitar } from "./Invitar";
 import type { DatosPersonas, Persona } from "./personas";
-import { ROL } from "./roles";
+import { diaCorto, momentoDe, ROL, textoPlazo } from "./roles";
 
 type Hoja = { tipo: "invitar" } | { tipo: "persona"; persona: Persona };
+
+/** "Cuidador, del 3 al 5 de enero" */
+function detalle({ rol, plazo }: Persona, hoy: string) {
+  if (!plazo) return ROL[rol].nombre;
+  return momentoDe(plazo, hoy) === "despues"
+    ? `${ROL[rol].nombre}. Su acceso terminó el ${diaCorto(plazo.hasta)}`
+    : `${ROL[rol].nombre}, ${textoPlazo(plazo)}`;
+}
 
 export function ListaPersonas({
   mascota,
   miRol,
+  hoy,
   personas,
   pendientes,
 }: Omit<DatosPersonas, "mascota"> & { mascota: { id: string; nombre: string } }) {
@@ -60,7 +69,7 @@ export function ListaPersonas({
                 {persona.soyYo && <span className="font-normal text-muted"> (tú)</span>}
               </span>
             }
-            detail={ROL[persona.rol].nombre}
+            detail={detalle(persona, hoy)}
             trailing={
               esDueno && (
                 <Button
@@ -107,7 +116,11 @@ export function ListaPersonas({
               <ListRow
                 key={invitacion.id}
                 title={ROL[invitacion.rol].nombre}
-                detail={`Vence el ${invitacion.vence}`}
+                detail={
+                  invitacion.plazo
+                    ? `Acceso ${textoPlazo(invitacion.plazo)}. El link vence el ${invitacion.vence}`
+                    : `Vence el ${invitacion.vence}`
+                }
                 trailing={
                   <Button
                     variant="quiet"
@@ -130,12 +143,13 @@ export function ListaPersonas({
         onClose={() => setHoja(undefined)}
         title={hoja?.tipo === "persona" ? hoja.persona.nombre : `Invitar a cuidar a ${mascota.nombre}`}
       >
-        {hoja?.tipo === "invitar" && <Invitar petId={mascota.id} mascota={mascota.nombre} />}
+        {hoja?.tipo === "invitar" && <Invitar petId={mascota.id} mascota={mascota.nombre} hoy={hoy} />}
         {hoja?.tipo === "persona" && (
           <EditarPersona
             petId={mascota.id}
             mascota={mascota.nombre}
             persona={hoja.persona}
+            hoy={hoy}
             onListo={(aviso) => {
               setHoja(undefined);
               avisar("ok", aviso);

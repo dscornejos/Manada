@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   esCodigoDeInvitacion,
   esRutaDeArchivo,
+  esquemaPlazo,
   esquemaRol,
   esquemaRolInvitable,
   mensajeDePersonas,
+  momentoDe,
   nombreVisible,
   ordenarPersonas,
+  textoPlazo,
 } from "./roles";
 
 describe("roles", () => {
@@ -76,5 +79,29 @@ describe("personas", () => {
       { nombre: "Rosa", rol: "owner" as const },
     ];
     expect(ordenarPersonas(personas).map((p) => p.nombre)).toEqual(["Rosa", "Óscar", "Pía", "Zoe"]);
+  });
+});
+
+describe("acceso por unos días", () => {
+  const plazo = { desde: "2027-01-03", hasta: "2027-01-05" };
+
+  it("las dos fechas cuentan completas", () => {
+    expect(momentoDe(plazo, "2027-01-02")).toBe("antes");
+    expect(momentoDe(plazo, "2027-01-03")).toBe("durante");
+    expect(momentoDe(plazo, "2027-01-05")).toBe("durante");
+    expect(momentoDe(plazo, "2027-01-06")).toBe("despues");
+  });
+
+  it("se lee como lo diría una persona", () => {
+    expect(textoPlazo(plazo)).toBe("del 3 al 5 de enero");
+    expect(textoPlazo({ desde: "2026-12-30", hasta: "2027-01-05" })).toBe("del 30 de diciembre al 5 de enero");
+    expect(textoPlazo({ desde: "2027-01-05", hasta: "2027-01-05" })).toBe("solo el 5 de enero");
+  });
+
+  it("pide las dos fechas y en orden", () => {
+    expect(esquemaPlazo.safeParse(null).success).toBe(true);
+    expect(esquemaPlazo.safeParse(plazo).success).toBe(true);
+    expect(esquemaPlazo.safeParse({ desde: "2027-01-03", hasta: "" }).success).toBe(false);
+    expect(esquemaPlazo.safeParse({ desde: "2027-01-05", hasta: "2027-01-03" }).success).toBe(false);
   });
 });

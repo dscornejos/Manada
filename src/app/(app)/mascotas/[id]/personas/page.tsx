@@ -18,7 +18,7 @@ export default async function PaginaPersonas({
   const datos = await leerPersonas((await params).id);
   if (!datos) notFound();
 
-  const { mascota, miRol, personas, pendientes } = datos;
+  const { mascota, miRol, hoy, personas, pendientes } = datos;
   const recienLlegado = (await searchParams).bienvenida === "1";
   const unicoDueno = miRol === "owner" && personas.filter((p) => p.rol === "owner").length === 1;
 
@@ -37,6 +37,7 @@ export default async function PaginaPersonas({
       <ListaPersonas
         mascota={{ id: mascota.id, nombre: mascota.nombre }}
         miRol={miRol}
+        hoy={hoy}
         personas={personas}
         pendientes={pendientes}
       />

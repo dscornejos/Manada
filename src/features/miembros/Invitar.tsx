@@ -5,12 +5,14 @@ import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
 import { crearInvitacion } from "./accionesPersonas";
+import { comoAcceso, ElegirPlazo, plazoInicial } from "./ElegirPlazo";
 import { ElegirRol } from "./ElegirRol";
-import { ROL, ROLES_INVITABLES, type Rol } from "./roles";
+import { ROL, ROLES_INVITABLES, textoPlazo, type Rol } from "./roles";
 
-/** Contenido de la hoja para invitar: primero el rol, luego el link listo para enviar. */
-export function Invitar({ petId, mascota }: { petId: string; mascota: string }) {
+/** Contenido de la hoja para invitar: primero el rol y, si hace falta, las fechas; luego el link listo para enviar. */
+export function Invitar({ petId, mascota, hoy }: { petId: string; mascota: string; hoy: string }) {
   const [rol, setRol] = useState<Rol>("caregiver");
+  const [plazo, setPlazo] = useState(() => plazoInicial(hoy));
   const [link, setLink] = useState<string>();
   const [error, setError] = useState<string>();
   const [aviso, setAviso] = useState<string>();
@@ -20,7 +22,7 @@ export function Invitar({ petId, mascota }: { petId: string; mascota: string }) 
     setError(undefined);
     empezar(async () => {
       try {
-        const resultado = await crearInvitacion(petId, rol);
+        const resultado = await crearInvitacion(petId, { rol, ...comoAcceso(plazo) });
         if (resultado.ok) setLink(`${window.location.origin}/invitacion/${resultado.codigo}`);
         else setError(resultado.error);
       } catch {
@@ -66,6 +68,7 @@ export function Invitar({ petId, mascota }: { petId: string; mascota: string }) 
           valor={rol}
           onChange={setRol}
         />
+        <ElegirPlazo valor={plazo} onChange={setPlazo} hoy={hoy} />
         <FormMessage>{error}</FormMessage>
         <Button type="submit" disabled={creando}>
           {creando ? "Creando…" : "Crear link"}
@@ -78,7 +81,11 @@ export function Invitar({ petId, mascota }: { petId: string; mascota: string }) 
     <div className="flex flex-col gap-4">
       <Field
         label={`Link para entrar como ${ROL[rol].nombre}`}
-        hint="Sirve una sola vez y vence en 7 días. Guárdalo ahora: no volverá a mostrarse."
+        hint={
+          plazo.porDias
+            ? `Da acceso ${textoPlazo(plazo)}. Sirve una sola vez y vence en 7 días, o antes si el acceso termina. Guárdalo ahora: no volverá a mostrarse.`
+            : "Sirve una sola vez y vence en 7 días. Guárdalo ahora: no volverá a mostrarse."
+        }
         readOnly
         autoFocus
         value={link}

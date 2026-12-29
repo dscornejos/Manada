@@ -3,26 +3,32 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/Button";
 import { FormMessage } from "@/components/FormMessage";
-import { cambiarRol, retirarPersona, type Resultado } from "./accionesPersonas";
+import { cambiarAcceso, retirarPersona, type Resultado } from "./accionesPersonas";
+import { comoAcceso, ElegirPlazo, plazoInicial } from "./ElegirPlazo";
 import { ElegirRol } from "./ElegirRol";
 import type { Persona } from "./personas";
 import { ROL, ROLES } from "./roles";
 
 const SIN_CONEXION = "No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.";
 
-/** Contenido de la hoja con la que un dueño cambia el rol de alguien o lo retira. */
+/** Contenido de la hoja con la que un dueño cambia el rol o las fechas de alguien o lo retira. */
 export function EditarPersona({
   petId,
   mascota,
   persona,
+  hoy,
   onListo,
 }: {
   petId: string;
   mascota: string;
   persona: Persona;
+  hoy: string;
   onListo: (aviso: string) => void;
 }) {
   const [rol, setRol] = useState(persona.rol);
+  const inicial = plazoInicial(hoy, persona.plazo, persona.indicaciones);
+  const [plazo, setPlazo] = useState(inicial);
+  const cambio = rol !== persona.rol || JSON.stringify(plazo) !== JSON.stringify(inicial);
   const [confirmando, setConfirmando] = useState(false);
   const [error, setError] = useState<string>();
   const [ocupado, empezar] = useTransition();
@@ -72,23 +78,28 @@ export function EditarPersona({
       onSubmit={(evento) => {
         evento.preventDefault();
         enviar(
-          () => cambiarRol(petId, persona.id, rol),
+          () => cambiarAcceso(petId, persona.id, { rol, ...comoAcceso(plazo) }),
           persona.soyYo
             ? `Tu rol ahora es ${ROL[rol].nombre}.`
-            : `El rol de ${persona.nombre} ahora es ${ROL[rol].nombre}.`,
+            : rol === persona.rol
+              ? `Guardaste los cambios de ${persona.nombre}.`
+              : `El rol de ${persona.nombre} ahora es ${ROL[rol].nombre}.`,
         );
       }}
       className="flex flex-col gap-4"
     >
       <ElegirRol titulo="Rol" opciones={ROLES} valor={rol} onChange={setRol} />
+      {!persona.soyYo && rol !== "owner" && (
+        <ElegirPlazo valor={plazo} onChange={setPlazo} hoy={hoy} />
+      )}
       {persona.soyYo && rol !== "owner" && (
         <FormMessage tono="info">
           Para volver a ser dueño tendrás que pedírselo a otro dueño.
         </FormMessage>
       )}
       <FormMessage>{error}</FormMessage>
-      <Button type="submit" disabled={ocupado || rol === persona.rol}>
-        {ocupado ? "Guardando…" : "Guardar rol"}
+      <Button type="submit" disabled={ocupado || !cambio}>
+        {ocupado ? "Guardando…" : "Guardar cambios"}
       </Button>
       {!persona.soyYo && (
         <Button

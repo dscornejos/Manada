@@ -1,14 +1,14 @@
 import { createClient as crearCliente } from "@supabase/supabase-js";
 import { supabaseEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
-import { esCodigoDeInvitacion, esRutaDeArchivo, type Rol } from "./roles";
+import { esCodigoDeInvitacion, esRutaDeArchivo, plazoDe, type Plazo, type Rol } from "./roles";
 
 export type VistaInvitacion =
   | { estado: "sin-configurar" }
   | { estado: "no-sirve" }
-  | { estado: "vigente"; mascota: string; fotoUrl: string | null; rol: Rol };
+  | { estado: "vigente"; mascota: string; fotoUrl: string | null; rol: Rol; plazo: Plazo | null };
 
-/** Lo único que ve un invitado antes de aceptar: nombre, foto y rol. Lanza si falla la consulta. */
+/** Lo único que ve un invitado antes de aceptar: nombre, foto, rol y fechas. Lanza si falla la consulta. */
 export async function leerInvitacion(codigo: string): Promise<VistaInvitacion> {
   const supabase = await createClient();
   if (!supabase) return { estado: "sin-configurar" };
@@ -24,6 +24,7 @@ export async function leerInvitacion(codigo: string): Promise<VistaInvitacion> {
     mascota: invitacion.pet_name,
     fotoUrl: invitacion.pet_photo_path ? await firmarFoto(invitacion.pet_photo_path) : null,
     rol: invitacion.role,
+    plazo: plazoDe(invitacion),
   };
 }
 

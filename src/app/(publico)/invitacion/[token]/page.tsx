@@ -6,7 +6,7 @@ import { FormMessage } from "@/components/FormMessage";
 import { Logo } from "@/components/Logo";
 import { AceptarInvitacion } from "@/features/miembros/AceptarInvitacion";
 import { leerInvitacion } from "@/features/miembros/invitacion";
-import { ROL } from "@/features/miembros/roles";
+import { ROL, textoPlazo } from "@/features/miembros/roles";
 import { conNext, rutaSegura } from "@/lib/rutas";
 import { getUser } from "@/lib/supabase/server";
 
@@ -42,6 +42,11 @@ export default async function PaginaInvitacion({ params }: PageProps<"/invitacio
           <Card>
             <h2>Entrarás como {ROL[invitacion.rol].nombre}</h2>
             <p className="mt-1 text-muted">{ROL[invitacion.rol].puede}</p>
+            {invitacion.plazo && (
+              <p className="mt-3">
+                Tendrás acceso <strong>{textoPlazo(invitacion.plazo)}</strong>. Después se quita solo.
+              </p>
+            )}
           </Card>
           {usuario ? (
             <div className="flex flex-col gap-3">

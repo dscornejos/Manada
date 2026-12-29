@@ -7,6 +7,7 @@ import { Icono } from "@/components/Icono";
 import { hoyDeLaPersona, leerMascota, leerPesos, leerRegistros } from "@/features/mascotas/datos";
 import { edad, formatKg } from "@/features/mascotas/formato";
 import { ESPECIES, puedeAgregar, SEXOS } from "@/features/mascotas/modelo";
+import { IndicacionesDeLaCasa } from "@/features/miembros/Estadias";
 import { formatFecha } from "@/lib/fechas";
 
 const SOBRE_COLLAR =
@@ -114,6 +115,7 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
         {mascota.archived_at && (
           <FormMessage tono="info">{mascota.name} está en el archivo.</FormMessage>
         )}
+        <IndicacionesDeLaCasa petId={id} />
 
         <List>
           {secciones.map(({ href, titulo, detalle }) => (
