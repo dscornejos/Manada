@@ -5,6 +5,8 @@ Perfil de cada mascota: datos, foto, color de collar, salud y peso.
 - `datos.ts`: lecturas. `leerMascota(id)` devuelve la mascota y el rol de quien mira.
 - `actions.ts`: cambios. Los archivos suben directo desde el navegador (`archivos.ts`)
   porque una server action no admite más de 1 MB.
+- `graficoPeso.ts`, `GraficoPeso.tsx`: la línea de `/mascotas/[id]/peso`. Sale desde dos días con pesaje, con un
+  punto por día (el último que se anotó). La lista de abajo tiene los mismos datos en texto.
 - `carne.ts`, `carneDatos.ts`: el carné de vacunas. Un dueño crea el link en `/mascotas/[id]/carne` y
   cualquiera lo abre en `/carne/[token]`. Qué datos salen lo decide `private.pet_card()` en la base.
   Desactivar borra el código: el siguiente link es otro.
