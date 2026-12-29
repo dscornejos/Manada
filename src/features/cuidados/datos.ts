@@ -32,14 +32,16 @@ function fallar(que: string, error: { code?: string; message: string }): never {
   throw new Error(`No se pudo leer ${que}: ${error.code ?? ""} ${error.message}`);
 }
 
-/** Quién mira, qué día es para esa persona y qué mascotas cuida. */
-export const leerContexto = cache(async (): Promise<Contexto> => {
+type MascotaSinFoto = Mascota & { foto: string | null; creada: string };
+
+/** El contexto antes de firmar las fotos: alcanza para pedir los cuidados sin esperarlas. */
+export const leerContextoSinFotos = cache(async () => {
   const { usuario, supabase } = await requireUser();
   const [perfiles, mascotas, miembros] = await Promise.all([
     supabase.from("profiles").select("id, display_name, timezone"),
     supabase
       .from("pets")
-      .select("id, name, collar_color, photo_path")
+      .select("id, name, collar_color, photo_path, created_at")
       .is("archived_at", null)
       .order("name"),
     supabase.from("pet_members").select("pet_id, user_id, role"),
@@ -51,25 +53,21 @@ export const leerContexto = cache(async (): Promise<Contexto> => {
   const nombres = new Map(perfiles.data.map((p) => [p.id, p.display_name.trim() || "Sin nombre"]));
   const timezone = perfiles.data.find((p) => p.id === usuario.id)?.timezone ?? "America/Lima";
 
-  const fotos = await firmarArchivos(
-    supabase,
-    usuario.id,
-    mascotas.data.map((m) => m.photo_path),
-  );
-
   const porMascota = agrupar(miembros.data, (m) => m.pet_id);
   return {
     yo: usuario.id,
     hoy: hoyEn(timezone),
     timezone,
     nombres,
-    mascotas: mascotas.data.map((m) => {
+    mascotas: mascotas.data.map((m): MascotaSinFoto => {
       const suyos = porMascota.get(m.id) ?? [];
       return {
         id: m.id,
         nombre: m.name,
         color: m.collar_color as CollarColor,
-        fotoUrl: (m.photo_path && fotos.get(m.photo_path)) || null,
+        fotoUrl: null,
+        foto: m.photo_path,
+        creada: m.created_at,
         rol: suyos.find((s) => s.user_id === usuario.id)?.role ?? "viewer",
         cuidadores: suyos
           .filter((s) => s.role !== "viewer")
@@ -77,6 +75,21 @@ export const leerContexto = cache(async (): Promise<Contexto> => {
           .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
       };
     }),
+  };
+});
+
+/** Quién mira, qué día es para esa persona y qué mascotas cuida. */
+export const leerContexto = cache(async (): Promise<Contexto> => {
+  const { usuario, supabase } = await requireUser();
+  const base = await leerContextoSinFotos();
+  const fotos = await firmarArchivos(
+    supabase,
+    usuario.id,
+    base.mascotas.map((m) => m.foto),
+  );
+  return {
+    ...base,
+    mascotas: base.mascotas.map((m) => ({ ...m, fotoUrl: (m.foto && fotos.get(m.foto)) || null })),
   };
 });
 

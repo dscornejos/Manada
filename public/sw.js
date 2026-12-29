@@ -1,11 +1,50 @@
-// Service worker de Manada: solo avisos. No guarda nada para usar sin conexión.
+// Service worker de Manada: los avisos y la pantalla "Sin conexión".
+// Lo único que guarda es esa pantalla, que no tiene datos de nadie. No guardes aquí páginas ni
+// fotos: seguirían en el celular al cerrar sesión o al perder el acceso a una mascota.
 // Cada aviso llega como JSON: { title, body, url, tag, marcar }. Ver src/features/avisos/README.md.
 
 const HECHO = "hecho";
 const ESPERA_MS = 15_000;
 
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (evento) => evento.waitUntil(self.clients.claim()));
+const SIN_CONEXION = "/sin-conexion.html";
+/** Cambia el número al cambiar esa pantalla. */
+const GUARDADO = "sin-conexion-1";
+
+self.addEventListener("install", (evento) => {
+  self.skipWaiting();
+  evento.waitUntil(
+    caches
+      .open(GUARDADO)
+      .then((cache) => cache.add(new Request(SIN_CONEXION, { cache: "reload" })))
+      // Los avisos funcionan igual sin ella.
+      .catch(() => {}),
+  );
+});
+
+self.addEventListener("activate", (evento) => evento.waitUntil(activar()));
+
+async function activar() {
+  const nombres = await caches.keys();
+  await Promise.all(nombres.filter((n) => n !== GUARDADO).map((n) => caches.delete(n)));
+  // El pedido sale sin esperar a que este archivo arranque.
+  await self.registration.navigationPreload?.enable();
+  await self.clients.claim();
+}
+
+// Solo al abrir una pantalla completa; lo demás va directo a la red.
+self.addEventListener("fetch", (evento) => {
+  if (evento.request.mode === "navigate" && evento.request.method === "GET") {
+    evento.respondWith(abrirPantalla(evento));
+  }
+});
+
+async function abrirPantalla({ request, preloadResponse }) {
+  try {
+    return (await preloadResponse) ?? (await fetch(request));
+  } catch {
+    return (await caches.match(SIN_CONEXION)) ?? Response.error();
+  }
+}
 
 self.addEventListener("push", (evento) => {
   let datos = {};

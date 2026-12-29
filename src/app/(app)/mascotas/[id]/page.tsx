@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
 import { Card, FilaEnlace, List } from "@/components/Card";
 import { CollarPuesto, type CollarColor } from "@/components/Collar";
 import { FormMessage } from "@/components/FormMessage";
@@ -21,13 +23,15 @@ export async function generateMetadata({ params }: PageProps<"/mascotas/[id]">):
 
 export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]">) {
   const { id } = await params;
-  const { mascota, fotoUrl, rol } = await leerMascota(id);
-  const [registros, pesos, hoy, guia] = await Promise.all([
+  if (!z.guid().safeParse(id).success) notFound();
+  // Todo a la vez. Quien no es miembro recibe listas vacías y leerMascota responde 404.
+  const [{ mascota, fotoUrl, rol }, registros, pesos, hoy] = await Promise.all([
+    leerMascota(id),
     leerRegistros(id),
     leerPesos(id),
     hoyDeLaPersona(),
-    rol === "owner" && !mascota.archived_at ? leerGuia(mascota) : null,
   ]);
+  const guia = rol === "owner" && !mascota.archived_at ? await leerGuia(mascota, hoy) : null;
   const alergias = registros.filter((r) => r.kind === "allergy");
 
   const datos: [string, string][] = [

@@ -118,6 +118,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
                   <Link
                     href={ruta(mes, m?.id)}
                     scroll={false}
+                    prefetch={false}
                     aria-current={activa ? "page" : undefined}
                     className={cx(
                       buttonClass(activa ? "primary" : "secondary"),
@@ -138,6 +139,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
         <Link
           href={ruta(mesVecino(mes, -1), elegida?.id)}
           scroll={false}
+          prefetch={false}
           aria-label="Anterior"
           className={FLECHA}
         >
@@ -147,6 +149,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
         <Link
           href={ruta(mesVecino(mes, 1), elegida?.id)}
           scroll={false}
+          prefetch={false}
           aria-label="Siguiente"
           aria-hidden={mes === actual || undefined}
           tabIndex={mes === actual ? -1 : undefined}

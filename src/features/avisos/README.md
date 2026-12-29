@@ -5,6 +5,9 @@ Recordatorios y notificaciones push, incluido el service worker.
 - `/ajustes/avisos`: instalar la app, activar avisos, quitar dispositivos y elegir la hora.
 - `push_subscriptions` guarda un registro por navegador, con `register_push_subscription`.
 - Cerrar sesión quita la suscripción de ese navegador.
+- Sin internet, `Conexion.tsx` avisa y deja a la vista lo que ya estaba abierto. Al abrir la app sin
+  señal, `public/sw.js` muestra `public/sin-conexion.html`. No se guardan datos en el celular:
+  quedarían a la vista al cerrar sesión o al perder el acceso a una mascota.
 
 ## Envío de recordatorios
 

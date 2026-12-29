@@ -1,4 +1,5 @@
-import { createClient } from "@/lib/supabase/client";
+// Se descarga recién al subir una foto: pesa casi la mitad que toda la app.
+const conectar = async () => (await import("@/lib/supabase/client")).createClient();
 
 /*
  * Los archivos van del navegador a Supabase: una server action no admite más
@@ -43,7 +44,7 @@ export async function subirArchivo(
   archivo: File,
   lado = LADO_MAXIMO,
 ): Promise<string> {
-  const supabase = createClient();
+  const supabase = await conectar();
   if (!supabase) throw new Error("Falta configurar el servicio");
 
   const esPdf = archivo.type === "application/pdf";
@@ -61,7 +62,7 @@ export async function subirArchivo(
 }
 
 export async function quitarSubido(ruta: string) {
-  await createClient()?.storage.from("pets").remove([ruta]);
+  await (await conectar())?.storage.from("pets").remove([ruta]);
 }
 
 export function archivoElegido(formData: FormData, nombre: string): File | null {

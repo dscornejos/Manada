@@ -29,6 +29,7 @@ export function Semana({
       <Link
         href={enlaceHoy(filtros, { dia: sumarDias(filtros.dia, -7) })}
         scroll={false}
+        prefetch={false}
         aria-label="Semana anterior"
         className={flecha}
       >
@@ -44,6 +45,7 @@ export function Semana({
               <Link
                 href={enlaceHoy(filtros, { dia: esHoy ? null : fecha })}
                 scroll={false}
+                prefetch={false}
                 aria-current={elegido ? "date" : undefined}
                 aria-label={`${formatFecha(fecha, { weekday: "long", day: "numeric", month: "long" })}${esHoy ? ", hoy" : ""}: ${resumenDelDia(suyos)}`}
                 className="flex min-h-18 flex-col items-center gap-1 rounded-input pt-1 tabular-nums active:bg-ground"
@@ -70,6 +72,7 @@ export function Semana({
       <Link
         href={enlaceHoy(filtros, { dia: sumarDias(filtros.dia, 7) })}
         scroll={false}
+        prefetch={false}
         aria-label="Semana siguiente"
         className={flecha}
       >

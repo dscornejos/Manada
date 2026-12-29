@@ -5,6 +5,15 @@ import { cache } from "react";
 import { supabaseEnv } from "@/lib/env";
 import type { Database } from "./database.types";
 
+/**
+ * Las claves públicas que verifican la sesión cambian muy rara vez. Guardarlas diez minutos evita
+ * pedirlas en cada arranque del servidor. Con una clave nueva, Supabase verifica por su cuenta.
+ */
+const pedir: typeof fetch = (entrada, opciones) =>
+  String(entrada instanceof Request ? entrada.url : entrada).endsWith("/.well-known/jwks.json")
+    ? fetch(entrada, { ...opciones, next: { revalidate: 600 } })
+    : fetch(entrada, opciones);
+
 /** Cliente para el servidor. Crea uno por petición. null sin configuración. */
 export async function createClient() {
   // cookies() va primero: así ninguna página con sesión se genera en el build.
@@ -13,6 +22,7 @@ export async function createClient() {
   if (!env) return null;
 
   return createServerClient<Database>(env.url, env.publishableKey, {
+    global: { fetch: pedir },
     cookies: {
       getAll() {
         return cookieStore.getAll();

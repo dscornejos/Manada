@@ -72,9 +72,9 @@ export async function cargarGastos({ supabase }: Contexto, mes: string, mascota?
 }
 
 /** Nombres de quienes pagaron, incluidos los que ya no cuidan a esa mascota. */
-export async function cargarNombres({ supabase }: Contexto, ids: (string | null)[]) {
-  const buscados = [...new Set(ids.filter((id): id is string => id !== null))];
-  const nombres = new Map<string, string>();
+export async function cargarNombres({ supabase, mascotas }: Contexto, ids: (string | null)[]) {
+  const nombres = new Map(mascotas.flatMap((m) => m.miembros.map((p) => [p.id, p.nombre])));
+  const buscados = [...new Set(ids)].filter((id) => id !== null && !nombres.has(id)) as string[];
   if (buscados.length) {
     const { data, error } = await supabase
       .from("profiles")
