@@ -128,6 +128,30 @@ test("perfil, salud y peso con los tres roles", async ({ browser }) => {
   await ana.getByRole("button", { name: "Anotar peso" }).click();
   await expect(ana.getByRole("list", { name: "Historial de peso" })).toContainText("12.4 kg");
 
+  // El gráfico sale con el segundo día: se recorre con el dedo o con el teclado.
+  const grafico = ana.getByRole("region", { name: "Cómo cambia" });
+  await expect(grafico).toHaveCount(0);
+  await ana.getByLabel("Peso en kilos").fill("11");
+  await ana.getByLabel("Fecha").fill("2026-01-05");
+  await ana.getByRole("button", { name: "Anotar peso" }).click();
+  await expect(grafico).toContainText("Subió 1.4 kg desde el 5 de enero de 2026");
+  const pesajes = grafico.getByRole("slider", { name: "Recorrer los pesajes" });
+  await expect(pesajes).toHaveAttribute("aria-valuetext", /^12\.4 kg, /);
+  await pesajes.press("ArrowLeft");
+  await expect(pesajes).toHaveAttribute("aria-valuetext", "11 kg, 5 de enero de 2026");
+  const zona = grafico.getByTestId("grafico-peso");
+  const ancho = (await zona.boundingBox())!.width;
+  await zona.tap({ position: { x: ancho - 2, y: 20 } });
+  await expect(pesajes).toHaveAttribute("aria-valuetext", /^12\.4 kg, /);
+  await zona.tap({ position: { x: 2, y: 20 } });
+  await expect(pesajes).toHaveAttribute("aria-valuetext", /^11 kg, /);
+
+  // Al anotar otro peso vuelve a mostrar el último.
+  await ana.getByLabel("Peso en kilos").fill("11,5");
+  await ana.getByLabel("Fecha").fill("2026-03-05");
+  await ana.getByRole("button", { name: "Anotar peso" }).click();
+  await expect(pesajes).toHaveAttribute("aria-valuetext", /^12\.4 kg, /);
+
   // Salud, con adjunto.
   await ana.goto(`${perfil}/salud`);
   await ana.getByRole("link", { name: "Agregar" }).click();
@@ -180,6 +204,7 @@ test("perfil, salud y peso con los tres roles", async ({ browser }) => {
   await expect(caro.getByText("Tienes acceso de solo lectura")).toBeVisible();
   await expect(caro.getByRole("link", { name: /^Personas/ })).toBeVisible();
   await caro.goto(`${perfil}/peso`);
+  await expect(caro.getByRole("region", { name: "Cómo cambia" })).toContainText("Subió 1.9 kg");
   await expect(caro.getByLabel("Peso en kilos")).toHaveCount(0);
   await expect(caro.getByRole("link", { name: /Editar/ })).toHaveCount(0);
   await caro.goto(`${perfil}/salud`);
