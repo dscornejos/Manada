@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 // Cabeceras de la guía de PWA de Next.js.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Lee sus letras desde su propia carpeta, así que no se puede empaquetar.
+  serverExternalPackages: ["pdfkit"],
   async headers() {
     return [
       {
