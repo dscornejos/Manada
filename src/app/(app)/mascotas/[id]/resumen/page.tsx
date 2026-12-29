@@ -32,15 +32,15 @@ export default async function PaginaResumen({ params }: PageProps<"/mascotas/[id
             ) : undefined
           }
         >
-          Aquí se juntan las alergias, vacunas, medicinas, consultas y el peso de {nombre} cuando
+          Aquí se juntan las alergias, síntomas, vacunas, medicinas, consultas y el peso de {nombre} cuando
           alguien los anota.
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-3">
             <p>
-              Muéstralo en la consulta o envíalo en PDF. Incluye las notas de Salud y de las
-              medicinas; quien reciba el PDF podrá leerlas.
+              Muéstralo en la consulta o envíalo en PDF. Incluye las notas de Salud, de los
+              síntomas y de las medicinas; quien reciba el PDF podrá leerlas.
             </p>
             <GuardarPdf petId={id} nombre={nombre} />
           </div>
@@ -50,6 +50,10 @@ export default async function PaginaResumen({ params }: PageProps<"/mascotas/[id
               ¿Falta algo? Agrégalo en{" "}
               <Link href={`/mascotas/${id}/salud`} className={ENLACE}>
                 Salud
+              </Link>
+              ,{" "}
+              <Link href={`/mascotas/${id}/sintomas`} className={ENLACE}>
+                Síntomas
               </Link>
               ,{" "}
               <Link href={`/mascotas/${id}/peso`} className={ENLACE}>

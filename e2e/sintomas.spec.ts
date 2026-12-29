@@ -119,6 +119,8 @@ test("anotar un síntoma, que se entere la familia y ver si se repite", async ({
   await caro.page.getByRole("link", { name: /^Luna vomitó/ }).click();
   await expect(caro.page.getByRole("heading", { name: "Estornudos" })).toBeVisible();
   await expect(caro.page.getByRole("link", { name: /^(Anotar|Editar)/ })).toHaveCount(0);
+  await caro.page.goto(`/mascotas/${petId}/resumen`);
+  await expect(caro.page.getByText("Vomitó: 1 vez")).toBeVisible();
   await caro.page.goto(`/sintomas/nuevo?mascota=${petId}`);
   await expect(caro.page).toHaveURL(/\/hoy$/);
 
