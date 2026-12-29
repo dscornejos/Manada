@@ -6,6 +6,8 @@ import { FormMessage } from "@/components/FormMessage";
 import { Icono } from "@/components/Icono";
 import { hoyDeLaPersona, leerMascota, leerPesos, leerRegistros } from "@/features/mascotas/datos";
 import { edad, formatKg } from "@/features/mascotas/formato";
+import { PrimerosPasos } from "@/features/mascotas/PrimerosPasos";
+import { leerGuia } from "@/features/mascotas/primerosPasosDatos";
 import { ESPECIES, puedeAgregar, SEXOS } from "@/features/mascotas/modelo";
 import { formatFecha } from "@/lib/fechas";
 
@@ -20,10 +22,11 @@ export async function generateMetadata({ params }: PageProps<"/mascotas/[id]">):
 export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]">) {
   const { id } = await params;
   const { mascota, fotoUrl, rol } = await leerMascota(id);
-  const [registros, pesos, hoy] = await Promise.all([
+  const [registros, pesos, hoy, guia] = await Promise.all([
     leerRegistros(id),
     leerPesos(id),
     hoyDeLaPersona(),
+    rol === "owner" && !mascota.archived_at ? leerGuia(mascota) : null,
   ]);
   const alergias = registros.filter((r) => r.kind === "allergy");
 
@@ -129,6 +132,8 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
         {mascota.archived_at && (
           <FormMessage tono="info">{mascota.name} está en el archivo.</FormMessage>
         )}
+
+        {guia && <PrimerosPasos mascota={mascota} guia={guia} />}
 
         <List>
           {secciones.map(({ href, titulo, detalle }) => (

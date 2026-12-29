@@ -13,6 +13,8 @@ import { diaValido, mesValido, semanaDe, sumarMeses, tocaA } from "@/features/cu
 import { Semana } from "@/features/cuidados/Semana";
 import { mayuscula } from "@/features/cuidados/textos";
 import { SinMascotas } from "@/features/cuidados/Vacios";
+import { PrimerosPasos } from "@/features/mascotas/PrimerosPasos";
+import { leerGuiaReciente } from "@/features/mascotas/primerosPasosDatos";
 import { leerSintomasRecientes } from "@/features/sintomas/datos";
 import { sintomasPorMascota } from "@/features/sintomas/SintomasRecientes";
 import { formatFecha, sumarDias } from "@/lib/fechas";
@@ -55,7 +57,7 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
   const [desde, hasta] = mes
     ? [`${mes}-01`, sumarDias(`${sumarMeses(mes, 1)}-01`, -1)]
     : [semana[0], semana[6]];
-  const [visibles, deHoy, sintomas] = await Promise.all([
+  const [visibles, deHoy, sintomas, primeros] = await Promise.all([
     leerEventos(
       ctx.mascotas.map((m) => m.id),
       desde,
@@ -63,11 +65,17 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
     ),
     dia === ctx.hoy ? leerHoy(ctx) : null,
     dia === ctx.hoy ? leerSintomasRecientes(ctx.mascotas.map((m) => m.id), ctx.hoy) : [],
+    !mes && dia === ctx.hoy
+      ? leerGuiaReciente(ctx.mascotas.filter((m) => m.rol === "owner").map((m) => m.id))
+      : null,
   ]);
   const suyos = (lista: typeof visibles = []) => lista.filter((e) => tocaA(e, persona));
   const eventos = suyos(visibles);
   const delDia = deHoy ? suyos(deHoy.deHoy) : eventos.filter((e) => e.due_on === dia);
   const atrasados = suyos(deHoy?.atrasados);
+
+  // Lo que toca va antes que la guía de primeros pasos.
+  const hayPendientes = atrasados.length > 0 || delDia.some((e) => e.status === "pending");
 
   const filtros = { mes, dia, persona };
   const fecha = dia && formatFecha(dia, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
@@ -130,6 +138,10 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
             />
           )}
         </div>
+        {primeros && !hayPendientes && <PrimerosPasos {...primeros} />}
+        {primeros?.guia.siguiente === "marcar" && hayPendientes && (
+          <p>Toca el círculo de un cuidado cuando lo hagas. Así todos saben quién fue.</p>
+        )}
         <DiaPorMascota
           ctx={ctx}
           dia={dia}
@@ -139,6 +151,7 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
           sintomas={sintomasPorMascota(sintomas, ctx)}
           filtrado={persona !== "todas"}
         />
+        {primeros && hayPendientes && <PrimerosPasos {...primeros} />}
         <List>
           <FilaEnlace
             href="/cuidados"
