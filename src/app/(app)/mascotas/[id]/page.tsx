@@ -51,6 +51,11 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
           : `${registros.length} ${registros.length === 1 ? "registro" : "registros"}`,
     },
     {
+      href: `/mascotas/${id}/sintomas`,
+      titulo: "Síntomas",
+      detalle: "Qué le pasó, cuándo y si se repite",
+    },
+    {
       href: `/mascotas/${id}/peso`,
       titulo: "Peso",
       detalle: pesos[0]
