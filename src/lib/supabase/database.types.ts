@@ -247,14 +247,14 @@ isOneToOne: false
                   ]
                 },"pets": {
                   Row: {
-                    "archived_at": string | null,"birth_date": string | null,"birth_date_approximate": boolean,"breed": string | null,"collar_color": string,"created_at": string,"created_by": string | null,"diet_note": string | null,"id": string,"name": string,"neutered": boolean | null,"photo_path": string | null,"sex": Database["public"]['Enums']["pet_sex"],"species": Database["public"]['Enums']["pet_species"]
+                    "archived_at": string | null,"birth_date": string | null,"birth_date_approximate": boolean,"breed": string | null,"clinic_address": string | null,"clinic_name": string | null,"clinic_phone": string | null,"collar_color": string,"created_at": string,"created_by": string | null,"diet_note": string | null,"id": string,"name": string,"neutered": boolean | null,"photo_path": string | null,"sex": Database["public"]['Enums']["pet_sex"],"species": Database["public"]['Enums']["pet_species"],"vet_name": string | null,"vet_phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"birth_date"?: string | null,"birth_date_approximate"?: boolean,"breed"?: string | null,"collar_color"?: string,"created_at"?: string,"created_by"?: string | null,"diet_note"?: string | null,"id"?: string,"name": string,"neutered"?: boolean | null,"photo_path"?: string | null,"sex"?: Database["public"]['Enums']["pet_sex"],"species": Database["public"]['Enums']["pet_species"]
+                    "archived_at"?: string | null,"birth_date"?: string | null,"birth_date_approximate"?: boolean,"breed"?: string | null,"clinic_address"?: string | null,"clinic_name"?: string | null,"clinic_phone"?: string | null,"collar_color"?: string,"created_at"?: string,"created_by"?: string | null,"diet_note"?: string | null,"id"?: string,"name": string,"neutered"?: boolean | null,"photo_path"?: string | null,"sex"?: Database["public"]['Enums']["pet_sex"],"species": Database["public"]['Enums']["pet_species"],"vet_name"?: string | null,"vet_phone"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"birth_date"?: string | null,"birth_date_approximate"?: boolean,"breed"?: string | null,"collar_color"?: string,"created_at"?: string,"created_by"?: string | null,"diet_note"?: string | null,"id"?: string,"name"?: string,"neutered"?: boolean | null,"photo_path"?: string | null,"sex"?: Database["public"]['Enums']["pet_sex"],"species"?: Database["public"]['Enums']["pet_species"]
+                    "archived_at"?: string | null,"birth_date"?: string | null,"birth_date_approximate"?: boolean,"breed"?: string | null,"clinic_address"?: string | null,"clinic_name"?: string | null,"clinic_phone"?: string | null,"collar_color"?: string,"created_at"?: string,"created_by"?: string | null,"diet_note"?: string | null,"id"?: string,"name"?: string,"neutered"?: boolean | null,"photo_path"?: string | null,"sex"?: Database["public"]['Enums']["pet_sex"],"species"?: Database["public"]['Enums']["pet_species"],"vet_name"?: string | null,"vet_phone"?: string | null
                   }
                   Relationships: [
                     {
