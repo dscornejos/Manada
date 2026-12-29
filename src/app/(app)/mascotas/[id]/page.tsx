@@ -62,6 +62,11 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
       titulo: "Carné de vacunas",
       detalle: "Para mostrar o enviar con un link o QR",
     },
+    {
+      href: `/mascotas/${id}/resumen`,
+      titulo: "Resumen para el veterinario",
+      detalle: "Para la consulta, también en PDF",
+    },
     { href: `/mascotas/${id}/personas`, titulo: "Personas", detalle: "Quién la cuida" },
     ...(puedeAgregar(rol) && !mascota.archived_at
       ? [
