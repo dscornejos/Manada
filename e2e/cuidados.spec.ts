@@ -161,7 +161,7 @@ test("lo atrasado, omitir, el responsable de una vez y el calendario", async ({ 
   await rosa.page.goto(`/calendario?mes=${sumarDias(HOY, 13).slice(0, 7)}&dia=${sumarDias(HOY, 13)}`);
   await expect(rosa.page.getByRole("link", { name: "Baño" })).toBeVisible();
   await rosa.page.getByLabel("Persona").selectOption({ label: "Mateo" });
-  await expect(rosa.page.getByText("No hay cuidados este día.")).toBeVisible();
+  await expect(rosa.page.getByText("Nada con este filtro.")).toBeVisible();
 
   await mateo.page.getByRole("button", { name: "Deshacer" }).click();
   await mateo.page.goto("/hoy");

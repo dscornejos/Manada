@@ -43,8 +43,9 @@ export default async function PaginaSintomas({ params }: PageProps<"/mascotas/[i
       />
       {sintomas.length === 0 ? (
         <EmptyState title="Sin síntomas anotados" action={anotar}>
-          Si {mascota.name} vomita, no come o hace algo raro, anótalo aquí. Lo verán todos los que
-          cuidan a {mascota.name} y podrás mostrarlo en la consulta.
+          {anotar
+            ? `Si ${mascota.name} vomita, no come o hace algo raro, anótalo aquí. Lo verán todos los que cuidan a ${mascota.name} y podrás mostrarlo en la consulta.`
+            : `Aquí se ve si ${mascota.name} vomitó, no comió o hizo algo raro, y si se repite.`}
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-4">

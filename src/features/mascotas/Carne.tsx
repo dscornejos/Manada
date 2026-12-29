@@ -6,10 +6,18 @@ import { cuandoToca, estaVacio, TIPOS_CARNE, type DatosCarne } from "./carne";
 import { edad } from "./formato";
 import { ESPECIES, SEXOS } from "./modelo";
 
-function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Seccion({
+  titulo,
+  as: Titulo,
+  children,
+}: {
+  titulo: string;
+  as: "h2" | "h4";
+  children: ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-2">
-      <h3>{titulo}</h3>
+      <Titulo className="font-heading text-lg font-semibold">{titulo}</Titulo>
       <List>{children}</List>
     </section>
   );
@@ -27,6 +35,7 @@ export function Carne({
   hoy: string;
   as: "h1" | "h3";
 }) {
+  const seccion = Titulo === "h1" ? "h2" : "h4";
   const datos = [
     ESPECIES[carne.species],
     carne.breed,
@@ -59,7 +68,7 @@ export function Carne({
         </p>
       )}
       {carne.vaccines.length > 0 && (
-        <Seccion titulo="Vacunas puestas">
+        <Seccion as={seccion} titulo="Vacunas puestas">
           {carne.vaccines.map((v) => (
             <ListRow
               key={`${v.title}-${v.date}`}
@@ -70,7 +79,7 @@ export function Carne({
         </Seccion>
       )}
       {carne.dewormings.length > 0 && (
-        <Seccion titulo="Última desparasitación">
+        <Seccion as={seccion} titulo="Última desparasitación">
           {carne.dewormings.map((d) => (
             <ListRow
               key={`${d.kind}-${d.title}`}
@@ -81,7 +90,7 @@ export function Carne({
         </Seccion>
       )}
       {carne.upcoming.length > 0 && (
-        <Seccion titulo="Lo que sigue">
+        <Seccion as={seccion} titulo="Lo que sigue">
           {carne.upcoming.map((u, i) => (
             <ListRow
               key={i}

@@ -15,6 +15,9 @@ const SECCIONES: { href: string; texto: string; icono: NombreIcono }[] = [
   { href: "/ajustes", texto: "Ajustes", icono: "ajustes" },
 ];
 
+/** Rutas que se abren desde una sección, aunque no empiecen igual. */
+const TAMBIEN: Record<string, string[]> = { "/hoy": ["/cuidados"] };
+
 /** Al escribir, el pie de la pantalla es del botón de guardar. */
 const FORMULARIO = /\/(nuevo|nueva|editar|plantillas)$|^\/gastos\/.|\/(salud|peso|sintomas)\/./;
 
@@ -40,7 +43,9 @@ export function BottomNav({ puedeAnotar }: { puedeAnotar: boolean }) {
       >
         <ul className="mx-auto flex max-w-[40rem] items-center lg:flex-col lg:items-stretch lg:gap-1">
           {SECCIONES.map(({ href, texto, icono }) => {
-            const activa = pathname === href || pathname.startsWith(`${href}/`);
+            const activa = [href, ...(TAMBIEN[href] ?? [])].some(
+              (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`),
+            );
             return (
               <li key={href} className={cx("min-w-0 flex-1 lg:order-1 lg:flex-none", ORDEN[href])}>
                 <Link

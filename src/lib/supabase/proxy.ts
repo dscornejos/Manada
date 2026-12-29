@@ -8,6 +8,7 @@ const RUTAS_PRIVADAS = [
   "/calendario",
   "/cuidados",
   "/mascotas",
+  "/sintomas",
   "/gastos",
   "/ajustes",
   "/bienvenida",

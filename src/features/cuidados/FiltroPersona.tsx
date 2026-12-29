@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
+import { cx } from "@/components/cx";
 
 export function FiltroPersona({
   persona,
@@ -22,7 +23,7 @@ export function FiltroPersona({
   }
 
   return (
-    <label aria-busy={cargando} className="max-w-full shrink-0">
+    <label aria-busy={cargando} className={cx("max-w-full shrink-0 transition-opacity", cargando && "opacity-50")}>
       <span className="sr-only">Persona</span>
       <select
         className="min-h-11 min-w-0 rounded-button border border-line bg-surface px-3 text-base text-ink"

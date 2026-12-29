@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { hoyEn } from "@/lib/fechas";
 import { requireUser } from "@/lib/supabase/server";
@@ -82,7 +82,7 @@ async function guardar(id: string | null, formData: FormData): Promise<EstadoGas
   if (id === null) {
     return { guardado: `Guardado: ${formatSoles(monto)} en ${nombreMes(mes).toLowerCase()}.` };
   }
-  redirect(`/gastos?mes=${mes}`);
+  redirect(`/gastos?mes=${mes}`, RedirectType.replace);
 }
 
 export async function borrarGasto(id: string): Promise<EstadoGasto> {
@@ -100,5 +100,5 @@ export async function borrarGasto(id: string): Promise<EstadoGasto> {
   if (!data.length) return { error: SIN_PERMISO };
 
   revalidatePath("/gastos", "layout");
-  redirect(`/gastos?mes=${data[0].spent_on.slice(0, 7)}`);
+  redirect(`/gastos?mes=${data[0].spent_on.slice(0, 7)}`, RedirectType.replace);
 }

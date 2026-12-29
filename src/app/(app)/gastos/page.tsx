@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AlTocar } from "@/components/AlTocar";
 import { ButtonLink, buttonClass } from "@/components/Button";
 import { Card, List, ListRow } from "@/components/Card";
 import { Collar } from "@/components/Collar";
@@ -61,14 +62,15 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
   const suma = totales(gastos);
   const mascotaDe = new Map(mascotas.map((m) => [m.id, m]));
   const opciones = mascotas.filter((m) => !m.archivada && puedeAgregar(m.rol));
-  const inicial = opciones.find((m) => m.id === elegida?.id) ?? opciones[0];
+  // Con varias mascotas se pregunta: una ya marcada invita a anotar el gasto en la equivocada.
+  const inicial = opciones.find((m) => m.id === elegida?.id) ?? (opciones.length === 1 ? opciones[0] : undefined);
 
   return (
     <>
       <PageHeader
         title="Gastos"
         action={
-          inicial && (
+          opciones.length > 0 && (
             <Link href="#gastado" className="flex min-h-12 flex-col items-end justify-center">
               <span className="text-sm text-muted">{nombreMes(mes)}</span>
               <span className="font-heading text-xl leading-tight font-bold tabular-nums">
@@ -80,7 +82,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
         }
       />
 
-      {inicial && (
+      {opciones.length > 0 && (
         <section id="anotar" aria-labelledby="anotar-titulo" className="mb-8">
           <Card>
             <h2 id="anotar-titulo" className="mb-3">
@@ -89,7 +91,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
             <FormularioGasto
               mascotas={opciones.map((m) => ({ id: m.id, nombre: m.nombre, pagadores: m.miembros }))}
               inicial={{
-                mascota: inicial.id,
+                mascota: inicial?.id ?? "",
                 monto: "",
                 categoria: "",
                 fecha: hoy,
@@ -123,7 +125,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
                       !activa && "border-line!",
                     )}
                   >
-                    {m?.nombre ?? "Todas"}
+                    <AlTocar>{m?.nombre ?? "Todas"}</AlTocar>
                   </Link>
                 </li>
               );
@@ -139,7 +141,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
           aria-label="Anterior"
           className={FLECHA}
         >
-          <Icono nombre="atras" />
+          <AlTocar><Icono nombre="atras" /></AlTocar>
         </Link>
         <h3 className="text-center">{nombreMes(mes)}</h3>
         <Link
@@ -150,7 +152,7 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
           tabIndex={mes === actual ? -1 : undefined}
           className={cx(FLECHA, mes === actual && "invisible")}
         >
-          <Icono nombre="adelante" />
+          <AlTocar><Icono nombre="adelante" /></AlTocar>
         </Link>
       </nav>
 

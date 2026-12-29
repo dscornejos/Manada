@@ -111,6 +111,8 @@ export function detalleEvento(evento: EventoParaTexto, ctx: Contexto) {
     return `${verbo} ${dia === ctx.hoy ? "" : `${cuando(dia, ctx.hoy)} `}${aLas(hora)}`;
   }
   const hora = evento.due_time ? ` ${aLas(evento.due_time)}` : "";
+  // "Todavía nadie" sonaría a reclamo en algo que aún no toca.
+  if (!evento.assigned_to && evento.due_on > ctx.hoy) return `Sin responsable${hora && `. Toca${hora}`}`;
   if (!evento.assigned_to) return `Todavía nadie${hora && `. Toca${hora}`}`;
   return evento.assigned_to === ctx.yo
     ? `Te toca a ti${hora}`

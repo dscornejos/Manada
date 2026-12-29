@@ -152,7 +152,13 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   await expect(ana.page).toHaveURL(/\/gastos$/);
   const mascotas = ana.page.getByRole("group", { name: "Mascota" });
   await expect(mascotas.getByRole("radio")).toHaveCount(2);
-  await expect(mascotas.getByRole("radio", { name: "Luna" })).toBeChecked();
+  // Ninguna viene marcada, y sin elegir no se guarda: el foco va a lo primero que falta.
+  await expect(mascotas.getByRole("radio", { checked: true })).toHaveCount(0);
+  await ana.page.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(ana.page.getByText("Elige una mascota.")).toBeVisible();
+  await expect(ana.page.getByLabel("Monto en soles")).toBeFocused();
+  await mascotas.getByRole("radio", { name: "Luna" }).check();
+  await expect(ana.page.getByLabel("Quién pagó").getByRole("option")).toHaveCount(3);
   await mascotas.getByRole("radio", { name: "Luna" }).press("ArrowDown");
   await expect(mascotas.getByRole("radio", { name: "Michi" })).toBeChecked();
   // Beto no cuida a Michi: solo se ofrece a Ana.
@@ -171,6 +177,9 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   await expect(filtro.getByRole("link", { name: "Michi" })).toHaveAttribute("aria-current", "page");
   await expect(mascotas.getByRole("radio", { name: "Michi" })).toBeChecked();
   await expect(ana.page.getByLabel("Monto en soles")).toHaveValue("7");
+  await filtro.getByRole("link", { name: "Todas" }).click();
+  await expect(filtro.getByRole("link", { name: "Todas" })).toHaveAttribute("aria-current", "page");
+  await expect(mascotas.getByRole("radio", { name: "Michi" })).toBeChecked();
 
   expect([...ana.errores, ...beto.errores, ...caro.errores]).toEqual([]);
 });
