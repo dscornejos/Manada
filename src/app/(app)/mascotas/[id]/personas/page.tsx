@@ -19,7 +19,8 @@ export default async function PaginaPersonas({
   if (!datos) notFound();
 
   const { mascota, miRol, personas, pendientes } = datos;
-  const recienLlegado = (await searchParams).bienvenida === "1";
+  const consulta = await searchParams;
+  const recienLlegado = consulta.bienvenida === "1";
   const unicoDueno = miRol === "owner" && personas.filter((p) => p.rol === "owner").length === 1;
 
   return (
@@ -39,6 +40,7 @@ export default async function PaginaPersonas({
         miRol={miRol}
         personas={personas}
         pendientes={pendientes}
+        invitarAlAbrir={consulta.invitar === "1"}
       />
 
       <section aria-labelledby="salir" className="mt-10 flex flex-col items-start gap-3">

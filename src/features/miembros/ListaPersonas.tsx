@@ -18,9 +18,16 @@ export function ListaPersonas({
   miRol,
   personas,
   pendientes,
-}: Omit<DatosPersonas, "mascota"> & { mascota: { id: string; nombre: string } }) {
+  invitarAlAbrir = false,
+}: Omit<DatosPersonas, "mascota"> & {
+  mascota: { id: string; nombre: string };
+  /** Los primeros pasos traen directo a la hoja de invitar. */
+  invitarAlAbrir?: boolean;
+}) {
   const esDueno = miRol === "owner";
-  const [hoja, setHoja] = useState<Hoja>();
+  const [hoja, setHoja] = useState<Hoja | undefined>(
+    esDueno && invitarAlAbrir ? { tipo: "invitar" } : undefined,
+  );
   const [mensaje, setMensaje] = useState<{ tono: "ok" | "error"; texto: string }>();
   const [anulando, empezar] = useTransition();
   const mensajeRef = useRef<HTMLDivElement>(null);

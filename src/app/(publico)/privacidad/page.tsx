@@ -80,8 +80,9 @@ export default async function PaginaPrivacidad() {
             enviarlos, solo si los activas.
           </li>
           <li>
-            <strong>Tu sesión:</strong> una cookie para no pedirte entrar cada vez, y la dirección
-            IP y el tipo de navegador, por seguridad. No usamos cookies de publicidad ni de
+            <strong>Tu sesión:</strong> una cookie para no pedirte entrar cada vez, otra para recordar
+            si ocultaste la guía de primeros pasos, y la dirección IP y el tipo de navegador, por
+            seguridad. No usamos cookies de publicidad ni de
             seguimiento.
           </li>
         </Lista>
