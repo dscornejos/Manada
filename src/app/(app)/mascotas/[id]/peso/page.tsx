@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { hoyDeLaPersona, leerAutores, leerMascota, leerPesos } from "@/features/mascotas/datos";
 import { FormularioPeso } from "@/features/mascotas/FormularioPeso";
 import { cambio, formatKg } from "@/features/mascotas/formato";
+import { GraficoPeso } from "@/features/mascotas/GraficoPeso";
+import { armarGrafico } from "@/features/mascotas/graficoPeso";
 import { puedeAgregar, puedeCorregir } from "@/features/mascotas/modelo";
 import { formatFecha } from "@/lib/fechas";
 
@@ -16,11 +18,18 @@ export default async function PaginaPeso({ params }: PageProps<"/mascotas/[id]/p
   const { mascota, rol, yo } = await leerMascota(id);
   const [pesos, hoy] = await Promise.all([leerPesos(id), hoyDeLaPersona()]);
   const autor = await leerAutores(pesos.map((p) => p.created_by));
+  const grafico = armarGrafico(pesos);
 
   return (
     <>
       <PageHeader volver={{ href: `/mascotas/${id}`, texto: `Volver a ${mascota.name}` }} title="Peso" />
       <div className="flex flex-col gap-6">
+        {grafico && (
+          <Card>
+            {/* Al agregar o borrar un pesaje, vuelve a mostrar el último. */}
+            <GraficoPeso key={pesos.length} {...grafico} />
+          </Card>
+        )}
         {puedeAgregar(rol) && (
           <Card>
             <FormularioPeso petId={id} hoy={hoy} />
