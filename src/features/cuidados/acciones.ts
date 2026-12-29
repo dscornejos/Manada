@@ -15,6 +15,8 @@ export type Resultado = {
   mensaje: string;
   /** Al marcar una vacuna: se ofrece guardarla en Salud. */
   vacuna?: VacunaPorGuardar;
+  /** Al marcar varios: los que cambiaron, para deshacerlos juntos. */
+  deshacer?: string[];
 };
 export type EstadoPlan = { error?: string; errores?: ErroresPlan };
 
