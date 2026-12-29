@@ -372,5 +372,7 @@ export async function agregarPlantillas(petId: string, formData: FormData): Prom
     if (error) return falla("No se pudieron agregar los cuidados:", error, SIN_PERMISO);
   }
   revalidatePath("/", "layout");
-  return { ok: true, ir: `/mascotas/${petId}` };
+  // Al agregar una mascota se termina en Hoy; desde el perfil, se vuelve con la confirmación.
+  const alta = formData.get("alta") === "1";
+  return { ok: true, ir: alta ? "/hoy" : `/mascotas/${petId}?agregados=${nuevos.length}` };
 }

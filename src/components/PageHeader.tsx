@@ -18,8 +18,8 @@ export function PageHeader({
 }) {
   if (!volver) {
     return (
-      <header className="mb-4 flex min-h-12 items-center justify-between gap-4">
-        <h1>{title}</h1>
+      <header className="mb-4 flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h1 className="min-w-0">{title}</h1>
         {action}
       </header>
     );

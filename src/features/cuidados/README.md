@@ -15,6 +15,8 @@ Rutinas y cuidados: qué toca hoy, quién lo hizo y el calendario.
 Los enlaces para el grupo (`Compartir.tsx`) no dan permisos: quien los abre necesita su cuenta y ser
 dueño o cuidador para marcar.
 
+Deshacer borra quién lo hizo: si fue otra persona, primero se pregunta (`ConfirmarDeshacer.tsx`).
+
 Al mirar hoy, cada mascota muestra también lo atrasado y los próximos 7 días.
 
 Con dos o más atrasados, "Marcar varios a la vez" (`MarcarVarios.tsx`) los marca como hechos o los

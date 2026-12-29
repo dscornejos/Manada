@@ -107,15 +107,20 @@ test("perfil, salud y peso con los tres roles", async ({ browser }) => {
     .setInputFiles({ name: "toby.png", mimeType: "image/png", buffer: PNG });
   await ana.getByRole("button", { name: "Agregar mascota" }).click();
 
-  // Cuidados sugeridos: las de salud avisan que no están revisadas.
-  await expect(ana).toHaveURL(/\/plantillas$/);
+  // Primero su rutina, que se puede dejar para después.
+  await expect(ana.getByRole("heading", { name: "¿Qué hace Toby cada día?" })).toBeVisible();
+  const perfil = new URL(ana.url()).pathname.replace("/rutina", "");
+  await ana.getByRole("link", { name: "Lo hago después" }).click();
+
+  // Cuidados sugeridos: avisan una vez que las de salud no están revisadas.
+  await expect(ana).toHaveURL(/\/plantillas\?alta=1$/);
   await expect(ana.getByText(/^Son solo ideas\..*no reemplazan a tu veterinario/)).toBeVisible();
-  await expect(ana.getByText(/No revisada por un veterinario/).first()).toBeVisible();
+  await expect(ana.getByText(/Ningún veterinario las revisó/)).toBeVisible();
   await ana.getByRole("checkbox", { name: "Vacuna antirrábica" }).check();
   await ana.getByRole("checkbox", { name: "Baño" }).check();
   await ana.getByRole("button", { name: "Agregar al calendario" }).click();
-  await expect(ana).toHaveURL(/\/mascotas\/[0-9a-f-]{36}$/);
-  const perfil = new URL(ana.url()).pathname;
+  await expect(ana).toHaveURL(/\/hoy$/);
+  await ana.goto(perfil);
   const petId = perfil.split("/").at(-1)!;
   await expect(ana.getByRole("heading", { name: "Toby", exact: true })).toBeVisible();
   await expect(ana.locator("main img")).toHaveAttribute("src", /token=/);

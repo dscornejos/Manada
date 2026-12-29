@@ -108,6 +108,49 @@ test("al cerrar sesión, el dispositivo deja de estar registrado", async ({ page
   await expect(page.getByText("Todavía no activaste los avisos")).toBeVisible();
 });
 
+test("la primera mascota: rutina, sugerencias y permiso para avisar", async ({ page }) => {
+  test.skip(!LOCAL, "Falta el Supabase local");
+  const errores: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errores.push(m.text()));
+  page.on("pageerror", (error) => errores.push(error.message));
+  await imitarPush(page);
+  await entrarANuevaCuenta(page);
+  await page.goto("/mascotas/nueva");
+  await page.getByLabel("Nombre", { exact: true }).fill("Toby");
+  await page.getByRole("button", { name: "Agregar mascota" }).click();
+
+  // La rutina ya viene elegida; se cambia con teclado y puede llevar algo propio.
+  const paseo = page.getByRole("switch", { name: "Paseo de la mañana" });
+  await expect(page.getByRole("button", { name: "Empezar con 3 cuidados" })).toBeVisible();
+  await paseo.press("Space");
+  await expect(page.getByLabel("Hora de paseo de la mañana")).toHaveValue("08:00");
+  await paseo.press("Space");
+  await page.getByRole("button", { name: "Otro cuidado diario" }).click();
+  await page.getByRole("button", { name: "Empezar con 4 cuidados" }).click();
+  await expect(page.getByText("Escribe qué hay que hacer.")).toBeVisible();
+  await page.getByLabel("Qué hay que hacer").fill("Cepillarlo");
+  await page.getByRole("button", { name: "Empezar con 4 cuidados" }).click();
+
+  // Sin elegir nada, el mensaje sale junto al botón, a la vista.
+  await expect(page).toHaveURL(/\/plantillas\?alta=1$/);
+  await page.getByRole("button", { name: "Agregar al calendario" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /./ }).first()).toBeInViewport();
+  await page.getByRole("link", { name: "Omitir por ahora" }).click();
+
+  // En Hoy, con algo por delante, ofrece avisar. Una sola vez.
+  await expect(page).toHaveURL(/\/hoy$/);
+  const hoja = page.getByRole("dialog", { name: "¿Te avisamos cuando le toque a Toby?" });
+  await hoja.getByRole("button", { name: "Sí, avísame" }).click();
+  await expect(page.getByText(/Este dispositivo recibirá/)).toBeVisible();
+  await page.getByRole("button", { name: "Entendido" }).click();
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Cepillarlo" }).first()).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Nada empieza atrasado.
+  await expect(page.getByRole("heading", { name: "Atrasado" })).toHaveCount(0);
+  expect(errores).toEqual([]);
+});
+
 test.describe("en iPhone, sin instalar", () => {
   test.use({
     userAgent:
@@ -118,8 +161,16 @@ test.describe("en iPhone, sin instalar", () => {
   test("guía para agregarla a la pantalla de inicio", async ({ page }) => {
     test.skip(!LOCAL, "Falta el Supabase local");
     await entrarANuevaCuenta(page);
-    await expect(page.getByText("Agregar a inicio")).toBeVisible();
     await expect(page.getByText("Primero agrega Manada")).toBeVisible();
     await expect(page.getByRole("button", { name: "Activar avisos" })).toBeHidden();
+    await page.getByRole("link", { name: "Ver los pasos, uno por uno" }).click();
+    await expect(page.getByRole("heading", { name: "Toca Compartir" })).toBeVisible();
+    await page.getByRole("button", { name: "Ya lo toqué" }).click();
+    await expect(page.getByRole("heading", { name: "Elige Agregar a inicio" })).toBeFocused();
+    await page.getByRole("button", { name: "Ya lo elegí" }).click();
+    await page.getByRole("button", { name: "Ya la agregué" }).click();
+    await expect(page.getByText("Paso 4 de 4")).toBeVisible();
+    await page.getByRole("button", { name: "Volver al paso 3" }).click();
+    await expect(page.getByRole("heading", { name: "Toca Agregar" })).toBeFocused();
   });
 });

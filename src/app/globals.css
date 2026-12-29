@@ -69,6 +69,19 @@
     text-wrap: balance;
   }
 
+  /* Un nombre largo sin espacios se parte en vez de ensanchar la pantalla. */
+  h1,
+  h2,
+  h3,
+  p,
+  label {
+    overflow-wrap: anywhere;
+  }
+
+  fieldset {
+    min-width: 0;
+  }
+
   h1 {
     font-size: var(--text-3xl);
     line-height: 1.15;

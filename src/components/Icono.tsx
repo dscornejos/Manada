@@ -5,6 +5,7 @@ const TRAZOS = {
   adelante: <path d="m9.5 5 7 7-7 7" />,
   mas: <path d="M12 5v14M5 12h14" />,
   cerrar: <path d="m6 6 12 12M18 6 6 18" />,
+  listo: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   editar: <path d="m4 20 1-4.5L16 4.5l3.5 3.5L8.5 19 4 20Z" />,
   hoy: (
     <>

@@ -35,7 +35,7 @@ export function Semana({
       >
         <AlTocar><Icono nombre="atras" className="size-5" /></AlTocar>
       </Link>
-      <ul className="grid min-w-0 flex-1 grid-cols-7">
+      <ul className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fit,minmax(2rem,1fr))]">
         {dias.map((fecha) => {
           const suyos = porDia.get(fecha) ?? [];
           const elegido = fecha === filtros.dia;

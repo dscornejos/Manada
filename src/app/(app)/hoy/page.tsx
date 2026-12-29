@@ -3,15 +3,16 @@ import Link from "next/link";
 import { List, FilaEnlace } from "@/components/Card";
 import { buttonClass } from "@/components/Button";
 import { PageHeader } from "@/components/PageHeader";
+import { PedirAvisos } from "@/features/avisos/PedirAvisos";
 import { Avisos } from "@/features/cuidados/Avisos";
 import { Calendario } from "@/features/cuidados/Calendario";
-import { leerContexto, leerContextoSinFotos, leerEventos, leerHoy } from "@/features/cuidados/datos";
+import { leerContexto, leerContextoSinFotos, leerEventos, leerHoy, puedeEditar } from "@/features/cuidados/datos";
 import { DiaPorMascota } from "@/features/cuidados/DiaPorMascota";
 import { enlaceHoy, resumenDeHoy } from "@/features/cuidados/enlaces";
 import { FiltroPersona } from "@/features/cuidados/FiltroPersona";
-import { diaValido, mesValido, semanaDe, sumarMeses, tocaA } from "@/features/cuidados/mes";
+import { diaValido, mesValido, porFechaYHora, semanaDe, sumarMeses, tocaA } from "@/features/cuidados/mes";
 import { Semana } from "@/features/cuidados/Semana";
-import { mayuscula } from "@/features/cuidados/textos";
+import { aLas, cuando, mayuscula } from "@/features/cuidados/textos";
 import { SinMascotas } from "@/features/cuidados/Vacios";
 import { PrimerosPasos } from "@/features/mascotas/PrimerosPasos";
 import { leerGuiaReciente } from "@/features/mascotas/primerosPasosDatos";
@@ -82,6 +83,14 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
 
   // Lo que toca va antes que la guía de primeros pasos.
   const hayPendientes = atrasados.length > 0 || delDia.some((e) => e.status === "pending");
+
+  // A quien solo mira no le llegan avisos, así que no se le ofrecen.
+  const editables = new Map(ctx.mascotas.filter(puedeEditar).map((m) => [m.id, m.nombre]));
+  const porAvisar = mes
+    ? undefined
+    : [...(deHoy?.deHoy ?? []), ...(deHoy?.proximos ?? [])]
+        .filter((e) => e.status === "pending" && editables.has(e.pet_id))
+        .sort(porFechaYHora)[0];
 
   const filtros = { mes, dia, persona };
   const fecha = dia && formatFecha(dia, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
@@ -166,6 +175,13 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
           />
         </List>
       </div>
+      {porAvisar && (
+        <PedirAvisos
+          mascota={editables.get(porAvisar.pet_id)!}
+          titulo={porAvisar.plan.title}
+          cuando={`Le toca ${cuando(porAvisar.due_on, ctx.hoy)}${porAvisar.due_time ? ` ${aLas(porAvisar.due_time)}` : ""}`}
+        />
+      )}
     </Avisos>
   );
 }

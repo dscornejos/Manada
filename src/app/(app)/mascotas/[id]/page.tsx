@@ -6,11 +6,19 @@ import { Card, FilaEnlace, List } from "@/components/Card";
 import { CollarPuesto, type CollarColor } from "@/components/Collar";
 import { FormMessage } from "@/components/FormMessage";
 import { Icono } from "@/components/Icono";
-import { hoyDeLaPersona, leerMascota, leerPesos, leerRegistros } from "@/features/mascotas/datos";
+import { Agregados } from "@/features/mascotas/Agregados";
+import {
+  hoyDeLaPersona,
+  leerMascota,
+  leerPesos,
+  leerRegistros,
+  leerTitulosActivos,
+} from "@/features/mascotas/datos";
 import { edad, formatKg } from "@/features/mascotas/formato";
 import { PrimerosPasos } from "@/features/mascotas/PrimerosPasos";
 import { leerGuia } from "@/features/mascotas/primerosPasosDatos";
 import { ESPECIES, puedeAgregar, SEXOS } from "@/features/mascotas/modelo";
+import { resumenCuidados } from "@/features/mascotas/rutina";
 import { formatFecha } from "@/lib/fechas";
 
 const SOBRE_COLLAR =
@@ -21,15 +29,17 @@ export async function generateMetadata({ params }: PageProps<"/mascotas/[id]">):
   return { title: mascota.name };
 }
 
-export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]">) {
+export default async function PaginaPerfil({ params, searchParams }: PageProps<"/mascotas/[id]">) {
   const { id } = await params;
   if (!z.guid().safeParse(id).success) notFound();
   // Todo a la vez. Quien no es miembro recibe listas vacías y leerMascota responde 404.
-  const [{ mascota, fotoUrl, rol }, registros, pesos, hoy] = await Promise.all([
+  const [{ mascota, fotoUrl, rol }, registros, pesos, hoy, activos, { agregados }] = await Promise.all([
     leerMascota(id),
     leerRegistros(id),
     leerPesos(id),
     hoyDeLaPersona(),
+    leerTitulosActivos(id),
+    searchParams,
   ]);
   const guia = rol === "owner" && !mascota.archived_at ? await leerGuia(mascota, hoy) : null;
   const alergias = registros.filter((r) => r.kind === "allergy");
@@ -48,7 +58,17 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
     ["Esterilización", mascota.neutered === null ? "Sin anotar" : mascota.neutered ? "Sí" : "No"],
   ];
 
+  const anotados = datos.filter(([, valor]) => valor !== "Sin anotar");
+  const faltan = datos.filter(([, valor]) => valor === "Sin anotar");
+  const recien =
+    typeof agregados === "string" && /^\d{1,2}$/.test(agregados) ? Number(agregados) : 0;
+
   const secciones = [
+    {
+      href: "/cuidados",
+      titulo: "Cuidados",
+      detalle: activos.size > 0 ? resumenCuidados([...activos]) : "Todavía no tiene",
+    },
     {
       href: `/mascotas/${id}/emergencia`,
       titulo: "Emergencia",
@@ -137,6 +157,8 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
           <FormMessage tono="info">{mascota.name} está en el archivo.</FormMessage>
         )}
 
+        {recien > 0 && <Agregados cuantos={recien} mascota={mascota.name} />}
+
         {guia && <PrimerosPasos mascota={mascota} guia={guia} />}
 
         <List>
@@ -147,13 +169,29 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
 
         <Card>
           <dl className="grid grid-cols-2 gap-4">
-            {datos.map(([nombre, valor]) => (
+            {anotados.map(([nombre, valor]) => (
               <div key={nombre}>
                 <dt className="text-sm text-muted">{nombre}</dt>
                 <dd className="font-semibold break-words">{valor}</dd>
               </div>
             ))}
           </dl>
+          {faltan.length > 0 && (
+            <p className="mt-3 text-sm text-muted">
+              {`Falta anotar: ${faltan.map(([nombre]) => nombre.toLocaleLowerCase("es-PE")).join(", ")}.`}
+              {rol === "owner" && (
+                <>
+                  {" "}
+                  <Link
+                    href={`/mascotas/${id}/editar`}
+                    className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4"
+                  >
+                    Completar datos
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
         </Card>
 
         <Card className="flex flex-col gap-3">

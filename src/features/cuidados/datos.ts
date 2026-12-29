@@ -162,7 +162,8 @@ export async function leerHoy({ mascotas, hoy, timezone }: Contexto) {
         .from("care_events")
         .select(CAMPOS_EVENTO)
         .in("pet_id", ids)
-        .neq("due_on", hoy)
+        // Lo de mañana marcado hoy se queda en su día: aquí parecería que lo de hoy ya está.
+        .lt("due_on", hoy)
         .gte("done_at", `${sumarDias(hoy, -1)}T00:00:00Z`)
         .order("id")
         .range(a, b),
