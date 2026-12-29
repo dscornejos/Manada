@@ -15,7 +15,7 @@ export function AceptarInvitacion({ codigo }: { codigo: string }) {
     <form action={accion} className="flex flex-col gap-4">
       <FormMessage>{estado && !estado.ok && estado.error}</FormMessage>
       <Button type="submit" disabled={uniendo}>
-        {uniendo ? "Uniéndote…" : "Aceptar invitación"}
+        {uniendo ? "Uniéndote…" : "Aceptar y entrar"}
       </Button>
     </form>
   );

@@ -127,6 +127,12 @@ test("crear un cuidado, marcarlo entre varias personas y deshacerlo", async ({ b
   await mateo.page.getByRole("button", { name: "Hecho. Deshacer: Pastilla de Toby" }).click();
   await expect(mateo.page.getByText("Volvió a quedar pendiente.")).toBeVisible();
 
+  // Quien se equivoca lo deshace desde el mismo aviso.
+  await marcar(mateo.page, "Pastilla").first().click();
+  await mateo.page.getByRole("button", { name: "Deshacer", exact: true }).click();
+  await expect(mateo.page.getByText("1 cuidado volvió a quedar pendiente.")).toBeVisible();
+  await expect(marcar(mateo.page, "Pastilla").first()).toBeVisible();
+
   for (const { errores } of [rosa, mateo, lucia]) expect(errores).toEqual([]);
 });
 

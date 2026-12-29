@@ -1,57 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore, useTransition } from "react";
-import { Button } from "@/components/Button";
+import { Button, ButtonLink } from "@/components/Button";
 import { Card, List, ListRow } from "@/components/Card";
 import { FormMessage } from "@/components/FormMessage";
 import { quitarDispositivo, quitarDispositivoPorEndpoint, registrarDispositivo } from "./actions";
 import type { Dispositivo } from "./datos";
-import { claveEnBytes, esIOS, estadoAvisos, mismaClave } from "./dispositivo";
+import { estadoAvisos } from "./dispositivo";
 import { instalacion } from "./instalacion";
 import { suscripcionActual } from "./navegador";
-
-const CLAVE = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
-
-type Equipo = {
-  soportado: boolean;
-  ios: boolean;
-  instalada: boolean;
-  permiso: NotificationPermission;
-  endpoint: string | null;
-  /** La suscripción es de la clave actual; una anterior ya no recibe nada. */
-  claveVigente: boolean;
-};
-
-async function leerEquipo(): Promise<Equipo> {
-  const soportado =
-    "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-  const suscripcion = soportado ? await suscripcionActual().catch(() => null) : null;
-  return {
-    soportado,
-    ios: esIOS(navigator.userAgent, navigator.maxTouchPoints),
-    instalada:
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as { standalone?: boolean }).standalone === true,
-    permiso: soportado ? Notification.permission : "default",
-    endpoint: suscripcion?.endpoint ?? null,
-    claveVigente:
-      CLAVE !== "" &&
-      mismaClave(suscripcion?.options.applicationServerKey ?? null, claveEnBytes(CLAVE)),
-  };
-}
-
-async function suscribir(): Promise<PushSubscription> {
-  const clave = claveEnBytes(CLAVE);
-  await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
-  const registro = await navigator.serviceWorker.ready;
-  const anterior = await registro.pushManager.getSubscription();
-  if (anterior) {
-    if (mismaClave(anterior.options.applicationServerKey, clave)) return anterior;
-    // Quedó de una clave anterior y no sirve para recibir avisos nuevos.
-    await anterior.unsubscribe();
-  }
-  return registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave });
-}
+import { CLAVE, leerEquipo, suscribir, type Equipo } from "./suscripcion";
 
 export function PanelCelular({ dispositivos }: { dispositivos: Dispositivo[] }) {
   const [equipo, setEquipo] = useState<Equipo | null>(null);
@@ -136,25 +94,7 @@ export function PanelCelular({ dispositivos }: { dispositivos: Dispositivo[] }) 
           ) : equipo.ios ? (
             <>
               <p>En iPhone y iPad, los avisos solo llegan si agregas Manada a la pantalla de inicio.</p>
-              <ol className="list-decimal space-y-2 pl-5">
-                <li>
-                  Abre esta página en Safari. Si llegaste desde WhatsApp u otra app, elige “Abrir en
-                  Safari”.
-                </li>
-                <li>
-                  Toca <strong>Compartir</strong>, el cuadrado con una flecha hacia arriba. Si no lo
-                  ves, está en el botón <strong>···</strong>.
-                </li>
-                <li>
-                  Elige <strong>Agregar a inicio</strong>.
-                </li>
-                <li>
-                  Si aparece <strong>Abrir como app web</strong>, déjalo activado y toca{" "}
-                  <strong>Agregar</strong>.
-                </li>
-                <li>Abre Manada desde su nuevo ícono. Te pedirá entrar otra vez.</li>
-                <li>Vuelve a Ajustes y activa los avisos.</li>
-              </ol>
+              <ButtonLink href="/ajustes/avisos/iphone">Ver los pasos, uno por uno</ButtonLink>
             </>
           ) : pendiente ? (
             <>
@@ -196,7 +136,7 @@ export function PanelCelular({ dispositivos }: { dispositivos: Dispositivo[] }) 
             </p>
           )}
           {estado === "ios-sin-instalar" && (
-            <p>Primero agrega Manada a tu pantalla de inicio con los pasos de arriba.</p>
+            <p>Primero agrega Manada a tu pantalla de inicio con la guía de arriba.</p>
           )}
           {estado === "no-soportado" && (
             <p>

@@ -50,7 +50,7 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
         conFoto = false;
       }
     }
-    router.replace(`/mascotas/${resultado.id}/plantillas${conFoto ? "" : "?foto=error"}`);
+    router.replace(`/mascotas/${resultado.id}/rutina?alta=1${conFoto ? "" : "&foto=error"}`);
     return { ok: true };
   });
   const [especie, setEspecie] = useState<string>(mascota?.species ?? "dog");
@@ -60,6 +60,21 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
 
   return (
     <form {...props} className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <Field
+          label={mascota?.photo_path ? "Cambiar foto (opcional)" : "Foto (opcional)"}
+          name="foto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="py-2"
+        />
+        {mascota?.photo_path && (
+          <label className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" name="quitar_foto" className="size-5 accent-primary" />
+            Quitar la foto actual
+          </label>
+        )}
+      </div>
       <Field
         label="Nombre"
         name="name"
@@ -160,22 +175,6 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
           </p>
         )}
       </fieldset>
-
-      <div className="flex flex-col gap-2">
-        <Field
-          label={mascota?.photo_path ? "Cambiar foto (opcional)" : "Foto (opcional)"}
-          name="foto"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="py-2"
-        />
-        {mascota?.photo_path && (
-          <label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" name="quitar_foto" className="size-5 accent-primary" />
-            Quitar la foto actual
-          </label>
-        )}
-      </div>
 
       <FormMessage>
         {estado.mensaje ?? (estado.errores ? "Revisa los campos marcados." : undefined)}

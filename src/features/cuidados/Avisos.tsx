@@ -53,7 +53,8 @@ export function Avisos({ children }: { children: ReactNode }) {
     if (document.activeElement === document.body) caja.current?.focus({ preventScroll: true });
     if (!aviso.ok || aviso.fijo) return;
     // Para deshacer varios hace falta tiempo de leer cuántos fueron.
-    const reloj = setTimeout(() => setAviso(null), aviso.deshacer ? 30_000 : 6000);
+    const cuantos = aviso.deshacer?.length ?? 0;
+    const reloj = setTimeout(() => setAviso(null), cuantos > 1 ? 30_000 : cuantos ? 10_000 : 6000);
     return () => clearTimeout(reloj);
   }, [aviso]);
 
@@ -91,12 +92,12 @@ export function Avisos({ children }: { children: ReactNode }) {
           <div
             key={aviso.vez}
             className={cx(
-              "pointer-events-auto mx-auto flex max-w-[37.5rem] items-center justify-between gap-3 rounded-button px-4 py-2 text-on-primary",
+              "pointer-events-auto mx-auto flex max-w-[37.5rem] flex-wrap items-center justify-between gap-x-3 rounded-button px-4 py-2 text-on-primary",
               aviso.ok ? "bg-ink" : "bg-danger",
             )}
           >
-            <p className="max-h-[40dvh] min-w-0 overflow-y-auto break-words">{aviso.mensaje}</p>
-            <div className="flex shrink-0 flex-wrap justify-end">
+            <p className="max-h-[40dvh] min-w-0 flex-1 basis-32 overflow-y-auto break-words">{aviso.mensaje}</p>
+            <div className="ml-auto flex min-w-0 flex-wrap justify-end">
               {aviso.deshacer && (
                 <button
                   type="button"

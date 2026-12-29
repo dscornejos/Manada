@@ -19,7 +19,7 @@ const SECCIONES: { href: string; texto: string; icono: NombreIcono }[] = [
 const TAMBIEN: Record<string, string[]> = { "/hoy": ["/cuidados"] };
 
 /** Al escribir, el pie de la pantalla es del botón de guardar. */
-const FORMULARIO = /\/(nuevo|nueva|editar|plantillas)$|^\/gastos\/.|\/(salud|peso|sintomas)\/./;
+const FORMULARIO = /\/(nuevo|nueva|editar|plantillas|rutina)$|^\/gastos\/.|\/(salud|peso|sintomas)\/./;
 
 /** Barra inferior en celulares y tablets; columna lateral en escritorio. */
 export function BottomNav({ puedeAnotar }: { puedeAnotar: boolean }) {
@@ -42,6 +42,7 @@ export function BottomNav({ puedeAnotar }: { puedeAnotar: boolean }) {
         )}
       >
         <ul className="mx-auto flex max-w-[40rem] items-center lg:flex-col lg:items-stretch lg:gap-1">
+          {/* Con letra muy grande, el rótulo no pasa del ancho de su botón. */}
           {SECCIONES.map(({ href, texto, icono }) => {
             const activa = [href, ...(TAMBIEN[href] ?? [])].some(
               (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`),
@@ -52,13 +53,13 @@ export function BottomNav({ puedeAnotar }: { puedeAnotar: boolean }) {
                   href={href}
                   aria-current={activa ? "page" : undefined}
                   className={cx(
-                    "flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs -outline-offset-3 lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-button lg:px-3 lg:text-base",
+                    "flex min-h-16 flex-col items-center justify-center gap-0.5 text-[min(var(--text-xs),3.5vw)] -outline-offset-3 lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-button lg:px-3 lg:text-base",
                     activa ? "font-bold text-ink lg:bg-ground" : "text-muted",
                   )}
                 >
                   <span
                     className={cx(
-                      "flex h-8 w-14 items-center justify-center rounded-full transition-colors lg:h-auto lg:w-auto",
+                      "flex h-8 w-14 max-w-full items-center justify-center rounded-full transition-colors lg:h-auto lg:w-auto",
                       activa && "bg-line lg:bg-transparent",
                     )}
                   >
@@ -76,7 +77,7 @@ export function BottomNav({ puedeAnotar }: { puedeAnotar: boolean }) {
                 aria-label="Anotar"
                 aria-haspopup="dialog"
                 onClick={() => setAbierta(true)}
-                className="flex size-14 cursor-pointer items-center justify-center rounded-full bg-primary text-on-primary transition-transform active:scale-95 lg:h-12 lg:w-full lg:gap-2 lg:rounded-button"
+                className="flex size-14 max-w-full cursor-pointer items-center justify-center rounded-full bg-primary text-on-primary transition-transform active:scale-95 lg:h-12 lg:w-full lg:gap-2 lg:rounded-button"
               >
                 <Icono nombre="mas" className="size-7 lg:size-5" />
                 <span aria-hidden="true" className="hidden font-semibold lg:inline">

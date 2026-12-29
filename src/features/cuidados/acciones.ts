@@ -15,10 +15,12 @@ export type Resultado = {
   mensaje: string;
   /** Al marcar una vacuna: se ofrece guardarla en Salud. */
   vacuna?: VacunaPorGuardar;
-  /** Al marcar varios: los que cambiaron, para deshacerlos juntos. */
+  /** Los que acaban de cambiar, para deshacerlos desde el aviso. */
   deshacer?: string[];
   /** El aviso no se cierra solo: lleva algo que la persona escribió. */
   fijo?: boolean;
+  /** Lo marcó esta persona ahora mismo: la lista ofrece deshacerlo. */
+  recien?: boolean;
 };
 export type EstadoPlan = { error?: string; errores?: ErroresPlan };
 
@@ -62,7 +64,7 @@ export async function marcarEvento(entrada: z.input<typeof entradaMarcar>): Prom
     };
   }
   if (estado === "skipped") return { ok: true, mensaje: "Omitido esta vez." };
-  return { ok: true, mensaje: "Marcado como hecho.", vacuna: await ofrecerVacuna(id) };
+  return { ok: true, recien: true, mensaje: "Marcado como hecho.", vacuna: await ofrecerVacuna(id) };
 }
 
 /** El cuidado ya quedó marcado: si esto falla, solo se deja de ofrecer. */

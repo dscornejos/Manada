@@ -77,9 +77,11 @@ export function Marca({
   const cambiar = () =>
     iniciar(async () => {
       setVisible(estado === "pending" ? "done" : "pending");
-      await ejecutar(() =>
-        estado === "pending" ? marcarEvento({ id, estado: "done" }) : reabrirEvento(id),
-      );
+      await ejecutar(async () => {
+        if (estado !== "pending") return reabrirEvento(id);
+        const resultado = await marcarEvento({ id, estado: "done" });
+        return resultado.recien ? { ...resultado, deshacer: [id] } : resultado;
+      });
     });
 
   return (

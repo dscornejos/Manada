@@ -72,7 +72,7 @@ test("lo recién visto se actualiza al cambiar algo y se olvida al cerrar sesió
   await page.getByLabel("Nombre", { exact: true }).fill("Canela");
   await page.getByLabel("Especie").selectOption("dog");
   await page.getByRole("button", { name: "Agregar mascota" }).click();
-  await expect(page).toHaveURL(/\/plantillas/);
+  await expect(page).toHaveURL(/\/rutina/);
 
   await page.goBack();
   await seccion(page, "Hoy").click();
