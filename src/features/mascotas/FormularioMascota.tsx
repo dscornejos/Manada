@@ -9,7 +9,7 @@ import { cx } from "@/components/cx";
 import { Field, SelectField, TextareaField } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
 import { cambiarMascota, crearMascota, guardarFoto } from "./actions";
-import { archivoElegido, quitarSubido, subirArchivo } from "./archivos";
+import { archivoElegido, LADO_PERFIL, quitarSubido, subirArchivo } from "./archivos";
 import { CampoRaza } from "./CampoRaza";
 import { COLORES, ESPECIES, SEXOS, type Mascota } from "./modelo";
 import { useFormulario } from "./useFormulario";
@@ -29,7 +29,7 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
     const foto = archivoElegido(datos, "foto");
 
     if (mascota) {
-      const ruta = foto ? await subirArchivo(mascota.id, foto) : null;
+      const ruta = foto ? await subirArchivo(mascota.id, foto, LADO_PERFIL) : null;
       if (ruta) datos.set("photo_path", ruta);
       const resultado = await cambiarMascota(mascota.id, datos);
       if (ruta && !resultado.ok) await quitarSubido(ruta);
@@ -42,7 +42,7 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
     if (foto) {
       // La mascota ya existe: si la foto falla, se avisa en el paso siguiente.
       try {
-        const ruta = await subirArchivo(resultado.id, foto);
+        const ruta = await subirArchivo(resultado.id, foto, LADO_PERFIL);
         conFoto = await guardarFoto(resultado.id, ruta);
         if (!conFoto) await quitarSubido(ruta);
       } catch (error) {

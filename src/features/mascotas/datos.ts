@@ -2,10 +2,9 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import { hoyEn } from "@/lib/fechas";
+import { firmarArchivos } from "@/lib/supabase/archivos";
 import { requireUser } from "@/lib/supabase/server";
 import type { Mascota, Rol } from "./modelo";
-
-const UNA_HORA = 60 * 60;
 
 /** Un error de lectura llega a error.tsx; nunca se muestra como lista vacía. */
 function exigir<T>(resultado: { data: T | null; error: { message: string } | null }): T {
@@ -27,17 +26,8 @@ export const hoyDeLaPersona = cache(async () => {
 
 /** URL firmadas del bucket privado, por ruta. */
 export async function firmar(rutas: (string | null)[]): Promise<Map<string, string>> {
-  const { supabase } = await requireUser();
-  const validas = rutas.filter((r): r is string => r !== null);
-  const urls = new Map<string, string>();
-  if (validas.length === 0) return urls;
-
-  const { data, error } = await supabase.storage.from("pets").createSignedUrls(validas, UNA_HORA);
-  if (error) console.error("No se pudieron firmar los archivos:", error.message);
-  for (const item of data ?? []) {
-    if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl);
-  }
-  return urls;
+  const { usuario, supabase } = await requireUser();
+  return firmarArchivos(supabase, usuario.id, rutas);
 }
 
 export async function leerMascotas() {

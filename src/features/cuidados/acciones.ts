@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/supabase/server";
 import { leerContexto, leerEvento } from "./datos";
@@ -126,8 +126,11 @@ export async function guardarPlan(
   }
 
   revalidatePath(...TODO);
-  if (!planId && formData.get("volver") === "calendario") redirect(`/hoy?dia=${plan.data.starts_on}`);
-  redirect(`/cuidados/${id}`);
+  // Reemplaza el formulario: "atrás" no debe volver a uno ya enviado.
+  if (!planId && formData.get("volver") === "calendario") {
+    redirect(`/hoy?dia=${plan.data.starts_on}`, RedirectType.replace);
+  }
+  redirect(`/cuidados/${id}`, RedirectType.replace);
 }
 
 /** Terminar conserva el historial; reanudar vuelve a crear lo que toca. */
@@ -152,5 +155,5 @@ export async function borrarPlan(id: string): Promise<Resultado> {
   if (error) return registrar("borrar el plan", error);
   if (!data.length) return { ok: false, mensaje: "Solo un dueño de la mascota puede borrar un cuidado." };
   revalidatePath(...TODO);
-  redirect("/cuidados");
+  redirect("/cuidados", RedirectType.replace);
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AlTocar } from "@/components/AlTocar";
 import { cx } from "@/components/cx";
 import { Icono } from "@/components/Icono";
 import { formatFecha, sumarDias } from "@/lib/fechas";
@@ -31,7 +32,7 @@ export function Semana({
         aria-label="Semana anterior"
         className={flecha}
       >
-        <Icono nombre="atras" className="size-5" />
+        <AlTocar><Icono nombre="atras" className="size-5" /></AlTocar>
       </Link>
       <ul className="grid min-w-0 flex-1 grid-cols-7">
         {dias.map((fecha) => {
@@ -47,17 +48,19 @@ export function Semana({
                 aria-label={`${formatFecha(fecha, { weekday: "long", day: "numeric", month: "long" })}${esHoy ? ", hoy" : ""}: ${resumenDelDia(suyos)}`}
                 className="flex min-h-18 flex-col items-center gap-1 rounded-input pt-1 tabular-nums active:bg-ground"
               >
-                <span className={cx("text-xs", esHoy ? "font-bold" : "text-muted")}>
-                  {esHoy ? "hoy" : formatFecha(fecha, { weekday: "short" }).slice(0, 3)}
-                </span>
-                <span
-                  className={cx(
-                    "flex size-8 items-center justify-center rounded-full",
-                    elegido ? "bg-ink font-bold text-on-primary" : esHoy && "border-2 border-ink font-bold",
-                  )}
-                >
-                  {Number(fecha.slice(8))}
-                </span>
+                <AlTocar className="flex flex-col items-center gap-1">
+                  <span className={cx("text-xs", esHoy ? "font-bold" : "text-muted")}>
+                    {esHoy ? "hoy" : formatFecha(fecha, { weekday: "short" }).slice(0, 3)}
+                  </span>
+                  <span
+                    className={cx(
+                      "flex size-8 items-center justify-center rounded-full",
+                      elegido ? "bg-ink font-bold text-on-primary" : esHoy && "border-2 border-ink font-bold",
+                    )}
+                  >
+                    {Number(fecha.slice(8))}
+                  </span>
+                </AlTocar>
                 <Collares eventos={suyos} ctx={ctx} />
               </Link>
             </li>
@@ -70,7 +73,7 @@ export function Semana({
         aria-label="Semana siguiente"
         className={flecha}
       >
-        <Icono nombre="adelante" className="size-5" />
+        <AlTocar><Icono nombre="adelante" className="size-5" /></AlTocar>
       </Link>
     </nav>
   );

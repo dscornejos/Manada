@@ -17,6 +17,10 @@ type Listas = {
   /** Solo se reclaman y se anuncian al mirar hoy. */
   atrasados: Evento[];
   proximos: Evento[];
+  /** Filas con lo que le pasó a cada mascota estos días, por id. */
+  sintomas: ReadonlyMap<string, ReactNode>;
+  /** Se mira lo de una sola persona. */
+  filtrado: boolean;
 };
 
 function Grupo({
@@ -66,7 +70,9 @@ function SeccionMascota({
   fecha,
   delDia,
   atrasados,
-}: Omit<Listas, "proximos"> & { ctx: Contexto; mascota: Mascota; dia: string; fecha: string }) {
+  sintomas,
+  filtrado,
+}: Omit<Listas, "proximos" | "sintomas"> & { ctx: Contexto; mascota: Mascota; dia: string; fecha: string; sintomas: ReactNode }) {
   const esHoy = dia === ctx.hoy;
   return (
     <section aria-label={mascota.nombre}>
@@ -81,9 +87,14 @@ function SeccionMascota({
             </Grupo>
           ) : (
             <p className="border-t border-line px-4 py-4 text-muted">
-              {esHoy ? "Hoy no toca nada." : "No hay cuidados este día."}
+              {filtrado
+                ? "Nada con este filtro."
+                : esHoy
+                  ? "Hoy no toca nada."
+                  : "No hay cuidados este día."}
             </p>
           )}
+          {sintomas && <Grupo titulo="Síntomas recientes">{sintomas}</Grupo>}
           {puedeEditar(mascota) && (
             <AgregarCuidado mascota={{ id: mascota.id, nombre: mascota.nombre }} dia={dia} fecha={fecha} />
           )}
@@ -100,9 +111,14 @@ export function DiaPorMascota({ ctx, dia, ...listas }: Listas & { ctx: Contexto;
   const fecha = formatFecha(dia, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
   const de = (lista: Evento[], mascota: Mascota) => lista.filter((e) => e.pet_id === mascota.id);
 
+  // Primero las que tienen algo, aunque ya esté hecho: así marcar no cambia el orden.
+  const conAlgo = (m: Mascota) =>
+    listas.sintomas.has(m.id) || [...listas.delDia, ...listas.atrasados].some((e) => e.pet_id === m.id);
+  const mascotas = [...ctx.mascotas].sort((a, b) => Number(conAlgo(b)) - Number(conAlgo(a)));
+
   return (
     <div className="flex flex-col gap-4">
-      {ctx.mascotas.map((mascota) => (
+      {mascotas.map((mascota) => (
         <SeccionMascota
           key={mascota.id}
           ctx={ctx}
@@ -111,6 +127,8 @@ export function DiaPorMascota({ ctx, dia, ...listas }: Listas & { ctx: Contexto;
           fecha={fecha}
           delDia={de(listas.delDia, mascota)}
           atrasados={de(listas.atrasados, mascota)}
+          sintomas={listas.sintomas.get(mascota.id)}
+          filtrado={listas.filtrado}
         />
       ))}
       {listas.proximos.length > 0 && (

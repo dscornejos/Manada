@@ -63,13 +63,13 @@ export default async function PaginaCarne({ params }: PageProps<"/mascotas/[id]/
           <h2 id="vista">Lo que se ve en el carné</h2>
           <Carne carne={carne} fotoUrl={fotoUrl} hoy={hoyDeLosCuidados()} as="h3" />
           {puedeAgregar(rol) && (
-            <p>
+            <p className="leading-loose">
               Las vacunas salen de{" "}
-              <Link href={`/mascotas/${id}/salud`} className={ENLACE}>
+              <Link href={`/mascotas/${id}/salud`} className="underline underline-offset-4">
                 Salud
               </Link>
               ; las desparasitaciones y las próximas fechas, de{" "}
-              <Link href="/cuidados" className={ENLACE}>
+              <Link href="/cuidados" className="underline underline-offset-4">
                 Cuidados
               </Link>
               . Si falta una vacuna que ya le pusieron, agrégala en Salud.

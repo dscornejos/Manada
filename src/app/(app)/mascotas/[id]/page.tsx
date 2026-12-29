@@ -149,7 +149,7 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
 
         <Card className="flex flex-col gap-3">
           <div>
-            <h3>Alergias</h3>
+            <h2 className="text-lg">Alergias</h2>
             <p className="break-words">
               {alergias.length > 0
                 ? alergias.map((a) => a.title).join(", ")
@@ -157,7 +157,7 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
             </p>
           </div>
           <div>
-            <h3>Qué come</h3>
+            <h2 className="text-lg">Qué come</h2>
             <p className="break-words whitespace-pre-line">{mascota.diet_note ?? "Sin anotar."}</p>
           </div>
         </Card>

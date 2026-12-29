@@ -14,7 +14,7 @@ import { Semana } from "@/features/cuidados/Semana";
 import { mayuscula } from "@/features/cuidados/textos";
 import { SinMascotas } from "@/features/cuidados/Vacios";
 import { leerSintomasRecientes } from "@/features/sintomas/datos";
-import { SintomasRecientes } from "@/features/sintomas/SintomasRecientes";
+import { sintomasPorMascota } from "@/features/sintomas/SintomasRecientes";
 import { formatFecha, sumarDias } from "@/lib/fechas";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -112,7 +112,7 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
         ) : (
           <Semana ctx={ctx} dias={semana} eventos={eventos} filtros={{ ...filtros, dia: dia ?? ctx.hoy }} />
         )}
-        <div className="flex min-h-11 items-center justify-between gap-4 empty:hidden">
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 empty:hidden">
           {dia !== ctx.hoy && (
             <Link
               href={enlaceHoy(filtros, { mes: null, dia: null })}
@@ -122,7 +122,7 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
               Volver a hoy
             </Link>
           )}
-          {resumen && <p className="min-w-0 flex-1 font-semibold">{resumen}</p>}
+          {resumen && <p className="min-w-0 flex-[1_1_10rem] font-semibold">{resumen}</p>}
           {(personas.size > 1 || persona !== "todas") && (
             <FiltroPersona
               persona={persona}
@@ -130,13 +130,14 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
             />
           )}
         </div>
-        <SintomasRecientes sintomas={sintomas} ctx={ctx} />
         <DiaPorMascota
           ctx={ctx}
           dia={dia}
           delDia={delDia}
           atrasados={atrasados}
           proximos={suyos(deHoy?.proximos)}
+          sintomas={sintomasPorMascota(sintomas, ctx)}
+          filtrado={persona !== "todas"}
         />
         <List>
           <FilaEnlace

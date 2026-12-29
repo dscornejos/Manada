@@ -23,7 +23,7 @@ export function AgregarCuidado({
     <>
       <Button
         variant="quiet"
-        className="min-h-13 w-full justify-start! rounded-none! border-t border-line px-4! no-underline! -outline-offset-3"
+        className="min-h-13 w-full justify-start! text-left! rounded-none! border-t border-line px-4! no-underline! -outline-offset-3"
         onClick={() => setAbierta(true)}
       >
         <Icono nombre="mas" className="size-5" />

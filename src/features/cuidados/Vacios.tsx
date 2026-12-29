@@ -8,7 +8,7 @@ export function SinMascotas() {
       title="Primero, una mascota"
       action={<ButtonLink href="/mascotas/nueva">Agregar mascota</ButtonLink>}
     >
-      Los cuidados se anotan para una mascota. Agrega la tuya o pide a tu familia que te invite.
+      Todo se anota para una mascota. Agrega la tuya o pide a tu familia que te invite.
     </EmptyState>
   );
 }

@@ -57,7 +57,8 @@ export function useFormulario(
       iniciar(() => {
         setEstado(resultado);
         if (resultado.ok && vaciarAlGuardar) formulario.reset();
-        if (resultado.ir) router.push(resultado.ir);
+        // Reemplaza el formulario: "atrás" no debe volver a uno ya enviado.
+        if (resultado.ir) router.replace(resultado.ir);
       });
       if (resultado.errores) {
         // Lleva el foco al primer campo con error.

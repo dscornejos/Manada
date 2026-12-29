@@ -18,6 +18,9 @@ test("el proxy conserva la ruta pedida en next", async ({ page }) => {
   const url = new URL(page.url());
   expect(url.pathname).toBe("/entrar");
   expect(url.searchParams.get("next")).toBe("/gastos?mes=2026-12");
+
+  await page.goto("/sintomas/nuevo?mascota=1");
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/sintomas/nuevo?mascota=1");
 });
 
 test("el manifiesto es válido y sus íconos existen", async ({ request }) => {
