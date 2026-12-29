@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { BottomNav } from "@/components/BottomNav";
 import { CapturaInstalacion } from "@/features/avisos/CapturaInstalacion";
+import { Conexion } from "@/features/avisos/Conexion";
 import { faltaNombre, leerPerfil } from "@/features/miembros/perfil";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -22,6 +23,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="lg:pl-56">
+      <Conexion />
       <main className="mx-auto w-full max-w-[40rem] px-4 pt-(--arriba) pb-4 [--arriba:calc(0.75rem+env(safe-area-inset-top))] lg:pb-16 lg:[--arriba:2.5rem]">
         {children}
       </main>
