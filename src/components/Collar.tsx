@@ -37,7 +37,7 @@ function inicial(nombre: string) {
   return Array.from(nombre.trim())[0]?.toLocaleUpperCase("es-PE") ?? "?";
 }
 
-/** La chapita redonda: foto de la mascota o, si no hay, su inicial. */
+/** La chapita redonda: foto de la mascota o, si no hay, su inicial, que crece con ella. */
 function Chapita({
   nombre,
   color,
@@ -69,9 +69,9 @@ function Chapita({
 }
 
 const TAMANOS = {
-  sm: { caja: "w-10", chapita: "size-7 text-sm" },
-  md: { caja: "w-14", chapita: "size-10 text-lg" },
-  lg: { caja: "w-28", chapita: "size-20 text-4xl" },
+  sm: { caja: "w-10", chapita: "size-7 text-[--spacing(3.5)]" },
+  md: { caja: "w-14", chapita: "size-10 text-[--spacing(4.5)]" },
+  lg: { caja: "w-28", chapita: "size-20 text-[--spacing(9)]" },
 };
 
 /**
@@ -135,7 +135,7 @@ export function CollarHeader({
         <span aria-hidden="true" className="flex flex-col items-center">
           <span className="-mt-1.5 size-3 rounded-full border-2 border-ink" />
           <span className="-mt-0.5">
-            <Chapita nombre={nombre} color={color} fotoUrl={fotoUrl} className="size-11 text-xl" />
+            <Chapita nombre={nombre} color={color} fotoUrl={fotoUrl} className="size-11 text-[--spacing(5)]" />
           </span>
         </span>
         <Titulo className="pt-2">{nombre}</Titulo>
@@ -159,8 +159,8 @@ export function TarjetaMascota({
 }
 
 const CURVA = {
-  md: { caida: "h-8", chapita: "size-20 text-4xl", anillo: "-mt-4" },
-  lg: { caida: "h-12", chapita: "size-32 text-6xl", anillo: "-mt-5" },
+  md: { caida: "h-8", chapita: "size-20 text-[--spacing(9)]", anillo: "-mt-4" },
+  lg: { caida: "h-12", chapita: "size-32 text-[--spacing(15)]", anillo: "-mt-5" },
 };
 
 /** El collar puesto: cae en curva desde arriba y la chapita cuelga del centro. */

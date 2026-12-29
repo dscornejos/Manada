@@ -10,7 +10,7 @@ import { formatFecha } from "@/lib/fechas";
 
 export const metadata: Metadata = { title: "Salud" };
 
-const ENLACE = "inline-flex min-h-11 items-center underline underline-offset-4";
+const ENLACE = "inline-flex min-h-11 min-w-11 items-center underline underline-offset-4";
 
 export default async function PaginaSalud({ params }: PageProps<"/mascotas/[id]/salud">) {
   const { id } = await params;

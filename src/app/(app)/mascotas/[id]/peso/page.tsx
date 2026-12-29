@@ -42,8 +42,8 @@ export default async function PaginaPeso({ params }: PageProps<"/mascotas/[id]/p
         ) : (
           <List aria-label="Historial de peso">
             {pesos.map((p, i) => (
-              <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                <div className="min-w-0">
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0 flex-[1_1_min(8rem,50%)]">
                   <p className="font-semibold">{formatKg(p.kg)}</p>
                   <p className="text-sm text-muted">
                     {formatFecha(p.weighed_on)}
@@ -54,7 +54,7 @@ export default async function PaginaPeso({ params }: PageProps<"/mascotas/[id]/p
                 {puedeCorregir(rol, p.created_by, yo) && (
                   <Link
                     href={`/mascotas/${id}/peso/${p.id}`}
-                    className="inline-flex min-h-11 items-center underline underline-offset-4"
+                    className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-end underline underline-offset-4"
                   >
                     Editar<span className="sr-only"> el peso del {formatFecha(p.weighed_on)}</span>
                   </Link>

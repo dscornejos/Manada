@@ -109,7 +109,7 @@ export function Calendario({
           <thead>
             <tr>
               {DIAS.map((nombre) => (
-                <th key={nombre} scope="col" abbr={nombre} className="pb-1 text-sm font-normal text-muted">
+                <th key={nombre} scope="col" abbr={nombre} className="pb-1 text-[min(var(--text-sm),3.75vw)] font-normal text-muted">
                   {nombre.slice(0, 3)}
                 </th>
               ))}
@@ -132,7 +132,7 @@ export function Calendario({
                         aria-current={elegido ? "true" : undefined}
                         aria-label={`${formatFecha(fecha, { weekday: "long", day: "numeric", month: "long" })}${esHoy ? ", hoy" : ""}: ${resumenDelDia(suyos)}`}
                         className={cx(
-                          "flex min-h-14 flex-col items-center gap-1 rounded-input border-2 pt-1 pb-1.5 tabular-nums",
+                          "flex min-h-14 flex-col items-center gap-1 rounded-input border-2 pt-1 pb-1.5 text-[min(var(--text-base),5vw)] tabular-nums",
                           elegido ? "border-ink" : "border-transparent hover:bg-ground",
                         )}
                       >

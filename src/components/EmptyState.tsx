@@ -3,10 +3,13 @@ import type { ReactNode } from "react";
 /** Un collar que todavía no tiene chapita. */
 export function EmptyState({
   title,
+  as: Titulo = "h2",
   children,
   action,
 }: {
   title: string;
+  /** "h1" cuando es lo único de la pantalla. */
+  as?: "h1" | "h2";
   children: ReactNode;
   action?: ReactNode;
 }) {
@@ -17,7 +20,7 @@ export function EmptyState({
         <circle cx="48" cy="28" r="4" stroke="currentColor" strokeWidth="2" />
         <circle cx="48" cy="50" r="18" stroke="currentColor" strokeWidth="2" strokeDasharray="5 5" />
       </svg>
-      <h2>{title}</h2>
+      <Titulo className="text-xl">{title}</Titulo>
       <p className="max-w-prose text-muted">{children}</p>
       {action && <div className="mt-2">{action}</div>}
     </div>

@@ -93,7 +93,7 @@ test("ficha de emergencia con los tres roles", async ({ browser }) => {
   await ana.getByLabel("Dirección de la clínica").fill("Av. Uno 123");
   await ana.getByRole("button", { name: "Guardar ficha" }).click();
   await expect(ana).toHaveURL(new RegExp(`${ficha}$`));
-  await expect(ana.getByRole("link", { name: /Llamar a Dra\. Rojas/ })).toHaveAttribute(
+  await expect(ana.getByRole("link", { name: /Llamar al .*Dra\. Rojas/ })).toHaveAttribute(
     "href",
     "tel:+51987654321",
   );
@@ -116,7 +116,7 @@ test("ficha de emergencia con los tres roles", async ({ browser }) => {
     const otra = await persona(browser, errores);
     await entrar(otra, correo(quien), quien);
     await otra.goto(ficha);
-    await expect(otra.getByRole("link", { name: /Llamar a Clínica Central/ })).toHaveAttribute(
+    await expect(otra.getByRole("link", { name: /Llamar al .*Clínica Central/ })).toHaveAttribute(
       "href",
       "tel:015550100",
     );

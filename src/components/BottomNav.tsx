@@ -32,7 +32,7 @@ export function BottomNav({ puedeAnotar }: { puedeAnotar: boolean }) {
     <>
       {/* Reserva el alto de la barra para que no tape lo último de la pantalla. */}
       {!enFormulario && (
-        <div aria-hidden="true" className="h-[calc(5rem+env(safe-area-inset-bottom))] lg:hidden" />
+        <div aria-hidden="true" className="h-[calc(--spacing(20)+env(safe-area-inset-bottom))] lg:hidden" />
       )}
       <nav
         aria-label="Secciones"
@@ -53,7 +53,7 @@ export function BottomNav({ puedeAnotar }: { puedeAnotar: boolean }) {
                   href={href}
                   aria-current={activa ? "page" : undefined}
                   className={cx(
-                    "flex min-h-16 flex-col items-center justify-center gap-0.5 text-[min(var(--text-xs),3.5vw)] -outline-offset-3 lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-button lg:px-3 lg:text-base",
+                    "flex min-h-16 flex-col items-center justify-center gap-0.5 text-[min(var(--text-xs),4vw)] -outline-offset-3 lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-button lg:px-3 lg:text-base",
                     activa ? "font-bold text-ink lg:bg-ground" : "text-muted",
                   )}
                 >

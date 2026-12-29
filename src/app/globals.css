@@ -33,6 +33,12 @@
   --font-heading: "Gabarito Variable", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
 
+  /*
+   * Con la letra grande del celular crece el texto, no el aire: el espacio llega a 1,25 veces
+   * el normal y el resto de la pantalla queda para leer.
+   */
+  --spacing: min(0.25rem, 5px);
+
   --radius-input: 0.75rem;
   --radius-button: 0.875rem;
   --radius-list: 1.25rem;
@@ -43,8 +49,19 @@
   html {
     color-scheme: light;
     /* Lo que recibe el foco no queda debajo de las barras fijas. */
-    scroll-padding-block: 5rem 6rem;
+    scroll-padding-block: --spacing(20) --spacing(24);
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /*
+   * iPhone y iPad: la letra base es la que la persona eligió en Ajustes. En Android lo hace la
+   * etiqueta `text-scale` de layout.tsx. No pongas otro `font-size` en html: lo anularía.
+   */
+  @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+    html {
+      font: -apple-system-body;
+      line-height: 1.5;
+    }
   }
 
   a,
@@ -83,7 +100,8 @@
   }
 
   h1 {
-    font-size: var(--text-3xl);
+    /* Ya es grande: el tope evita que una palabra larga se parta. */
+    font-size: min(var(--text-3xl), 11vw);
     line-height: 1.15;
     font-weight: 700;
   }

@@ -26,7 +26,7 @@ export function FiltroPersona({
     <label aria-busy={cargando} className={cx("max-w-full shrink-0 transition-opacity", cargando && "opacity-50")}>
       <span className="sr-only">Persona</span>
       <select
-        className="min-h-11 min-w-0 rounded-button border border-line bg-surface px-3 text-base text-ink"
+        className="min-h-11 max-w-full min-w-0 rounded-button border border-field bg-surface px-3 text-base text-ink"
         value={persona === "todas" ? "" : persona}
         onChange={(e) => cambiar(e.target.value)}
       >

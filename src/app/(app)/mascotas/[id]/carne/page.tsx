@@ -12,7 +12,7 @@ import { hoyDeLosCuidados, puedeAgregar } from "@/features/mascotas/modelo";
 
 export const metadata: Metadata = { title: "Carné de vacunas" };
 
-const ENLACE = "inline-flex min-h-11 items-center underline underline-offset-4";
+const ENLACE = "inline-flex min-h-11 min-w-11 items-center underline underline-offset-4";
 
 export default async function PaginaCarne({ params }: PageProps<"/mascotas/[id]/carne">) {
   const { id } = await params;

@@ -24,7 +24,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="lg:pl-56">
       <Conexion />
-      <main className="mx-auto w-full max-w-[40rem] px-4 pt-(--arriba) pb-4 [--arriba:calc(0.75rem+env(safe-area-inset-top))] lg:pb-16 lg:[--arriba:2.5rem]">
+      <main className="mx-auto w-full max-w-[40rem] px-4 pt-(--arriba) pb-4 [--arriba:calc(--spacing(3)+env(safe-area-inset-top))] lg:pb-16 lg:[--arriba:2.5rem]">
         {children}
       </main>
       <BottomNav puedeAnotar={Boolean(edita.data?.length)} />

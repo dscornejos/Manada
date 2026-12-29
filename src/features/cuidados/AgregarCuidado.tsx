@@ -31,7 +31,7 @@ export function AgregarCuidado({
       </Button>
       <Sheet open={abierta} onClose={() => setAbierta(false)} title={`Agregar para ${mascota.nombre}`}>
         <p className="mb-4 text-muted">Para el {fecha}. Elige qué quieres anotar.</p>
-        <ul className="grid grid-cols-2 gap-3">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-3 sm:grid-cols-2">
           {Object.entries(ETIQUETA_TIPO).map(([tipo, nombre]) => (
             <li key={tipo} className="flex">
               <ButtonLink

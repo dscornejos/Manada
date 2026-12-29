@@ -29,13 +29,14 @@ export function ListRow({
   trailing?: ReactNode;
 }) {
   return (
-    <li className="relative flex min-h-16 items-center gap-3 px-4 py-3">
+    // Con letra grande, lo del final baja a otra línea y el texto conserva su ancho.
+    <li className="relative flex min-h-16 flex-wrap items-center gap-3 px-4 py-3">
       {leading}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-[1_1_min(8rem,50%)]">
         <p className="font-semibold">{title}</p>
         {detail && <p className="text-sm text-muted">{detail}</p>}
       </div>
-      {trailing}
+      {trailing && <div className="ml-auto max-w-full">{trailing}</div>}
     </li>
   );
 }

@@ -86,7 +86,7 @@ export function Avisos({ children }: { children: ReactNode }) {
         ref={caja}
         tabIndex={-1}
         role="status"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 px-5 outline-none lg:bottom-6 lg:pl-61"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(--spacing(20)+env(safe-area-inset-bottom))] z-20 px-5 outline-none lg:bottom-6 lg:pl-61"
       >
         {aviso && (
           <div
