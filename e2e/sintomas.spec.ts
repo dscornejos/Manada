@@ -65,7 +65,7 @@ test("anotar un síntoma, que se entere la familia y ver si se repite", async ({
     expect(aceptada.error).toBeNull();
   }
   // Otra mascota de Ana: al anotar desde el botón central hay que elegir.
-  await ana.supabase.rpc("create_pet", { p_name: "Michi", p_species: "cat" });
+  await ana.supabase.rpc("create_pet", { p_name: "Coco", p_species: "cat" });
   const bitacora = `/mascotas/${petId}/sintomas`;
 
   // La dueña empieza desde el botón central. Un error conserva lo escrito.
@@ -86,6 +86,12 @@ test("anotar un síntoma, que se entere la familia y ver si se repite", async ({
   await expect(ana.page).toHaveURL(new RegExp(`${bitacora}$`));
   await expect(ana.page.getByRole("img", { name: /^Foto de Vomitó, hoy/ })).toBeVisible();
   await expect(ana.page.getByText("Con espuma")).toBeVisible();
+
+  // "Atrás" no vuelve al formulario ya enviado. En Hoy, la mascota con novedades va primero.
+  await ana.page.goBack();
+  await expect(ana.page).toHaveURL(/\/hoy$/);
+  await ana.page.reload();
+  await expect(ana.page.getByRole("heading", { name: /^(Luna|Coco)$/ })).toHaveText(["Luna", "Coco"]);
 
   // El cuidador se entera en Hoy y anota que ya había pasado. Al cambiar el día se vacía la hora.
   await beto.page.goto("/hoy");

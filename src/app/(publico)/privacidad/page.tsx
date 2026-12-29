@@ -80,8 +80,9 @@ export default async function PaginaPrivacidad() {
             enviarlos, solo si los activas.
           </li>
           <li>
-            <strong>Tu sesión:</strong> una cookie para no pedirte entrar cada vez, y la dirección
-            IP y el tipo de navegador, por seguridad. No usamos cookies de publicidad ni de
+            <strong>Tu sesión:</strong> una cookie para no pedirte entrar cada vez, otra para recordar
+            si ocultaste la guía de primeros pasos, y la dirección IP y el tipo de navegador, por
+            seguridad. No usamos cookies de publicidad ni de
             seguimiento.
           </li>
         </Lista>
@@ -100,7 +101,11 @@ export default async function PaginaPrivacidad() {
           <li>
             Si invitas a alguien por unos días, deja de ver todo al terminar el último. Las
             indicaciones de la casa las ven solo los dueños y esa persona, mientras tenga acceso.
-            Su nombre sigue en la lista de los dueños hasta que la retiren.
+            Los dueños la siguen viendo en su lista hasta que salga o la retiren, y los demás
+            miembros pueden ver su nombre en lo que hizo.
+          </li>
+          <li>
+            Si guardó el link del carné de vacunas, podrá abrirlo hasta que un dueño lo desactive.
           </li>
           <li>
             Quien tenga un link de invitación vigente ve el nombre y la foto de la mascota, y las

@@ -38,7 +38,8 @@ language sql stable security definer set search_path = '' as $$
     and (mine.ends_on is null or (select private.today()) between mine.starts_on and mine.ends_on)
 $$;
 
--- A quien terminó solo lo ven los dueños. Solo ellos cambian las fechas.
+-- A quien terminó solo lo ven los dueños en la lista de personas, y solo ellos cambian las fechas.
+-- Su nombre lo siguen viendo todos los miembros, para saber quién hizo qué.
 drop policy pet_members_select on public.pet_members;
 create policy pet_members_select on public.pet_members for select to authenticated
   using (pet_id in (select private.my_pets('{owner}'))
@@ -80,6 +81,15 @@ language sql stable security definer set search_path = '' as $$
   where m.user_id = auth.uid() and m.ends_on >= private.today() - 7 and p.archived_at is null
   order by m.starts_on, p.name
 $$;
+
+-- Salir de una mascota. Hace falta una función porque quien aún no empieza, o ya terminó, no ve su
+-- propia fila y no podría borrarla. Devuelve si había algo de qué salir.
+create function public.leave_pet(p_pet_id uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.pet_members where pet_id = p_pet_id and user_id = auth.uid();
+  return found;
+end $$;
 
 -- Invitaciones ----------------------------------------------------------------
 
@@ -155,9 +165,11 @@ begin
   return inv.pet_id;
 end $$;
 
-revoke execute on function public.my_stays, public.create_invitation, public.preview_invitation
+revoke execute on function
+  public.my_stays, public.leave_pet, public.create_invitation, public.preview_invitation
   from public, anon, authenticated;
-grant execute on function public.my_stays, public.create_invitation, public.preview_invitation
+grant execute on function
+  public.my_stays, public.leave_pet, public.create_invitation, public.preview_invitation
   to authenticated;
 grant execute on function public.preview_invitation to anon;
 

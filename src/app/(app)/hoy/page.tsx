@@ -13,9 +13,11 @@ import { diaValido, mesValido, semanaDe, sumarMeses, tocaA } from "@/features/cu
 import { Semana } from "@/features/cuidados/Semana";
 import { mayuscula } from "@/features/cuidados/textos";
 import { SinMascotas } from "@/features/cuidados/Vacios";
+import { PrimerosPasos } from "@/features/mascotas/PrimerosPasos";
+import { leerGuiaReciente } from "@/features/mascotas/primerosPasosDatos";
 import { Estadias } from "@/features/miembros/Estadias";
 import { leerSintomasRecientes } from "@/features/sintomas/datos";
-import { SintomasRecientes } from "@/features/sintomas/SintomasRecientes";
+import { sintomasPorMascota } from "@/features/sintomas/SintomasRecientes";
 import { formatFecha, sumarDias } from "@/lib/fechas";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -57,7 +59,7 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
   const [desde, hasta] = mes
     ? [`${mes}-01`, sumarDias(`${sumarMeses(mes, 1)}-01`, -1)]
     : [semana[0], semana[6]];
-  const [visibles, deHoy, sintomas] = await Promise.all([
+  const [visibles, deHoy, sintomas, primeros] = await Promise.all([
     leerEventos(
       ctx.mascotas.map((m) => m.id),
       desde,
@@ -65,11 +67,17 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
     ),
     dia === ctx.hoy ? leerHoy(ctx) : null,
     dia === ctx.hoy ? leerSintomasRecientes(ctx.mascotas.map((m) => m.id), ctx.hoy) : [],
+    !mes && dia === ctx.hoy
+      ? leerGuiaReciente(ctx.mascotas.filter((m) => m.rol === "owner").map((m) => m.id))
+      : null,
   ]);
   const suyos = (lista: typeof visibles = []) => lista.filter((e) => tocaA(e, persona));
   const eventos = suyos(visibles);
   const delDia = deHoy ? suyos(deHoy.deHoy) : eventos.filter((e) => e.due_on === dia);
   const atrasados = suyos(deHoy?.atrasados);
+
+  // Lo que toca va antes que la guía de primeros pasos.
+  const hayPendientes = atrasados.length > 0 || delDia.some((e) => e.status === "pending");
 
   const filtros = { mes, dia, persona };
   const fecha = dia && formatFecha(dia, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
@@ -115,7 +123,7 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
         ) : (
           <Semana ctx={ctx} dias={semana} eventos={eventos} filtros={{ ...filtros, dia: dia ?? ctx.hoy }} />
         )}
-        <div className="flex min-h-11 items-center justify-between gap-4 empty:hidden">
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 empty:hidden">
           {dia !== ctx.hoy && (
             <Link
               href={enlaceHoy(filtros, { mes: null, dia: null })}
@@ -125,7 +133,7 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
               Volver a hoy
             </Link>
           )}
-          {resumen && <p className="min-w-0 flex-1 font-semibold">{resumen}</p>}
+          {resumen && <p className="min-w-0 flex-[1_1_10rem] font-semibold">{resumen}</p>}
           {(personas.size > 1 || persona !== "todas") && (
             <FiltroPersona
               persona={persona}
@@ -133,14 +141,20 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
             />
           )}
         </div>
-        <SintomasRecientes sintomas={sintomas} ctx={ctx} />
+        {primeros && !hayPendientes && <PrimerosPasos {...primeros} />}
+        {primeros?.guia.siguiente === "marcar" && hayPendientes && (
+          <p>Toca el círculo de un cuidado cuando lo hagas. Así todos saben quién fue.</p>
+        )}
         <DiaPorMascota
           ctx={ctx}
           dia={dia}
           delDia={delDia}
           atrasados={atrasados}
           proximos={suyos(deHoy?.proximos)}
+          sintomas={sintomasPorMascota(sintomas, ctx)}
+          filtrado={persona !== "todas"}
         />
+        {primeros && hayPendientes && <PrimerosPasos {...primeros} />}
         <List>
           <FilaEnlace
             href="/cuidados"

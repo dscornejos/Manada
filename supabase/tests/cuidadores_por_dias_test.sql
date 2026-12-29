@@ -87,6 +87,12 @@ select public.accept_invitation(link) from l where quien = 'beto';
 select t.igual('antes: no ve nada', t.ve(), 0);
 select t.igual('antes: sabe cuándo empieza', (select (pet_name, starts_on)::text from public.my_stays()),
   ('Luna', t.hoy() + 2)::text);
+-- Puede arrepentirse antes de empezar, aunque no vea su propia fila.
+savepoint salir;
+select t.igual('antes: se sale', (select public.leave_pet(id) from p), true);
+select t.igual('antes: ya no espera nada', (select count(*)::int from public.my_stays()), 0);
+select t.igual('no hay de qué salir dos veces', (select public.leave_pet(id) from p), false);
+rollback to savepoint salir;
 reset role;
 select t.igual('el link no guarda otra copia',
   (select count(*)::int from public.pet_invitations where house_note is not null), 0);
@@ -140,6 +146,12 @@ select t.igual('los demás ya no lo ven en la lista',
 select t.soy(2);
 select t.igual('después: no ve nada', t.ve(), 0);
 select t.igual('después: sabe que terminó', (select ends_on from public.my_stays()), t.hoy() - 1);
+savepoint salir;
+select t.igual('después: se sale', (select public.leave_pet(id) from p), true);
+reset role;
+select t.igual('después: solo se va su fila',
+  (select array_agg(user_id order by user_id) from public.pet_members), array[t.id(1), t.id(3), t.id(4)]);
+rollback to savepoint salir;
 select t.falla('después: no anota',
   format('insert into public.weights (pet_id, weighed_on, kg) values (%L, %L, 8)', id, t.hoy()), '%row-level security%') from p;
 select t.falla('después: no anota síntomas',

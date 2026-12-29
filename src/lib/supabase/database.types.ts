@@ -428,6 +428,9 @@ isOneToOne: false
 "finish_reminder":
 { Args: { "p_error"?: string,"p_id": string,"p_retry"?: boolean,"p_sent": boolean }; Returns: undefined
                            },
+"leave_pet":
+{ Args: { "p_pet_id": string }; Returns: boolean
+                           },
 "my_stays":
 { Args: Record<PropertyKey, never>; Returns: {
               "ends_on": string,"pet_id": string,"pet_name": string,"starts_on": string,"today": string

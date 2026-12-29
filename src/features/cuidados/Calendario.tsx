@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CollarColor } from "@/components/Collar";
+import { AlTocar } from "@/components/AlTocar";
 import { cx } from "@/components/cx";
 import { Icono } from "@/components/Icono";
 import { formatFecha, sumarDias } from "@/lib/fechas";
@@ -87,7 +88,7 @@ export function Calendario({
             aria-label="Mes anterior"
             className={flecha}
           >
-            <Icono nombre="atras" />
+            <AlTocar><Icono nombre="atras" /></AlTocar>
           </Link>
           <h2 id="mes" aria-live="polite" className="text-center">
             {nombreMes}
@@ -98,7 +99,7 @@ export function Calendario({
             aria-label="Mes siguiente"
             className={flecha}
           >
-            <Icono nombre="adelante" />
+            <AlTocar><Icono nombre="adelante" /></AlTocar>
           </Link>
         </div>
         <table className="w-full table-fixed border-separate border-spacing-0.5">
@@ -138,7 +139,7 @@ export function Calendario({
                             esHoy && "bg-ink font-bold text-on-primary",
                           )}
                         >
-                          {Number(fecha.slice(8))}
+                          <AlTocar>{Number(fecha.slice(8))}</AlTocar>
                         </span>
                         <Collares eventos={suyos} ctx={ctx} />
                       </Link>

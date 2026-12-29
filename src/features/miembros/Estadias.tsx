@@ -1,24 +1,51 @@
-import { Card, FilaEnlace, List, ListRow } from "@/components/Card";
+import { Card, FilaEnlace, List } from "@/components/Card";
 import { leerEstadias, leerIndicaciones, type Estadia } from "./estadias";
 import { diaCorto, momentoDe } from "./roles";
+import { Salir } from "./Salir";
 
 const INDICACIONES = "indicaciones";
+
+/** Fuera de sus fechas no puede abrir la mascota: desde aquí también puede salirse. */
+function FilaSinAcceso({
+  estadia,
+  titulo,
+  detalle,
+  terminado,
+}: {
+  estadia: Estadia;
+  titulo: string;
+  detalle: string;
+  terminado?: boolean;
+}) {
+  return (
+    <li className="flex flex-col items-start gap-3 px-4 py-3">
+      <div>
+        <p className="font-semibold break-words">{titulo}</p>
+        <p className="text-sm text-muted">{detalle}</p>
+      </div>
+      <Salir petId={estadia.petId} mascota={estadia.mascota} terminado={terminado} />
+    </li>
+  );
+}
 
 function Fila({ estadia }: { estadia: Estadia }) {
   const { petId, mascota, desde, hasta, hoy } = estadia;
   switch (momentoDe(estadia, hoy)) {
     case "antes":
       return (
-        <ListRow
-          title={`Podrás ver a ${mascota} desde el ${diaCorto(desde)}`}
-          detail={`Desde ese día y hasta el ${diaCorto(hasta)}, sus cuidados aparecerán aquí.`}
+        <FilaSinAcceso
+          estadia={estadia}
+          titulo={`Podrás ver a ${mascota} desde el ${diaCorto(desde)}`}
+          detalle={`Desde ese día y hasta el ${diaCorto(hasta)}, sus cuidados aparecerán aquí.`}
         />
       );
     case "despues":
       return (
-        <ListRow
-          title={`Tu acceso a ${mascota} terminó el ${diaCorto(hasta)}`}
-          detail="Si vas a volver, pide un link nuevo a su dueño."
+        <FilaSinAcceso
+          terminado
+          estadia={estadia}
+          titulo={`Tu acceso a ${mascota} terminó el ${diaCorto(hasta)}`}
+          detalle="Si vas a volver, pide un link nuevo a su dueño."
         />
       );
     default:

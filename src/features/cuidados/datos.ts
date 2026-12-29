@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { CollarColor } from "@/components/Collar";
 import { hoyEn, sumarDias } from "@/lib/fechas";
+import { firmarArchivos } from "@/lib/supabase/archivos";
 import { requireUser } from "@/lib/supabase/server";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 import { agrupar, laQueToca } from "./mes";
@@ -54,14 +55,11 @@ export const leerContexto = cache(async (): Promise<Contexto> => {
   const nombres = new Map(perfiles.data.map((p) => [p.id, p.display_name.trim() || "Sin nombre"]));
   const timezone = perfiles.data.find((p) => p.id === usuario.id)?.timezone ?? "America/Lima";
 
-  // Sin foto se ve la inicial, así que un error aquí no detiene la pantalla.
-  const fotos = new Map<string, string>();
-  const rutas = mascotas.data.flatMap((m) => m.photo_path ?? []);
-  if (rutas.length) {
-    const { data, error } = await supabase.storage.from("pets").createSignedUrls(rutas, 3600);
-    if (error) console.error("No se pudieron firmar las fotos:", error.message);
-    data?.forEach(({ path, signedUrl }) => path && signedUrl && fotos.set(path, signedUrl));
-  }
+  const fotos = await firmarArchivos(
+    supabase,
+    usuario.id,
+    mascotas.data.map((m) => m.photo_path),
+  );
 
   const porMascota = agrupar(miembros.data, (m) => m.pet_id);
   return {

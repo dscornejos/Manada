@@ -26,7 +26,7 @@ export function DetalleEvento({
           {evento.status === "pending"
             ? evento.assigned_to
               ? detalleEvento({ ...evento, due_time: null }, ctx)
-              : "Todavía nadie"
+              : "Pendiente. Puede hacerlo cualquiera"
             : detalleEvento(evento, ctx)}
         </Dato>
         {evento.note && <Dato nombre="Nota de esta vez">{evento.note}</Dato>}

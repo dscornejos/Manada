@@ -6,6 +6,8 @@ import { FormMessage } from "@/components/FormMessage";
 import { Icono } from "@/components/Icono";
 import { hoyDeLaPersona, leerMascota, leerPesos, leerRegistros } from "@/features/mascotas/datos";
 import { edad, formatKg } from "@/features/mascotas/formato";
+import { PrimerosPasos } from "@/features/mascotas/PrimerosPasos";
+import { leerGuia } from "@/features/mascotas/primerosPasosDatos";
 import { ESPECIES, puedeAgregar, SEXOS } from "@/features/mascotas/modelo";
 import { IndicacionesDeLaCasa } from "@/features/miembros/Estadias";
 import { formatFecha } from "@/lib/fechas";
@@ -21,10 +23,11 @@ export async function generateMetadata({ params }: PageProps<"/mascotas/[id]">):
 export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]">) {
   const { id } = await params;
   const { mascota, fotoUrl, rol } = await leerMascota(id);
-  const [registros, pesos, hoy] = await Promise.all([
+  const [registros, pesos, hoy, guia] = await Promise.all([
     leerRegistros(id),
     leerPesos(id),
     hoyDeLaPersona(),
+    rol === "owner" && !mascota.archived_at ? leerGuia(mascota) : null,
   ]);
   const alergias = registros.filter((r) => r.kind === "allergy");
 
@@ -132,6 +135,8 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
         )}
         <IndicacionesDeLaCasa petId={id} />
 
+        {guia && <PrimerosPasos mascota={mascota} guia={guia} />}
+
         <List>
           {secciones.map(({ href, titulo, detalle }) => (
             <FilaEnlace key={href} href={href} title={titulo} detail={detalle} />
@@ -151,7 +156,7 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
 
         <Card className="flex flex-col gap-3">
           <div>
-            <h3>Alergias</h3>
+            <h2 className="text-lg">Alergias</h2>
             <p className="break-words">
               {alergias.length > 0
                 ? alergias.map((a) => a.title).join(", ")
@@ -159,7 +164,7 @@ export default async function PaginaPerfil({ params }: PageProps<"/mascotas/[id]
             </p>
           </div>
           <div>
-            <h3>Qué come</h3>
+            <h2 className="text-lg">Qué come</h2>
             <p className="break-words whitespace-pre-line">{mascota.diet_note ?? "Sin anotar."}</p>
           </div>
         </Card>

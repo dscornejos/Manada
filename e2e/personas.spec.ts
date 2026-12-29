@@ -241,5 +241,12 @@ test("un cuidador por unos días entra y sale solo en sus fechas", async ({ brow
   await expect(beto.page.getByText(/Tu acceso a Nina terminó el/)).toBeVisible();
   await ana.page.reload();
   await expect(fila(ana.page, "Beto")).toContainText("Su acceso terminó el");
+
+  // Puede salir de la lista por su cuenta, aunque ya no vea la mascota.
+  await beto.page.getByRole("button", { name: "Salir de la lista de Nina" }).click();
+  await beto.page.getByRole("button", { name: "Sí, salir" }).click();
+  await expect(beto.page).toHaveURL(/\/mascotas$/);
+  await ana.page.reload();
+  await expect(fila(ana.page, "Beto")).toHaveCount(0);
   expect(errores[0]).toEqual([]);
 });

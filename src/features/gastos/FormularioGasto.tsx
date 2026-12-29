@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { BarraAccion } from "@/components/BarraAccion";
 import { Button, ButtonLink } from "@/components/Button";
 import { Field, SelectField, TextareaField } from "@/components/Field";
@@ -48,7 +48,8 @@ export function FormularioGasto({
   const [filtrada, setFiltrada] = useState(inicial.mascota);
   if (filtrada !== inicial.mascota) {
     setFiltrada(inicial.mascota);
-    elegir(inicial.mascota);
+    // Al volver a "Todas" no se pierde la que ya estaba elegida.
+    if (inicial.mascota) elegir(inicial.mascota);
   }
 
   function elegir(nueva: string) {
@@ -57,13 +58,26 @@ export function FormularioGasto({
     if (!hay?.some((p) => p.id === pagador)) setPagador(yo);
   }
 
-  const pagadores = mascotas.find((m) => m.id === mascota)?.pagadores ?? [];
+  // Lleva el foco al primer campo con error: puede haber quedado fuera de la pantalla.
+  const formulario = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!estado.errores) return;
+    formulario.current
+      ?.querySelector<HTMLElement>("[aria-invalid=true], [data-error] input")
+      ?.focus();
+  }, [estado]);
+
+  const pagadores =
+    mascotas.find((m) => m.id === mascota)?.pagadores ??
+    // Mientras no se elige mascota, solo consta quien anota.
+    mascotas[0].pagadores.filter((p) => p.id === yo);
   const errores = estado.errores ?? {};
   // Al guardar uno nuevo, estos campos se vuelven a crear vacíos para anotar otro.
   const vez = estado.guardados ?? 0;
 
   return (
     <form
+      ref={formulario}
       action={accion}
       // Enviar a mano evita que React vacíe el formulario: lo escrito se conserva ante un error.
       onSubmit={(evento) => {
@@ -89,7 +103,7 @@ export function FormularioGasto({
       {id ? (
         <input type="hidden" name="mascota" value={mascota} />
       ) : (
-        <fieldset>
+        <fieldset data-error={errores.mascota ? "" : undefined}>
           <legend className="mb-2 font-semibold">Mascota</legend>
           <div className="flex flex-wrap gap-2">
             {mascotas.map((m) => (
@@ -128,7 +142,7 @@ export function FormularioGasto({
           </option>
         ))}
       </SelectField>
-      <div className="grid grid-cols-2 items-start gap-3">
+      <div className="grid grid-cols-2 items-start gap-3 max-[22rem]:grid-cols-1">
         <Field
           key={`fecha-${vez}`}
           label="Fecha"

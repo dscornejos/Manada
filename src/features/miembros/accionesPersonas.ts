@@ -140,9 +140,13 @@ export async function retirarPersona(petId: string, userId: string): Promise<Res
 }
 
 export async function salirDeMascota(petId: string): Promise<Resultado> {
-  const { usuario } = await requireUser();
-  const resultado = await retirarPersona(petId, usuario.id);
-  if (!resultado.ok) return resultado;
+  const { supabase } = await requireUser();
+  const id = z.uuid().safeParse(petId);
+  if (!id.success) return { ok: false, error: REINTENTA };
+  // Con función: fuera de sus fechas, la persona no ve su propia fila y no podría borrarla.
+  const { data, error } = await supabase.rpc("leave_pet", { p_pet_id: id.data });
+  if (error) return fallo("No se pudo salir de la mascota", error);
+  if (!data) return { ok: false, error: SIN_CAMBIO };
   revalidatePath("/", "layout");
   redirect("/mascotas");
 }

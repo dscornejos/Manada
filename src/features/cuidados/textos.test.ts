@@ -80,6 +80,11 @@ describe("detalleEvento", () => {
   it.each([
     [pendiente, "Todavía nadie"],
     [{ ...pendiente, due_time: "18:00:00" }, "Todavía nadie. Toca a las 6:00 p. m."],
+    [{ ...pendiente, due_on: "2026-12-23" }, "Sin responsable"],
+    [
+      { ...pendiente, due_on: "2026-12-23", due_time: "18:00:00" },
+      "Sin responsable. Toca a las 6:00 p. m.",
+    ],
     [{ ...pendiente, assigned_to: "ana" }, "Te toca a ti"],
     [{ ...pendiente, assigned_to: "rosa", due_time: "13:00:00" }, "Le toca a Rosa a la 1:00 p. m."],
     [{ ...hecho, done_by: "rosa" }, "Lo hizo Rosa a las 7:05 a. m."],

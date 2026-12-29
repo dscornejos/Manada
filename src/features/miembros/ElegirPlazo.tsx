@@ -42,7 +42,8 @@ export function ElegirPlazo({
             Solo por unos días
           </span>
           <span id="por-dias-ayuda" className="block text-sm text-muted">
-            Para un viaje, por ejemplo. Al terminar, el acceso se quita solo.
+            Para un viaje, por ejemplo. Al terminar, el acceso se quita solo. El link del
+            carné, si lo creaste, sigue abriendo hasta que lo desactives.
           </span>
         </span>
       </label>
