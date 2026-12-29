@@ -3,10 +3,11 @@ import { ButtonLink } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { EmptyState } from "@/components/EmptyState";
 import { FormMessage } from "@/components/FormMessage";
+import { Icono } from "@/components/Icono";
 import { Logo } from "@/components/Logo";
 import { AceptarInvitacion } from "@/features/miembros/AceptarInvitacion";
 import { leerInvitacion } from "@/features/miembros/invitacion";
-import { ROL, textoPlazo } from "@/features/miembros/roles";
+import { INVITADO, textoPlazo } from "@/features/miembros/roles";
 import { conNext, rutaSegura } from "@/lib/rutas";
 import { getUser } from "@/lib/supabase/server";
 
@@ -25,7 +26,7 @@ export default async function PaginaInvitacion({ params }: PageProps<"/invitacio
       <Logo />
       {invitacion.estado === "vigente" ? (
         <>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <span
               aria-hidden="true"
               className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-heading text-4xl font-bold text-on-primary"
@@ -37,11 +38,18 @@ export default async function PaginaInvitacion({ params }: PageProps<"/invitacio
                 Array.from(invitacion.mascota.trim())[0]?.toLocaleUpperCase("es-PE")
               )}
             </span>
-            <h1 className="min-w-0 break-words">Te invitaron a la manada de {invitacion.mascota}</h1>
+            <h1 className="min-w-0 flex-1 basis-44 break-words">Te invitaron a cuidar a {invitacion.mascota}</h1>
           </div>
           <Card>
-            <h2>Entrarás como {ROL[invitacion.rol].nombre}</h2>
-            <p className="mt-1 text-muted">{ROL[invitacion.rol].puede}</p>
+            <h2 className="text-lg">{invitacion.rol === "viewer" ? "Podrás ver, sin cambiar nada" : "Podrás"}</h2>
+            <ul className="mt-2 flex flex-col gap-2">
+              {INVITADO[invitacion.rol === "viewer" ? "viewer" : "caregiver"].podras.map((texto) => (
+                <li key={texto} className="flex items-center gap-3">
+                  <Icono nombre="listo" className="size-5" />
+                  {texto}
+                </li>
+              ))}
+            </ul>
             {invitacion.plazo && (
               <p className="mt-3">
                 Tendrás acceso <strong>{textoPlazo(invitacion.plazo)}</strong>. Después se quita solo.

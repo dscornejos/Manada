@@ -125,6 +125,15 @@ export async function leerAutores(ids: (string | null)[]) {
   return (id: string | null) => (id && nombres.get(id)) || "Exmiembro";
 }
 
+/** Los cuidados que la mascota ya tiene activos, por título. */
+export async function leerTitulosActivos(petId: string) {
+  const { supabase } = await requireUser();
+  const planes = exigir(
+    await supabase.from("care_plans").select("title").eq("pet_id", petId).eq("active", true),
+  );
+  return new Set(planes.map((p) => p.title));
+}
+
 /** Plantillas de la especie y los títulos que la mascota ya tiene activos. */
 export async function leerPlantillas(petId: string, especie: Mascota["species"]) {
   const { supabase } = await requireUser();

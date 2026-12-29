@@ -55,6 +55,7 @@ test("de crear la mascota a marcar el primer cuidado e invitar", async ({ browse
   await page.getByLabel("Nombre", { exact: true }).fill("Toby");
   await page.getByRole("button", { name: "Agregar mascota" }).click();
 
+  await page.getByRole("link", { name: "Lo hago después" }).click();
   // Quien omite las sugerencias las reencuentra en la guía.
   await page.getByRole("link", { name: "Omitir por ahora" }).click();
   await expect(guia(page)).toContainText("0 de 3 listos");
@@ -71,9 +72,12 @@ test("de crear la mascota a marcar el primer cuidado e invitar", async ({ browse
   await page.goto("/hoy");
   await expect(guia(page)).toContainText("2 de 3 listos");
   await guia(page).getByRole("link", { name: "Invitar a alguien" }).click();
-  const hoja = page.getByRole("dialog", { name: "Invitar a cuidar a Toby" });
-  await hoja.getByRole("button", { name: "Crear link" }).click();
-  await expect(hoja.getByLabel(/^Link para entrar/)).toHaveValue(/\/invitacion\//);
+  const hoja = page.getByRole("dialog", { name: "Invita a cuidar a Toby" });
+  await page.evaluate(() => {
+    navigator.share = async (datos) => void (document.body.dataset.enviado = datos!.url);
+  });
+  await hoja.getByRole("button", { name: "Enviar invitación" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-enviado", /\/invitacion\//);
   await hoja.getByRole("button", { name: "Cerrar" }).click();
 
   await page.getByRole("link", { name: "Volver a Toby" }).click();

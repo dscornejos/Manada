@@ -23,6 +23,18 @@ export const ROL: Record<Rol, { nombre: string; puede: string }> = {
   },
 };
 
+/** Para quien invita y para quien llega: qué cambia con cada rol, en palabras de todos los días. */
+export const INVITADO = {
+  caregiver: {
+    resumen: "Podrá marcar los cuidados y anotar",
+    podras: ["Ver qué le toca hoy", "Marcar lo que ya hiciste", "Saber quién lo hizo antes que tú"],
+  },
+  viewer: {
+    resumen: "Podrá ver todo, sin cambiar nada",
+    podras: ["Ver qué le toca hoy", "Saber quién ya lo hizo", "Ver su salud y sus gastos"],
+  },
+} as const satisfies Record<(typeof ROLES_INVITABLES)[number], { resumen: string; podras: readonly string[] }>;
+
 export const esquemaRol = z.enum(ROLES, "Elige un rol.");
 export const esquemaRolInvitable = z.enum(ROLES_INVITABLES, "Elige un rol.");
 

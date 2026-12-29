@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 // Cabeceras de la guía de PWA de Next.js.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Volver a una pantalla recién vista es inmediato. Vive en la memoria de la pestaña, y toda
+    // server action que cambia algo debe llamar a revalidatePath para vaciarla.
+    staleTimes: { dynamic: 30 },
+  },
   // Lee sus letras desde su propia carpeta, así que no se puede empaquetar.
   serverExternalPackages: ["pdfkit"],
   async headers() {

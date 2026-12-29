@@ -148,7 +148,7 @@ export function ListaPersonas({
       <Sheet
         open={hoja !== undefined}
         onClose={() => setHoja(undefined)}
-        title={hoja?.tipo === "persona" ? hoja.persona.nombre : `Invitar a cuidar a ${mascota.nombre}`}
+        title={hoja?.tipo === "persona" ? hoja.persona.nombre : `Invita a cuidar a ${mascota.nombre}`}
       >
         {hoja?.tipo === "invitar" && <Invitar petId={mascota.id} mascota={mascota.nombre} hoy={hoy} />}
         {hoja?.tipo === "persona" && (

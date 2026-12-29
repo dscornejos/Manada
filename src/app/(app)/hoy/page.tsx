@@ -3,15 +3,16 @@ import Link from "next/link";
 import { List, FilaEnlace } from "@/components/Card";
 import { buttonClass } from "@/components/Button";
 import { PageHeader } from "@/components/PageHeader";
+import { PedirAvisos } from "@/features/avisos/PedirAvisos";
 import { Avisos } from "@/features/cuidados/Avisos";
 import { Calendario } from "@/features/cuidados/Calendario";
-import { leerContexto, leerEventos, leerHoy } from "@/features/cuidados/datos";
+import { leerContexto, leerContextoSinFotos, leerEventos, leerHoy, puedeEditar } from "@/features/cuidados/datos";
 import { DiaPorMascota } from "@/features/cuidados/DiaPorMascota";
 import { enlaceHoy, resumenDeHoy } from "@/features/cuidados/enlaces";
 import { FiltroPersona } from "@/features/cuidados/FiltroPersona";
-import { diaValido, mesValido, semanaDe, sumarMeses, tocaA } from "@/features/cuidados/mes";
+import { diaValido, mesValido, porFechaYHora, semanaDe, sumarMeses, tocaA } from "@/features/cuidados/mes";
 import { Semana } from "@/features/cuidados/Semana";
-import { mayuscula } from "@/features/cuidados/textos";
+import { aLas, cuando, mayuscula } from "@/features/cuidados/textos";
 import { SinMascotas } from "@/features/cuidados/Vacios";
 import { PrimerosPasos } from "@/features/mascotas/PrimerosPasos";
 import { leerGuiaReciente } from "@/features/mascotas/primerosPasosDatos";
@@ -26,9 +27,9 @@ export const metadata: Metadata = { title: "Hoy" };
 /** Lo atrasado y lo del día, con la semana arriba. El mes se abre con `?mes=`. */
 export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
   await requireUser();
-  const [ctx, query] = await Promise.all([leerContexto(), searchParams]);
+  const [base, query] = await Promise.all([leerContextoSinFotos(), searchParams]);
 
-  if (!ctx.mascotas.length) {
+  if (!base.mascotas.length) {
     return (
       <>
         <PageHeader title="Hoy" />
@@ -39,36 +40,42 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
   }
 
   const pedido = diaValido(query.dia);
-  const mes = query.mes === undefined ? null : mesValido(query.mes, ctx.hoy);
+  const mes = query.mes === undefined ? null : mesValido(query.mes, base.hoy);
   const dia = !mes
-    ? (pedido ?? ctx.hoy)
+    ? (pedido ?? base.hoy)
     : pedido?.startsWith(mes)
       ? pedido
-      : ctx.hoy.startsWith(mes)
-        ? ctx.hoy
+      : base.hoy.startsWith(mes)
+        ? base.hoy
         : null;
 
-  const personas = new Map(ctx.mascotas.flatMap((m) => m.cuidadores.map((c) => [c.id, c.nombre])));
+  const personas = new Map(base.mascotas.flatMap((m) => m.cuidadores.map((c) => [c.id, c.nombre])));
   // Un filtro que ya no existe se ignora.
   const persona =
     typeof query.persona === "string" && (query.persona === "nadie" || personas.has(query.persona))
       ? query.persona
       : "todas";
 
-  const semana = semanaDe(dia ?? ctx.hoy);
+  const semana = semanaDe(dia ?? base.hoy);
   const [desde, hasta] = mes
     ? [`${mes}-01`, sumarDias(`${sumarMeses(mes, 1)}-01`, -1)]
     : [semana[0], semana[6]];
-  const [visibles, deHoy, sintomas, primeros] = await Promise.all([
+  const [ctx, visibles, deHoy, sintomas, primeros] = await Promise.all([
+    leerContexto(),
     leerEventos(
-      ctx.mascotas.map((m) => m.id),
+      base.mascotas.map((m) => m.id),
       desde,
       hasta,
     ),
-    dia === ctx.hoy ? leerHoy(ctx) : null,
-    dia === ctx.hoy ? leerSintomasRecientes(ctx.mascotas.map((m) => m.id), ctx.hoy) : [],
-    !mes && dia === ctx.hoy
-      ? leerGuiaReciente(ctx.mascotas.filter((m) => m.rol === "owner").map((m) => m.id))
+    dia === base.hoy ? leerHoy(base) : null,
+    dia === base.hoy ? leerSintomasRecientes(base.mascotas.map((m) => m.id), base.hoy) : [],
+    !mes && dia === base.hoy
+      ? leerGuiaReciente(
+          base.mascotas
+            .filter((m) => m.rol === "owner")
+            .map((m) => ({ id: m.id, name: m.nombre, created_at: m.creada })),
+          base.hoy,
+        )
       : null,
   ]);
   const suyos = (lista: typeof visibles = []) => lista.filter((e) => tocaA(e, persona));
@@ -78,6 +85,14 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
 
   // Lo que toca va antes que la guía de primeros pasos.
   const hayPendientes = atrasados.length > 0 || delDia.some((e) => e.status === "pending");
+
+  // A quien solo mira no le llegan avisos, así que no se le ofrecen.
+  const editables = new Map(ctx.mascotas.filter(puedeEditar).map((m) => [m.id, m.nombre]));
+  const porAvisar = mes
+    ? undefined
+    : [...(deHoy?.deHoy ?? []), ...(deHoy?.proximos ?? [])]
+        .filter((e) => e.status === "pending" && editables.has(e.pet_id))
+        .sort(porFechaYHora)[0];
 
   const filtros = { mes, dia, persona };
   const fecha = dia && formatFecha(dia, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
@@ -163,6 +178,13 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
           />
         </List>
       </div>
+      {porAvisar && (
+        <PedirAvisos
+          mascota={editables.get(porAvisar.pet_id)!}
+          titulo={porAvisar.plan.title}
+          cuando={`Le toca ${cuando(porAvisar.due_on, ctx.hoy)}${porAvisar.due_time ? ` ${aLas(porAvisar.due_time)}` : ""}`}
+        />
+      )}
     </Avisos>
   );
 }

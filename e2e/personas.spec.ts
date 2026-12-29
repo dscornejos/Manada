@@ -72,11 +72,29 @@ function vigilarConsola(page: Page) {
 
 async function invitar(page: Page, rol: "Cuidador" | "Solo lectura") {
   await page.getByRole("button", { name: "Invitar a alguien" }).click();
-  await page.getByRole("radio", { name: rol }).check();
-  await page.getByRole("button", { name: "Crear link" }).click();
-  const link = await page.getByLabel(`Link para entrar como ${rol}`).inputValue();
-  await page.getByRole("button", { name: "Cerrar" }).click();
+  if (rol === "Solo lectura") {
+    await page.getByRole("button", { name: "Cambiar lo que podrá hacer" }).click();
+    await page.getByRole("radio", { name: rol }).check();
+  }
+  return enviarLink(page);
+}
+
+/** Toca enviar con lo elegido en la hoja, sin cerrarla. */
+async function tocarEnviar(page: Page) {
+  // El menú de compartir es del celular: aquí solo se guarda lo que recibiría.
+  await page.evaluate(() => {
+    navigator.share = async (datos) => void (document.body.dataset.enviado = datos!.url);
+  });
+  await page.getByRole("button", { name: "Enviar invitación" }).click();
+  await expect(page.getByText(/^Listo\. Cuando acepte/)).toBeVisible();
+  const link = await page.evaluate(() => document.body.dataset.enviado!);
   return new URL(link).pathname;
+}
+
+async function enviarLink(page: Page) {
+  const link = await tocarEnviar(page);
+  await page.getByRole("button", { name: "Cerrar" }).click();
+  return link;
 }
 
 const fila = (page: Page, nombre: string) =>
@@ -90,8 +108,8 @@ test("quien recibe el link crea su cuenta, acepta y solo puede ver", async ({ pa
 
   const errores = vigilarConsola(page);
   await page.goto(link);
-  await expect(page.getByRole("heading", { name: "Te invitaron a la manada de Luna" })).toBeVisible();
-  await expect(page.getByText("Entrarás como Solo lectura")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Te invitaron a cuidar a Luna" })).toBeVisible();
+  await expect(page.getByText("Podrás ver, sin cambiar nada")).toBeVisible();
   await page.getByRole("link", { name: "Entrar para aceptar" }).click();
 
   const correo = correoDe("Leo");
@@ -104,7 +122,7 @@ test("quien recibe el link crea su cuenta, acepta y solo puede ver", async ({ pa
 
   // Vuelve a la misma invitación, no a la pantalla inicial.
   await expect(page).toHaveURL(new RegExp(`${link}$`));
-  await page.getByRole("button", { name: "Aceptar invitación" }).click();
+  await page.getByRole("button", { name: "Aceptar y entrar" }).click();
   await expect(page.getByText("Ya eres parte de la manada de Luna.")).toBeVisible();
   await expect(fila(page, "Leo (tú)")).toContainText("Solo lectura");
   await expect(fila(page, "Ana")).toContainText("Dueño");
@@ -135,7 +153,7 @@ test("un dueño invita, asciende, retira y anula", async ({ browser }) => {
 
   // Beto acepta como cuidador; el mismo link ya no le sirve a Caro.
   await beto.page.goto(link);
-  await beto.page.getByRole("button", { name: "Aceptar invitación" }).click();
+  await beto.page.getByRole("button", { name: "Aceptar y entrar" }).click();
   await expect(fila(beto.page, "Beto (tú)")).toContainText("Cuidador");
   await expect(beto.page.getByRole("button", { name: /Invitar|Cambiar/ })).toHaveCount(0);
   await caro.page.goto(link);
@@ -178,7 +196,7 @@ test("un cuidador puede salir por su cuenta, solo con el teclado", async ({ brow
   const [ana, beto] = await Promise.all([duena(browser, "Toby"), persona(browser, "Beto")]);
   await ana.page.goto(ana.ruta);
   await beto.page.goto(await invitar(ana.page, "Cuidador"));
-  await beto.page.getByRole("button", { name: "Aceptar invitación" }).press("Enter");
+  await beto.page.getByRole("button", { name: "Aceptar y entrar" }).press("Enter");
   await beto.page.getByRole("button", { name: "Dejar de cuidar a Toby" }).press("Enter");
   await beto.page.getByRole("button", { name: "Sí, salir" }).press("Enter");
   await expect(beto.page).toHaveURL(/\/mascotas$/);
@@ -195,17 +213,20 @@ test("un cuidador por unos días entra y sale solo en sus fechas", async ({ brow
 
   await ana.page.goto(ana.ruta);
   await ana.page.getByRole("button", { name: "Invitar a alguien" }).click();
+  const sinFechas = await tocarEnviar(ana.page);
   await ana.page.getByRole("checkbox", { name: "Solo por unos días" }).check();
+  await expect(ana.page.getByText(/^Listo\. Cuando acepte/)).toHaveCount(0);
   await ana.page.getByLabel("Primer día").fill(desde);
   await ana.page.getByLabel("Último día").fill(hasta);
   await ana.page.getByLabel(/Indicaciones de la casa/).fill("La comida está en la alacena.");
-  await ana.page.getByRole("button", { name: "Crear link" }).click();
-  const link = new URL(await ana.page.getByLabel("Link para entrar como Cuidador").inputValue()).pathname;
+  const link = await enviarLink(ana.page);
+  // Con fechas es otro acceso: no se reenvía el link de antes.
+  expect(link).not.toBe(sinFechas);
 
   // Antes de empezar: sabe cuándo, pero no ve la mascota.
   await beto.page.goto(link);
   await expect(beto.page.getByText(textoPlazo({ desde, hasta }))).toBeVisible();
-  await beto.page.getByRole("button", { name: "Aceptar invitación" }).click();
+  await beto.page.getByRole("button", { name: "Aceptar y entrar" }).click();
   await expect(beto.page).toHaveURL(/\/hoy$/);
   await expect(beto.page.getByText(/Podrás ver a Nina desde el/)).toBeVisible();
   expect((await beto.supabase.from("pets").select("id")).data).toEqual([]);

@@ -13,10 +13,11 @@ import {
 import { useRouter } from "next/navigation";
 import { cx } from "@/components/cx";
 import type { Resultado } from "./acciones";
+import { deshacerVarios } from "./accionesVarios";
 import { HojaVacuna } from "./GuardarVacuna";
 import type { VacunaPorGuardar } from "./vacuna";
 
-const SIN_CONEXION: Resultado = {
+export const SIN_CONEXION: Resultado = {
   ok: false,
   mensaje: "No pudimos guardar el cambio. Revisa tu conexión e inténtalo otra vez.",
 };
@@ -50,8 +51,10 @@ export function Avisos({ children }: { children: ReactNode }) {
     if (!aviso) return;
     // Si lo que se tocó ya no está, el foco no debe perderse.
     if (document.activeElement === document.body) caja.current?.focus({ preventScroll: true });
-    if (!aviso.ok) return;
-    const reloj = setTimeout(() => setAviso(null), 6000);
+    if (!aviso.ok || aviso.fijo) return;
+    // Para deshacer varios hace falta tiempo de leer cuántos fueron.
+    const cuantos = aviso.deshacer?.length ?? 0;
+    const reloj = setTimeout(() => setAviso(null), cuantos > 1 ? 30_000 : cuantos ? 10_000 : 6000);
     return () => clearTimeout(reloj);
   }, [aviso]);
 
@@ -89,18 +92,36 @@ export function Avisos({ children }: { children: ReactNode }) {
           <div
             key={aviso.vez}
             className={cx(
-              "pointer-events-auto mx-auto flex max-w-[37.5rem] items-center justify-between gap-3 rounded-button px-4 py-2 text-on-primary",
+              "pointer-events-auto mx-auto flex max-w-[37.5rem] flex-wrap items-center justify-between gap-x-3 rounded-button px-4 py-2 text-on-primary",
               aviso.ok ? "bg-ink" : "bg-danger",
             )}
           >
-            <p>{aviso.mensaje}</p>
-            <button
-              type="button"
-              onClick={() => setAviso(null)}
-              className="min-h-11 shrink-0 cursor-pointer px-2 underline underline-offset-4"
-            >
-              Cerrar
-            </button>
+            <p className="max-h-[40dvh] min-w-0 flex-1 basis-32 overflow-y-auto break-words">{aviso.mensaje}</p>
+            <div className="ml-auto flex min-w-0 flex-wrap justify-end">
+              {aviso.deshacer && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ids = aviso.deshacer!;
+                    caja.current?.focus({ preventScroll: true });
+                    setAviso({ ok: true, mensaje: "Deshaciendo…", vez: Date.now() });
+                    startTransition(async () => {
+                      await ejecutar(() => deshacerVarios(ids));
+                    });
+                  }}
+                  className="min-h-11 cursor-pointer px-2 font-semibold underline underline-offset-4"
+                >
+                  Deshacer
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setAviso(null)}
+                className="min-h-11 cursor-pointer px-2 underline underline-offset-4"
+              >
+                Cerrar
+              </button>
+            </div>
           </div>
         )}
       </div>

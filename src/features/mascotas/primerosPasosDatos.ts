@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { hoyEn } from "@/lib/fechas";
 import { requireUser } from "@/lib/supabase/server";
-import { hoyDeLaPersona } from "./datos";
 import { armarGuia, type Guia } from "./primerosPasos";
 
 export const COOKIE_GUIA = "guia-oculta";
@@ -15,10 +14,9 @@ export async function guiasOcultas() {
 type Mascota = { id: string; name: string; created_at: string };
 
 /** La guía de una mascota, para su dueño. null si ya no hace falta o la ocultó. */
-export async function leerGuia(mascota: Mascota): Promise<Guia | null> {
+export async function leerGuia(mascota: Mascota, hoy: string): Promise<Guia | null> {
   if ((await guiasOcultas()).includes(mascota.id)) return null;
   const { supabase } = await requireUser();
-  const hoy = await hoyDeLaPersona();
   const pendientes = () =>
     supabase
       .from("care_events")
@@ -69,17 +67,9 @@ export async function leerGuia(mascota: Mascota): Promise<Guia | null> {
 }
 
 /** En Hoy cabe una sola guía: la de la última mascota que agregó la persona. */
-export async function leerGuiaReciente(propias: string[]) {
+export async function leerGuiaReciente(propias: Mascota[], hoy: string) {
   if (!propias.length) return null;
-  const { supabase } = await requireUser();
-  const { data, error } = await supabase
-    .from("pets")
-    .select("id, name, created_at")
-    .in("id", propias)
-    .order("created_at", { ascending: false })
-    .limit(1);
-  if (error) console.error("No se pudo leer la última mascota:", error.message);
-  const mascota = data?.[0];
-  const guia = mascota && (await leerGuia(mascota));
+  const mascota = propias.reduce((a, b) => (b.created_at > a.created_at ? b : a));
+  const guia = await leerGuia(mascota, hoy);
   return guia ? { mascota, guia } : null;
 }

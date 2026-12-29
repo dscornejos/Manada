@@ -15,10 +15,13 @@ export function FormularioPlantillas({
   petId,
   plantillas,
   hoy,
+  alta = false,
 }: {
   petId: string;
   plantillas: (Plantilla & { puesta: boolean })[];
   hoy: string;
+  /** Viene de agregar la mascota: al terminar sigue a Hoy. */
+  alta?: boolean;
 }) {
   const { estado, enviando, props, listo } = useFormulario((datos) =>
     agregarPlantillas(petId, datos),
@@ -58,7 +61,8 @@ export function FormularioPlantillas({
                   {textoRepeticion(p.repeat_every, p.repeat_unit)}
                   {p.note && `. ${p.note}`}
                 </p>
-                {revision && <p className="text-sm font-semibold">{revision}</p>}
+                {/* Lo no revisado ya lo dice, una sola vez, el aviso de arriba. */}
+                {p.reviewed_by_vet && revision && <p className="text-sm font-semibold">{revision}</p>}
                 {marcada && (
                   <FechasPlantilla plantilla={p} hoy={hoy} errores={estado.errores ?? {}} />
                 )}
@@ -67,16 +71,22 @@ export function FormularioPlantillas({
           );
         })}
       </ul>
-      <FormMessage>
-        {estado.mensaje ?? (estado.errores ? "Revisa las fechas marcadas." : undefined)}
-      </FormMessage>
+      {alta && <input type="hidden" name="alta" value="1" />}
       <BarraAccion>
-        <Button type="submit" className="flex-1 lg:flex-none" disabled={!listo || ocupado}>
-          {ocupado ? "Agregando…" : "Agregar al calendario"}
-        </Button>
-        <ButtonLink href={`/mascotas/${petId}`} variant="quiet">
-          Omitir por ahora
-        </ButtonLink>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          {/* Junto al botón: arriba, en una lista larga, no se vería. */}
+          <FormMessage>
+            {estado.mensaje ?? (estado.errores ? "Revisa las fechas marcadas." : undefined)}
+          </FormMessage>
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" className="flex-1 lg:flex-none" disabled={!listo || ocupado}>
+              {ocupado ? "Agregando…" : "Agregar al calendario"}
+            </Button>
+            <ButtonLink href={alta ? "/hoy" : `/mascotas/${petId}`} variant="quiet">
+              Omitir por ahora
+            </ButtonLink>
+          </div>
+        </div>
       </BarraAccion>
     </form>
   );

@@ -29,14 +29,15 @@ function cargar(ventanas: Ventana[] = [], { Notification = { maxActions: 2 } as 
       openWindow: vi.fn(),
     },
   };
-  runInNewContext(codigo, { self, URL, fetch, AbortSignal });
+  const caches = { match: vi.fn(async (ruta: string) => `guardada ${ruta}`) };
+  runInNewContext(codigo, { self, URL, fetch, AbortSignal, caches });
 
   async function lanzar(tipo: string, evento: object) {
     let espera: Promise<unknown> = Promise.resolve();
     oyentes[tipo]({ ...evento, waitUntil: (p: Promise<unknown>) => (espera = p) });
     await espera;
   }
-  return { self, lanzar };
+  return { self, lanzar, oyentes };
 }
 
 const PENDIENTE = { title: "Luna", body: "Toca hoy: Pastilla", url: "/cuidados/evento/e1", tag: "t1", marcar: "e1" };
@@ -137,6 +138,32 @@ describe("sw.js", () => {
         data: { url: PENDIENTE.url },
       }),
     );
+  });
+
+  function pedir(fetch: NonNullable<Parameters<typeof cargar>[1]>["fetch"], request: object, preloadResponse?: unknown) {
+    const { oyentes } = cargar([], { fetch });
+    const respondWith = vi.fn();
+    oyentes.fetch({ request, preloadResponse: Promise.resolve(preloadResponse), respondWith });
+    return respondWith;
+  }
+  const PANTALLA = { mode: "navigate", method: "GET" };
+
+  it("al abrir una pantalla sin internet muestra la guardada", async () => {
+    const respuesta = pedir(vi.fn().mockRejectedValue(new TypeError()), PANTALLA);
+    expect(await respuesta.mock.calls[0][0]).toBe("guardada /sin-conexion.html");
+  });
+
+  it("con internet entrega siempre lo que responde el servidor", async () => {
+    const red = vi.fn().mockResolvedValue("de la red");
+    expect(await pedir(red, PANTALLA).mock.calls[0][0]).toBe("de la red");
+    expect(await pedir(red, PANTALLA, "adelantada").mock.calls[0][0]).toBe("adelantada");
+    expect(red).toHaveBeenCalledTimes(1);
+  });
+
+  it("no toca los datos, las fotos ni los formularios", () => {
+    expect(pedir(vi.fn(), { mode: "cors", method: "GET" })).not.toHaveBeenCalled();
+    expect(pedir(vi.fn(), { mode: "no-cors", method: "GET" })).not.toHaveBeenCalled();
+    expect(pedir(vi.fn(), { mode: "navigate", method: "POST" })).not.toHaveBeenCalled();
   });
 
   it("nunca abre otro sitio", async () => {

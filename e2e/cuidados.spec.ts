@@ -127,6 +127,12 @@ test("crear un cuidado, marcarlo entre varias personas y deshacerlo", async ({ b
   await mateo.page.getByRole("button", { name: "Hecho. Deshacer: Pastilla de Toby" }).click();
   await expect(mateo.page.getByText("Volvió a quedar pendiente.")).toBeVisible();
 
+  // Quien se equivoca lo deshace desde el mismo aviso.
+  await marcar(mateo.page, "Pastilla").first().click();
+  await mateo.page.getByRole("button", { name: "Deshacer", exact: true }).click();
+  await expect(mateo.page.getByText("1 cuidado volvió a quedar pendiente.")).toBeVisible();
+  await expect(marcar(mateo.page, "Pastilla").first()).toBeVisible();
+
   for (const { errores } of [rosa, mateo, lucia]) expect(errores).toEqual([]);
 });
 
@@ -167,7 +173,7 @@ test("lo atrasado, omitir, el responsable de una vez y el calendario", async ({ 
   await mateo.page.goto("/hoy");
   await marcar(mateo.page, "Baño").click();
   await expect(mateo.page.getByRole("heading", { name: "Atrasado" })).toHaveCount(0);
-  await expect(mateo.page.getByText(/^Lo hiciste tú a las?/)).toBeVisible();
+  await expect(mateo.page.getByText(/^Tocaba el .+\. Lo hiciste tú a las?/)).toBeVisible();
 
   // Terminar es de dueños y cuidadores; borrar, solo de dueños; Lucía solo mira.
   await lucia.page.goto(`/cuidados/${bano!.id}`);
@@ -184,6 +190,79 @@ test("lo atrasado, omitir, el responsable de una vez y el calendario", async ({ 
   await rosa.page.getByRole("button", { name: "Borrar con su historial" }).click();
   await expect(rosa.page).toHaveURL(/\/cuidados$/);
   await expect(rosa.page.getByRole("heading", { name: "Anota el primer cuidado" })).toBeVisible();
+
+  for (const { errores } of [rosa, mateo, lucia]) expect(errores).toEqual([]);
+});
+
+test("marcar varios atrasados juntos, confirmar lo de salud y deshacer", async ({ browser }) => {
+  const { rosa, mateo, lucia, toby } = await familia(browser);
+  for (const [kind, title, dias, times] of [
+    ["other", "Paseo", -3, ["07:00", "13:00", "19:00"]],
+    ["bath", "Baño", -2, []],
+    ["medication", "Pastilla", -2, ["08:00", "20:00"]],
+    ["vaccine", "Rabia", -4, []],
+  ] as const) {
+    const { error } = await rosa.supabase
+      .from("care_plans")
+      .insert({ pet_id: toby, kind, title, starts_on: sumarDias(HOY, dias), times: [...times] });
+    expect(error).toBeNull();
+  }
+  const estados = async () => {
+    const { data } = await rosa.supabase.from("care_events").select("status, plan:care_plans!inner(title)");
+    return data!.map((e) => `${e.plan.title} ${e.status}`).sort();
+  };
+  const alInicio = await estados();
+  const abrir = (page: Page) => page.getByRole("button", { name: "Marcar varios a la vez de Toby" }).click();
+
+  // Quien solo mira no lo ve.
+  await lucia.page.goto("/hoy");
+  await expect(lucia.page.getByRole("heading", { name: "Atrasado" })).toBeVisible();
+  await expect(lucia.page.getByRole("button", { name: /Marcar varios/ })).toHaveCount(0);
+
+  // Nada viene elegido; las vacunas no están y "todo" deja fuera lo de salud.
+  await rosa.page.goto("/hoy");
+  await mateo.page.goto("/hoy");
+  await abrir(mateo.page);
+  const hoja = mateo.page.getByRole("dialog");
+  await expect(hoja.getByRole("checkbox")).toHaveCount(6);
+  await expect(hoja.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await expect(hoja.getByText("Rabia")).toHaveCount(0);
+  await expect(hoja.getByText(/^Las vacunas se marcan una por una/)).toBeVisible();
+  await hoja.getByRole("button", { name: "Marcar como hechos" }).click();
+  await expect(hoja.getByText("Elige al menos un cuidado.")).toBeVisible();
+  await hoja.getByRole("button", { name: "Elegir todo lo que no es de salud" }).click();
+  await expect(hoja.getByRole("checkbox", { checked: true })).toHaveCount(4);
+
+  // Una medicina pide confirmar; al volver, lo elegido sigue ahí.
+  await hoja.getByRole("group", { name: "Pastilla" }).getByRole("checkbox").first().check();
+  await hoja.getByRole("button", { name: "Marcar como hechos (5)" }).click();
+  await expect(mateo.page.getByRole("heading", { name: "¿Seguro que se hicieron?" })).toBeVisible();
+  await expect(hoja.getByText(/^Vas a marcar como hecho: Pastilla\./)).toBeVisible();
+  await hoja.getByRole("button", { name: "Volver a revisar" }).click();
+  await expect(hoja.getByRole("checkbox", { checked: true })).toHaveCount(5);
+  await expect(hoja.getByRole("button", { name: "Marcar como hechos (5)" })).toBeFocused();
+  expect(await estados()).toEqual(alInicio);
+
+  // Rosa se adelanta con el baño: no cuenta como de Mateo ni se deshace con lo suyo.
+  await marcar(rosa.page, "Baño").click();
+  await expect(rosa.page.getByText("Marcado como hecho.")).toBeVisible();
+  await hoja.getByRole("button", { name: "Marcar como hechos (5)" }).click();
+  await hoja.getByRole("button", { name: "Sí, los 5 se hicieron" }).click();
+  await expect(mateo.page.getByText("4 cuidados marcados como hechos. 1 ya estaba marcado.")).toBeVisible();
+  await expect(hoja).toHaveCount(0);
+  expect((await estados()).filter((e) => e.endsWith("done"))).toEqual([
+    "Baño done", "Paseo done", "Paseo done", "Paseo done", "Pastilla done",
+  ]);
+  await mateo.page.getByRole("status").getByRole("button", { name: "Deshacer" }).click();
+  await expect(mateo.page.getByText("4 cuidados volvieron a quedar pendientes.")).toBeVisible();
+  expect((await estados()).filter((e) => !e.endsWith("pending"))).toEqual(["Baño done"]);
+
+  // Omitir no pide confirmar: no da nada por hecho.
+  await abrir(mateo.page);
+  await hoja.getByRole("button", { name: "Elegir las 2 veces" }).click();
+  await hoja.getByRole("button", { name: "No se hicieron, omitir (2)" }).click();
+  await expect(mateo.page.getByText("2 cuidados omitidos.")).toBeVisible();
+  expect((await estados()).filter((e) => e === "Pastilla skipped")).toHaveLength(2);
 
   for (const { errores } of [rosa, mateo, lucia]) expect(errores).toEqual([]);
 });
@@ -404,6 +483,50 @@ test("el enlace del grupo abre la vez que toca y se marca con un botón", async 
   const sinSesion = await (await browser.newContext()).newPage();
   await sinSesion.goto(url!);
   await expect(sinSesion).toHaveURL(new RegExp(`/entrar\\?next=${encodeURIComponent(new URL(url!).pathname)}`));
+  for (const { errores } of [rosa, mateo, lucia]) expect(errores).toEqual([]);
+});
+
+test("nadie borra sin querer lo que hizo otra persona, ni pierde su nota", async ({ browser }) => {
+  const { rosa, mateo, lucia, toby } = await familia(browser);
+  await rosa.supabase.from("care_plans").insert({
+    pet_id: toby,
+    kind: "medication",
+    title: "Pastilla",
+    starts_on: HOY,
+    repeat_every: 1,
+    repeat_unit: "day",
+  });
+  const { data: eventos } = await rosa.supabase.from("care_events").select("id").order("due_on").limit(2);
+  const [deHoy, deManana] = eventos!.map((e) => e.id);
+
+  // Lo de mañana marcado hoy no hace parecer que lo de hoy ya está.
+  expect((await mateo.supabase.rpc("complete_care_event", { p_event_id: deManana })).error).toBeNull();
+  await rosa.page.goto("/hoy");
+  await expect(rosa.page.getByText("Falta 1 cuidado de hoy.")).toBeVisible();
+  await expect(rosa.page.getByText(/Lo hizo Mateo/)).toHaveCount(0);
+
+  // Solo lectura: la fila entera lleva al cuidado, sin un círculo que no responde.
+  await lucia.page.goto("/hoy");
+  await lucia.page.getByRole("listitem").filter({ hasText: "Todavía nadie" }).first().click({ position: { x: 30, y: 30 } });
+  await expect(lucia.page).toHaveURL(/\/cuidados\/evento\//);
+
+  // Rosa escribe una nota, pero Mateo marca antes: la nota sigue a la vista.
+  await rosa.page.goto(`/cuidados/evento/${deHoy}`);
+  await rosa.page.getByLabel("Nota de esta vez").fill("La escupió");
+  await mateo.supabase.rpc("complete_care_event", { p_event_id: deHoy });
+  await rosa.page.getByRole("button", { name: "Ya lo hice" }).click();
+  await expect(rosa.page.getByText(/Lo hizo Mateo .+ Tu nota no se guardó: «La escupió»/)).toBeVisible();
+
+  // Quitar lo de Mateo pide confirmar, aquí y en Hoy.
+  await rosa.page.getByRole("button", { name: "Deshacer" }).click();
+  const hoja = rosa.page.getByRole("dialog", { name: "¿Quitar lo que marcó otra persona?" });
+  await hoja.getByRole("button", { name: "Dejarlo como está" }).click();
+  await expect(hoja).toBeHidden();
+  await rosa.page.goto("/hoy");
+  await rosa.page.getByRole("button", { name: "Hecho. Deshacer: Pastilla de Toby" }).click();
+  await expect(hoja.getByText(/^Lo hizo Mateo/)).toBeVisible();
+  await hoja.getByRole("button", { name: "Quitar la marca" }).click();
+  await expect(marcar(rosa.page, "Pastilla")).toBeVisible();
   for (const { errores } of [rosa, mateo, lucia]) expect(errores).toEqual([]);
 });
 

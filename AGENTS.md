@@ -56,6 +56,8 @@ Lo que parezca útil pero no esté pedido se propone; no se construye.
 ## Código
 
 - Toda página y server action privada llama a `requireUser()`. El proxy no protege.
+- Toda server action que cambia algo llama a `revalidatePath`: el navegador recuerda 30 segundos lo
+  recién visto (`staleTimes` en `next.config.ts`).
 - Valida la entrada con zod en el servidor. Ante un error, conserva lo que la persona escribió.
 - Fechas: texto `"YYYY-MM-DD"` y `src/lib/fechas.ts`. Dinero: `src/lib/moneda.ts`.
 - La clave secreta de Supabase solo se usa en el servidor y nunca con el prefijo `NEXT_PUBLIC_`.

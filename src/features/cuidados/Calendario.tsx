@@ -85,6 +85,7 @@ export function Calendario({
           <Link
             href={enlaceHoy(filtros, { mes: sumarMeses(mes, -1), dia: null })}
             scroll={false}
+            prefetch={false}
             aria-label="Mes anterior"
             className={flecha}
           >
@@ -96,6 +97,7 @@ export function Calendario({
           <Link
             href={enlaceHoy(filtros, { mes: sumarMeses(mes, 1), dia: null })}
             scroll={false}
+            prefetch={false}
             aria-label="Mes siguiente"
             className={flecha}
           >
@@ -126,6 +128,7 @@ export function Calendario({
                       <Link
                         href={enlaceHoy(filtros, { dia: fecha })}
                         scroll={false}
+                        prefetch={false}
                         aria-current={elegido ? "true" : undefined}
                         aria-label={`${formatFecha(fecha, { weekday: "long", day: "numeric", month: "long" })}${esHoy ? ", hoy" : ""}: ${resumenDelDia(suyos)}`}
                         className={cx(
