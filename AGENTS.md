@@ -59,6 +59,8 @@ Lo que parezca útil pero no esté pedido se propone; no se construye.
 - Fechas: texto `"YYYY-MM-DD"` y `src/lib/fechas.ts`. Dinero: `src/lib/moneda.ts`.
 - La clave secreta de Supabase solo se usa en el servidor y nunca con el prefijo `NEXT_PUBLIC_`.
 - Usa los colores y tamaños del tema en `src/app/globals.css`; no escribas valores sueltos.
+- La letra sigue el tamaño elegido en el celular: no pongas `font-size` en `html` ni alturas fijas al
+  texto, y revisa cada pantalla con la letra al doble. `e2e/accesibilidad.spec.ts` lo comprueba.
 
 ## Una parte está terminada cuando
 

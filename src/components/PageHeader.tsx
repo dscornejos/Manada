@@ -26,7 +26,8 @@ export function PageHeader({
   }
   return (
     <header className="sticky top-0 z-10 -mx-4 -mt-(--arriba) mb-3 bg-ground px-1 pt-[env(safe-area-inset-top)] lg:pt-6">
-      <div className="flex min-h-14 items-center gap-1">
+      {/* Con letra grande, el botón baja a otra línea en vez de tapar el título. */}
+      <div className="flex min-h-14 flex-wrap items-center gap-x-1 pb-1">
         <Link
           href={volver.href}
           aria-label={volver.texto}
@@ -34,8 +35,8 @@ export function PageHeader({
         >
           <Icono nombre="atras" />
         </Link>
-        <h1 className="line-clamp-2 min-w-0 flex-1 text-xl break-words">{title}</h1>
-        {action && <div className="shrink-0 pr-3">{action}</div>}
+        <h1 className="line-clamp-2 min-w-0 flex-[1_1_min(7rem,60%)] text-xl break-words">{title}</h1>
+        {action && <div className="ml-auto max-w-full pr-3 pl-3">{action}</div>}
       </div>
     </header>
   );

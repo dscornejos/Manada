@@ -151,7 +151,7 @@ export function FormularioMascota({ mascota, hoy }: { mascota?: Mascota; hoy: st
 
       <fieldset>
         <legend className="mb-2 font-semibold">Color de su collar</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-2 sm:grid-cols-3">
           {COLORES_COLLAR.map((color) => (
             <label
               key={color}

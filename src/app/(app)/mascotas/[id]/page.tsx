@@ -168,7 +168,7 @@ export default async function PaginaPerfil({ params, searchParams }: PageProps<"
         </List>
 
         <Card>
-          <dl className="grid grid-cols-2 gap-4">
+          <dl className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-4 sm:grid-cols-2">
             {anotados.map(([nombre, valor]) => (
               <div key={nombre}>
                 <dt className="text-sm text-muted">{nombre}</dt>

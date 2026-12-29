@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/EmptyState";
 export default function NoEncontrada() {
   return (
     <EmptyState
+      as="h1"
       title="No encontramos esto"
       action={<ButtonLink href="/mascotas">Ver mis mascotas</ButtonLink>}
     >

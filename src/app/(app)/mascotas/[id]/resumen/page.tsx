@@ -10,7 +10,7 @@ import { leerResumen } from "@/features/mascotas/resumenDatos";
 
 export const metadata: Metadata = { title: "Resumen para el veterinario" };
 
-const ENLACE = "inline-flex min-h-11 items-center underline underline-offset-4";
+const ENLACE = "inline-flex min-h-11 min-w-11 items-center underline underline-offset-4";
 
 export default async function PaginaResumen({ params }: PageProps<"/mascotas/[id]/resumen">) {
   const { id } = await params;

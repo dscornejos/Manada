@@ -18,7 +18,7 @@ import {
 
 export const metadata: Metadata = { title: "Síntomas" };
 
-const ENLACE = "inline-flex min-h-11 items-center underline underline-offset-4";
+const ENLACE = "inline-flex min-h-11 min-w-11 items-center underline underline-offset-4";
 
 export default async function PaginaSintomas({ params }: PageProps<"/mascotas/[id]/sintomas">) {
   const { id } = await params;

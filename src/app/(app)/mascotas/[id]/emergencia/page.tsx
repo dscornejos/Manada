@@ -50,7 +50,7 @@ export default async function PaginaEmergencia({ params }: PageProps<"/mascotas/
               </div>
               <a
                 href={enlaceLlamar(c.telefono)}
-                aria-label={`Llamar a ${c.nombre ?? c.titulo}, ${c.telefono}`}
+                aria-label={`Llamar al ${c.telefono}, ${c.nombre ?? c.titulo}`}
                 className={buttonClass("primary", "min-h-14 text-lg")}
               >
                 Llamar al {c.telefono}

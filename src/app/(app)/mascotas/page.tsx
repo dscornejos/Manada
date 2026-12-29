@@ -39,7 +39,7 @@ export default async function PaginaMascotas() {
     <>
       <PageHeader title="Mascotas" />
       {activas.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-3 sm:grid-cols-3">
           {activas.map(tarjeta)}
           <li className="flex">
             <Link
@@ -63,7 +63,7 @@ export default async function PaginaMascotas() {
       {archivadas.length > 0 && (
         <section className="mt-8 flex flex-col gap-3">
           <h2>Archivadas</h2>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{archivadas.map(tarjeta)}</ul>
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-3 sm:grid-cols-3">{archivadas.map(tarjeta)}</ul>
         </section>
       )}
     </>

@@ -230,7 +230,7 @@ export function FormularioCuidado({
       </Grupo>
 
       {repite && (
-        <div className="grid grid-cols-2 items-end gap-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] items-end gap-3">
           <Field
             label="Cada"
             name="repeat_every"
@@ -277,14 +277,14 @@ export function FormularioCuidado({
       >
         <ul className="flex flex-col gap-2">
           {horas.map((hora, i) => (
-            <li key={i} className="flex items-center gap-2">
+            <li key={i} className="flex flex-wrap items-center gap-2">
               <input
                 type="time"
                 name="times"
                 aria-label={horas.length > 1 ? `Hora ${i + 1}` : "Hora"}
                 value={hora}
                 onChange={(e) => ponerHora(i, e.target.value)}
-                className="min-h-12 w-40 rounded-input border border-field bg-surface px-3 text-base"
+                className="min-h-12 w-[10rem] max-w-full rounded-input border border-field bg-surface px-3 text-base"
               />
               {(horas.length > 1 || hora) && (
                 <Button

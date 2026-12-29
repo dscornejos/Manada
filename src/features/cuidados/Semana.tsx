@@ -35,7 +35,7 @@ export function Semana({
       >
         <AlTocar><Icono nombre="atras" className="size-5" /></AlTocar>
       </Link>
-      <ul className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fit,minmax(2rem,1fr))]">
+      <ul className="grid min-w-0 flex-1 grid-cols-7">
         {dias.map((fecha) => {
           const suyos = porDia.get(fecha) ?? [];
           const elegido = fecha === filtros.dia;
@@ -48,15 +48,15 @@ export function Semana({
                 prefetch={false}
                 aria-current={elegido ? "date" : undefined}
                 aria-label={`${formatFecha(fecha, { weekday: "long", day: "numeric", month: "long" })}${esHoy ? ", hoy" : ""}: ${resumenDelDia(suyos)}`}
-                className="flex min-h-18 flex-col items-center gap-1 rounded-input pt-1 tabular-nums active:bg-ground"
+                className="flex min-h-18 flex-col items-center gap-1 rounded-input pt-1 text-[min(var(--text-base),5vw)] tabular-nums active:bg-ground"
               >
                 <AlTocar className="flex flex-col items-center gap-1">
-                  <span className={cx("text-xs", esHoy ? "font-bold" : "text-muted")}>
+                  <span className={cx("text-[min(var(--text-xs),3.75vw)]", esHoy ? "font-bold" : "text-muted")}>
                     {esHoy ? "hoy" : formatFecha(fecha, { weekday: "short" }).slice(0, 3)}
                   </span>
                   <span
                     className={cx(
-                      "flex size-8 items-center justify-center rounded-full",
+                      "flex size-8 max-w-full items-center justify-center rounded-full",
                       elegido ? "bg-ink font-bold text-on-primary" : esHoy && "border-2 border-ink font-bold",
                     )}
                   >

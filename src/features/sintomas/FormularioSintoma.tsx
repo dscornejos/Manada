@@ -90,7 +90,7 @@ export function FormularioSintoma({
           error={errores.title}
         />
       )}
-      <div className="grid grid-cols-2 items-start gap-3 max-[22rem]:grid-cols-1">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] items-start gap-3">
         <Field
           label="Fecha"
           name="occurred_on"
