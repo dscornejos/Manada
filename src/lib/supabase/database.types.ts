@@ -305,6 +305,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"symptoms": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["symptom_kind"],"note": string | null,"occurred_at": string | null,"occurred_on": string,"pet_id": string,"photo_path": string | null,"title": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["symptom_kind"],"note"?: string | null,"occurred_at"?: string | null,"occurred_on": string,"pet_id": string,"photo_path"?: string | null,"title"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["symptom_kind"],"note"?: string | null,"occurred_at"?: string | null,"occurred_on"?: string,"pet_id"?: string,"photo_path"?: string | null,"title"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "symptoms_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "symptoms_pet_id_fkey"
+      columns: ["pet_id"]
+isOneToOne: false
+      referencedRelation: "pets"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"weights": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"kg": number,"pet_id": string,"weighed_on": string
@@ -418,7 +444,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "care_kind": "vaccine"|"deworming"|"antiparasitic"|"bath"|"grooming"|"medication"|"vet_visit"|"other","care_status": "pending"|"done"|"skipped","delivery_status": "pending"|"sent"|"failed","expense_category": "food"|"vet"|"medicine"|"grooming"|"accessories"|"other","health_kind": "allergy"|"condition"|"vaccine"|"visit","member_role": "owner"|"caregiver"|"viewer","pet_sex": "female"|"male"|"unknown","pet_species": "dog"|"cat"|"other","reminder_channel": "push"|"email","repeat_from": "scheduled"|"completed","repeat_unit": "day"|"week"|"month"|"year"
+            "care_kind": "vaccine"|"deworming"|"antiparasitic"|"bath"|"grooming"|"medication"|"vet_visit"|"other","care_status": "pending"|"done"|"skipped","delivery_status": "pending"|"sent"|"failed","expense_category": "food"|"vet"|"medicine"|"grooming"|"accessories"|"other","health_kind": "allergy"|"condition"|"vaccine"|"visit","member_role": "owner"|"caregiver"|"viewer","pet_sex": "female"|"male"|"unknown","pet_species": "dog"|"cat"|"other","reminder_channel": "push"|"email","repeat_from": "scheduled"|"completed","repeat_unit": "day"|"week"|"month"|"year","symptom_kind": "vomit"|"diarrhea"|"no_appetite"|"low_energy"|"itching"|"cough"|"limp"|"other"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -534,7 +560,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "care_kind": ["vaccine", "deworming", "antiparasitic", "bath", "grooming", "medication", "vet_visit", "other"],"care_status": ["pending", "done", "skipped"],"delivery_status": ["pending", "sent", "failed"],"expense_category": ["food", "vet", "medicine", "grooming", "accessories", "other"],"health_kind": ["allergy", "condition", "vaccine", "visit"],"member_role": ["owner", "caregiver", "viewer"],"pet_sex": ["female", "male", "unknown"],"pet_species": ["dog", "cat", "other"],"reminder_channel": ["push", "email"],"repeat_from": ["scheduled", "completed"],"repeat_unit": ["day", "week", "month", "year"]
+            "care_kind": ["vaccine", "deworming", "antiparasitic", "bath", "grooming", "medication", "vet_visit", "other"],"care_status": ["pending", "done", "skipped"],"delivery_status": ["pending", "sent", "failed"],"expense_category": ["food", "vet", "medicine", "grooming", "accessories", "other"],"health_kind": ["allergy", "condition", "vaccine", "visit"],"member_role": ["owner", "caregiver", "viewer"],"pet_sex": ["female", "male", "unknown"],"pet_species": ["dog", "cat", "other"],"reminder_channel": ["push", "email"],"repeat_from": ["scheduled", "completed"],"repeat_unit": ["day", "week", "month", "year"],"symptom_kind": ["vomit", "diarrhea", "no_appetite", "low_energy", "itching", "cough", "limp", "other"]
           }
         }
 } as const

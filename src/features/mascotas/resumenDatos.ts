@@ -1,3 +1,4 @@
+import { leerSintomas } from "@/features/sintomas/datos";
 import { requireUser } from "@/lib/supabase/server";
 import { leerCarne } from "./carne";
 import { leerMascota, leerPesos, leerRegistros } from "./datos";
@@ -8,9 +9,10 @@ import { armarResumen } from "./resumen";
 export async function leerResumen(petId: string) {
   const { mascota, rol } = await leerMascota(petId);
   const { supabase } = await requireUser();
-  const [registros, pesos, planes, vista] = await Promise.all([
+  const [registros, pesos, sintomas, planes, vista] = await Promise.all([
     leerRegistros(petId),
     leerPesos(petId),
+    leerSintomas(petId),
     supabase
       .from("care_plans")
       .select(
@@ -32,6 +34,7 @@ export async function leerResumen(petId: string) {
     mascota,
     registros,
     pesos,
+    sintomas,
     medicinas: planes.data!.map(({ care_events, ...plan }) => ({
       ...plan,
       ultimaDosis: care_events[0]?.done_at ?? null,

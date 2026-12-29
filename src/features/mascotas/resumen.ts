@@ -1,4 +1,12 @@
+import { agrupar } from "@/features/cuidados/mes";
 import { describirRegla, type Regla } from "@/features/cuidados/textos";
+import {
+  claveSintoma,
+  DIAS_RESUMEN,
+  nombreSintoma,
+  veces,
+  type Sintoma,
+} from "@/features/sintomas/modelo";
 import { formatFecha, hoyEn, sumarDias } from "@/lib/fechas";
 import { cuandoToca, type DatosCarne, TIPOS_CARNE } from "./carne";
 import { cambio, edad, formatKg } from "./formato";
@@ -8,6 +16,7 @@ import { ESPECIES, SEXOS, type Mascota, type Peso, type RegistroSalud } from "./
 const DIAS_RECIENTES = 180;
 export const MAX_CONSULTAS = 5;
 export const MAX_PESOS = 6;
+const MAX_FECHAS = 10;
 
 export type Medicina = Regla & {
   title: string;
@@ -48,6 +57,8 @@ type Entrada = {
   /** Del más reciente al más antiguo. */
   pesos: Pick<Peso, "weighed_on" | "kg">[];
   medicinas: Medicina[];
+  /** Del más reciente al más antiguo. */
+  sintomas: Pick<Sintoma, "kind" | "title" | "occurred_on" | "note">[];
   desparasitaciones: DatosCarne["dewormings"];
   hoy: string;
 };
@@ -70,6 +81,11 @@ export function armarResumen(entrada: Entrada): Resumen {
 
   const secciones: Seccion[] = [
     { titulo: "Alergias", filas: deTipo("allergy"), vacio: "No hay alergias anotadas." },
+    {
+      titulo: `Síntomas de los últimos ${DIAS_RESUMEN} días`,
+      filas: filasDeSintomas(entrada.sintomas, hoy),
+      vacio: "No hay síntomas anotados en estos días.",
+    },
     {
       titulo: "Medicinas que toma",
       filas: ahora.map((m) => filaMedicina(m, hoy)),
@@ -136,6 +152,32 @@ function describirMascota(m: Entrada["mascota"], hoy: string): string[] {
       : "Edad sin anotar",
     `Esterilización: ${esterilizacion}`,
   ];
+}
+
+/** Una fila por síntoma, con sus fechas: así se ve si se repite. Lo más repetido, primero. */
+function filasDeSintomas(sintomas: Entrada["sintomas"], hoy: string): Fila[] {
+  const desde = sumarDias(hoy, 1 - DIAS_RESUMEN);
+  const corta = (dia: string) => formatFecha(dia, { day: "numeric", month: "long" });
+  const grupos = agrupar(
+    sintomas.filter((s) => s.occurred_on >= desde && s.occurred_on <= hoy),
+    claveSintoma,
+  );
+  return [...grupos.values()]
+    .sort((a, b) => b.length - a.length)
+    .map((suyos) => {
+      const fechas = suyos.slice(0, MAX_FECHAS).map((s) => corta(s.occurred_on));
+      const faltan = suyos.length - fechas.length;
+      return {
+        titulo: `${nombreSintoma(suyos[0])}: ${veces(suyos.length)}`,
+        detalle: `${fechas.join(", ")}${faltan > 0 ? ` y ${veces(faltan)} más` : ""}`,
+        nota:
+          suyos
+            .slice(0, MAX_FECHAS)
+            .filter((s) => s.note)
+            .map((s) => `${corta(s.occurred_on)}: ${s.note}`)
+            .join("\n") || null,
+      };
+    });
 }
 
 const diaDeDosis = (m: Medicina) => m.ultimaDosis && hoyEn("America/Lima", new Date(m.ultimaDosis));

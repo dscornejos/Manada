@@ -16,7 +16,7 @@ const SECCIONES: { href: string; texto: string; icono: NombreIcono }[] = [
 ];
 
 /** Al escribir, el pie de la pantalla es del botón de guardar. */
-const FORMULARIO = /\/(nuevo|nueva|editar|plantillas)$|^\/gastos\/.|\/(salud|peso)\/./;
+const FORMULARIO = /\/(nuevo|nueva|editar|plantillas)$|^\/gastos\/.|\/(salud|peso|sintomas)\/./;
 
 /** Barra inferior en celulares y tablets; columna lateral en escritorio. */
 export function BottomNav({ puedeAnotar }: { puedeAnotar: boolean }) {
@@ -91,6 +91,12 @@ export function BottomNav({ puedeAnotar }: { puedeAnotar: boolean }) {
               onClick={cerrar}
               title="Un cuidado"
               detail="Vacuna, medicina, baño o lo que toque"
+            />
+            <FilaEnlace
+              href="/sintomas/nuevo"
+              onClick={cerrar}
+              title="Un síntoma"
+              detail="Vomitó, no comió o algo que te preocupa"
             />
             <FilaEnlace
               href="/gastos#anotar"

@@ -7,7 +7,7 @@ claves, correos ni datos reales.
 ## Alcance
 
 Solo la V1: perfil de la mascota, cuidados con recordatorios, cuidado compartido con roles,
-gastos simples y carné de vacunas para compartir. Quedan fuera dieta diaria, IA, WhatsApp, red social, pagos y división de deudas.
+gastos simples, carné de vacunas para compartir y bitácora de síntomas. Quedan fuera dieta diaria, IA, WhatsApp, red social, pagos y división de deudas.
 Lo que parezca útil pero no esté pedido se propone; no se construye.
 
 ## Cada parte en su carpeta
@@ -15,6 +15,7 @@ Lo que parezca útil pero no esté pedido se propone; no se construye.
 | Parte | Carpeta | Rutas |
 | --- | --- | --- |
 | Mascotas, salud, peso y carné | `src/features/mascotas` | `/mascotas/**`, `/carne/[token]` |
+| Síntomas | `src/features/sintomas` | `/sintomas/nuevo`, `/mascotas/[id]/sintomas/**` |
 | Cuidados, Hoy y calendario | `src/features/cuidados` | `/hoy`, `/calendario`, `/cuidados/**` |
 | Invitaciones y roles | `src/features/miembros` | `/invitacion/[token]`, `/mascotas/[id]/personas` |
 | Gastos | `src/features/gastos` | `/gastos/**` |

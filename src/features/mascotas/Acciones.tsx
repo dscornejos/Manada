@@ -31,7 +31,7 @@ function useAccion() {
 }
 
 /** Botón de borrar que siempre pide confirmar. */
-function Borrar({
+export function Borrar({
   texto,
   titulo,
   detalle,
@@ -68,7 +68,7 @@ export function BorrarMascota({ petId, nombre }: { petId: string; nombre: string
     <Borrar
       texto={`Borrar a ${nombre}`}
       titulo={`¿Borrar a ${nombre}?`}
-      detalle="Se borran su perfil, salud, peso, cuidados y gastos, para todas las personas. No se puede deshacer."
+      detalle="Se borran su perfil, salud, síntomas, peso, cuidados y gastos, para todas las personas. No se puede deshacer."
       accion={() => borrarMascota(petId)}
     />
   );

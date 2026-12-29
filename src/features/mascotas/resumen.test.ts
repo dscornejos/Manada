@@ -33,6 +33,7 @@ const armar = (cambios: Partial<Parameters<typeof armarResumen>[0]> = {}) =>
     registros: [],
     pesos: [],
     medicinas: [],
+    sintomas: [],
     desparasitaciones: [],
     hoy: HOY,
     ...cambios,
@@ -80,6 +81,27 @@ describe("armarResumen", () => {
           "Cada día a las 8:00\u00a0a.\u00a0m. Desde el 1 de diciembre de 2026. Hasta el 10 de enero de 2027. Última dosis marcada: 27 de diciembre de 2026.",
         nota: "Media pastilla",
       },
+    ]);
+  });
+
+  it("junta los síntomas de los últimos 30 días y dice cuántas veces pasaron", () => {
+    const vomito = (occurred_on: string, note: string | null = null) =>
+      ({ kind: "vomit", title: null, occurred_on, note }) as const;
+    const r = armar({
+      sintomas: [
+        { kind: "no_appetite", title: null, occurred_on: HOY, note: null },
+        vomito("2026-12-27"),
+        vomito("2026-12-24", "Comió pasto"),
+        vomito("2026-10-01"),
+      ],
+    });
+    expect(seccion(r, "Síntomas de los últimos 30 días").filas).toEqual([
+      {
+        titulo: "Vomitó: 2 veces",
+        detalle: "27 de diciembre, 24 de diciembre",
+        nota: "24 de diciembre: Comió pasto",
+      },
+      { titulo: "No comió: 1 vez", detalle: "28 de diciembre", nota: null },
     ]);
   });
 
