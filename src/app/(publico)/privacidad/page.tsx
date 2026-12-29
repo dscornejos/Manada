@@ -72,8 +72,8 @@ export default async function PaginaPrivacidad() {
           </li>
           <li>
             <strong>Tus mascotas:</strong> lo que tú y tu familia anotan. Puede ser su perfil,
-            salud, síntomas, peso, cuidados, gastos, fotos, documentos y los teléfonos de su
-            veterinario y su clínica.
+            salud, síntomas, peso, cuidados, gastos, fotos, documentos, indicaciones de la casa y los
+            teléfonos de su veterinario y su clínica.
           </li>
           <li>
             <strong>Tus avisos:</strong> la hora que eliges y los datos que da tu navegador para
@@ -99,8 +99,17 @@ export default async function PaginaPrivacidad() {
             incluidos los gastos. No ven tu correo ni tus otras mascotas.
           </li>
           <li>
-            Quien tenga un link de invitación vigente ve el nombre y la foto de la mascota. El link
-            vence a los 7 días.
+            Si invitas a alguien por unos días, deja de ver todo al terminar el último. Las
+            indicaciones de la casa las ven solo los dueños y esa persona, mientras tenga acceso.
+            Los dueños la siguen viendo en su lista hasta que salga o la retiren, y los demás
+            miembros pueden ver su nombre en lo que hizo.
+          </li>
+          <li>
+            Si guardó el link del carné de vacunas, podrá abrirlo hasta que un dueño lo desactive.
+          </li>
+          <li>
+            Quien tenga un link de invitación vigente ve el nombre y la foto de la mascota, y las
+            fechas del acceso si es por unos días. El link vence a los 7 días o antes.
           </li>
           <li>
             Si un dueño crea el link del carné de vacunas, quien lo tenga ve sin cuenta el nombre, la

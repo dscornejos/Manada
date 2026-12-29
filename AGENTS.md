@@ -34,9 +34,12 @@ Lo que parezca útil pero no esté pedido se propone; no se construye.
   puede hacer, pero quien decide es la base.
 - Dueño: todo. Cuidador: marca cuidados, cambia planes, agrega registros y corrige los propios.
   Solo lectura: ve todo, incluidos los gastos, y no cambia nada.
+- Un acceso puede tener fecha de inicio y fin (`pet_members.starts_on` y `ends_on`, en hora de Lima).
+  El límite vive en `private.my_pets(roles)`: toda política o función nueva decide con ella, nunca
+  con `pet_members`, que también guarda a quien ya terminó o aún no empieza.
 - Se usan funciones, no escrituras directas, para: `create_pet`, `create_invitation`,
   `preview_invitation`, `accept_invitation`, `complete_care_event`, `reopen_care_event`,
-  `register_push_subscription`, `delete_my_account` y `create_pet_card`.
+  `register_push_subscription`, `leave_pet`, `delete_my_account` y `create_pet_card`.
 - El carné se lee sin cuenta con `read_pet_card`. Lo que devuelve es público para quien tenga el
   link: no le agregues datos sin decidirlo con el dueño del proyecto, y actualiza `/privacidad`.
 - `complete_care_event` devuelve cómo quedó el evento. Si otra persona lo marcó antes, muestra su

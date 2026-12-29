@@ -5,34 +5,45 @@ import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
 import { FormMessage } from "@/components/FormMessage";
 import { crearInvitacion } from "./accionesPersonas";
+import { comoAcceso, ElegirPlazo, plazoInicial } from "./ElegirPlazo";
 import { ElegirRol } from "./ElegirRol";
 import { INVITADO, ROLES_INVITABLES } from "./roles";
 
 type RolInvitable = (typeof ROLES_INVITABLES)[number];
 
 /** Contenido de la hoja para invitar: un toque crea el link y abre el menú para enviarlo. */
-export function Invitar({ petId, mascota }: { petId: string; mascota: string }) {
+export function Invitar({ petId, mascota, hoy }: { petId: string; mascota: string; hoy: string }) {
   const [rol, setRol] = useState<RolInvitable>("caregiver");
+  const [plazo, setPlazo] = useState(() => plazoInicial(hoy));
   const [eligiendo, setEligiendo] = useState(false);
-  // Un link por rol: volver a tocar envía el mismo, no crea otro.
-  const [links, setLinks] = useState<Partial<Record<RolInvitable, string>>>({});
+  // Un link por cada acceso elegido: volver a tocar envía el mismo; con otro rol o fechas, crea otro.
+  const [links, setLinks] = useState<Record<string, string>>({});
   const [aMano, setAMano] = useState(false);
   const [error, setError] = useState<string>();
   const [aviso, setAviso] = useState<string>();
   const [creando, empezar] = useTransition();
+  const acceso = { rol, ...comoAcceso(plazo) };
+  const clave = JSON.stringify(plazo.porDias ? acceso : rol);
   const mensaje = `Te invito a cuidar a ${mascota} en Manada.`;
+
+  /** Con otro acceso, lo que se dijo del link anterior ya no vale. */
+  function alCambiar() {
+    setAMano(false);
+    setAviso(undefined);
+    setError(undefined);
+  }
 
   function conLink(usar: (link: string) => Promise<void>) {
     setError(undefined);
     setAviso(undefined);
     empezar(async () => {
       try {
-        let link = links[rol];
+        let link = links[clave];
         if (!link) {
-          const resultado = await crearInvitacion(petId, rol);
+          const resultado = await crearInvitacion(petId, acceso);
           if (!resultado.ok) return setError(resultado.error);
           link = `${window.location.origin}/invitacion/${resultado.codigo}`;
-          setLinks((antes) => ({ ...antes, [rol]: link }));
+          setLinks((antes) => ({ ...antes, [clave]: link }));
         }
         await usar(link);
       } catch {
@@ -81,8 +92,7 @@ export function Invitar({ petId, mascota }: { petId: string; mascota: string }) 
           valor={rol}
           onChange={(nuevo) => {
             setRol(nuevo as RolInvitable);
-            setAMano(false);
-            setAviso(undefined);
+            alCambiar();
           }}
         />
       ) : (
@@ -93,18 +103,26 @@ export function Invitar({ petId, mascota }: { petId: string; mascota: string }) 
           </Button>
         </div>
       )}
+      <ElegirPlazo
+        valor={plazo}
+        onChange={(nuevo) => {
+          setPlazo(nuevo);
+          alCambiar();
+        }}
+        hoy={hoy}
+      />
       <div>
         <p className="text-sm text-muted">Tu mensaje</p>
         <p className="mt-1 rounded-list bg-ground px-4 py-3 break-words">
           {mensaje} <span className="text-muted">Y el link para entrar.</span>
         </p>
       </div>
-      {aMano && links[rol] && (
+      {aMano && links[clave] && (
         <Field
           label="Link de la invitación"
           hint="No pudimos copiarlo. Mantenlo presionado y cópialo a mano."
           readOnly
-          value={links[rol]}
+          value={links[clave]}
           onFocus={(evento) => evento.target.select()}
         />
       )}
@@ -116,7 +134,9 @@ export function Invitar({ petId, mascota }: { petId: string; mascota: string }) 
       <Button variant="secondary" disabled={creando} onClick={() => conLink(copiar)}>
         Copiar link
       </Button>
-      <p className="text-center text-sm text-muted">Sirve para una persona y vence en 7 días.</p>
+      <p className="text-center text-sm text-muted">
+        Sirve para una persona y vence en 7 días{plazo.porDias && ", o antes si el acceso termina"}.
+      </p>
     </form>
   );
 }

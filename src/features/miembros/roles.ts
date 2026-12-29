@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatFecha } from "@/lib/fechas";
 import type { Database } from "@/lib/supabase/database.types";
 
 export type Rol = Database["public"]["Enums"]["member_role"];
@@ -37,6 +38,42 @@ export const INVITADO = {
 export const esquemaRol = z.enum(ROLES, "Elige un rol.");
 export const esquemaRolInvitable = z.enum(ROLES_INVITABLES, "Elige un rol.");
 
+/** Un acceso por unos días. Las dos fechas cuentan completas, en hora de Lima, como en la base. */
+export type Plazo = { desde: string; hasta: string };
+export const ZONA_DE_LOS_PLAZOS = "America/Lima";
+export const MAX_INDICACIONES = 2000;
+
+/** null: sin fecha de fin. */
+export const esquemaPlazo = z
+  .object({ desde: z.iso.date("Elige desde qué día."), hasta: z.iso.date("Elige hasta qué día.") })
+  .refine((p) => p.hasta >= p.desde, "El último día no puede ser antes del primero.")
+  .nullable();
+export const esquemaIndicaciones = z
+  .string()
+  .trim()
+  .max(MAX_INDICACIONES, `Usa ${MAX_INDICACIONES} caracteres como máximo.`);
+
+/** Las dos fechas vienen juntas o no vienen. */
+export function plazoDe(fila: { starts_on: string | null; ends_on: string | null }): Plazo | null {
+  return fila.starts_on && fila.ends_on ? { desde: fila.starts_on, hasta: fila.ends_on } : null;
+}
+
+export type Momento = "antes" | "durante" | "despues";
+
+export function momentoDe({ desde, hasta }: Plazo, hoy: string): Momento {
+  if (hoy < desde) return "antes";
+  return hoy > hasta ? "despues" : "durante";
+}
+
+export const diaCorto = (fecha: string) => formatFecha(fecha, { day: "numeric", month: "long" });
+
+/** "del 3 al 5 de enero", "del 30 de diciembre al 5 de enero" o "solo el 5 de enero" */
+export function textoPlazo({ desde, hasta }: Plazo): string {
+  if (desde === hasta) return `solo el ${diaCorto(hasta)}`;
+  const mismoMes = desde.slice(0, 7) === hasta.slice(0, 7);
+  return `del ${mismoMes ? Number(desde.slice(8)) : diaCorto(desde)} al ${diaCorto(hasta)}`;
+}
+
 /** Traduce los errores de la base a una frase que diga qué hacer. */
 export function mensajeDePersonas(
   error: { message?: string; code?: string },
@@ -48,6 +85,7 @@ export function mensajeDePersonas(
   if (error.message === "invitation_invalid") {
     return "Este link ya no sirve. Pide uno nuevo a quien te invitó.";
   }
+  if (error.message === "stay_ended") return "Ese último día ya pasó. Elige otro.";
   if (error.code === "42501") return "Solo un dueño puede hacer esto. Pídele que lo haga por ti.";
   return porDefecto;
 }

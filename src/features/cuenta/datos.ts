@@ -1,3 +1,4 @@
+import { hoyEn } from "@/lib/fechas";
 import { requireUser } from "@/lib/supabase/server";
 import { repartir, type Reparto } from "./logica";
 
@@ -7,7 +8,11 @@ export async function leerReparto(): Promise<Reparto> {
   // Los permisos ya limitan las dos consultas a sus mascotas, también las archivadas.
   const [mascotas, miembros] = await Promise.all([
     supabase.from("pets").select("id, name").order("name"),
-    supabase.from("pet_members").select("pet_id, user_id, role"),
+    // Quien ya terminó su acceso no cuenta como alguien que cuida a la mascota.
+    supabase
+      .from("pet_members")
+      .select("pet_id, user_id, role")
+      .or(`ends_on.is.null,ends_on.gte.${hoyEn("America/Lima")}`),
   ]);
   const error = mascotas.error ?? miembros.error;
   if (error) throw new Error(`No se pudieron leer las mascotas: ${error.message}`);

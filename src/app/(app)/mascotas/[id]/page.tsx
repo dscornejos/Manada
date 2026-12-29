@@ -19,6 +19,7 @@ import { PrimerosPasos } from "@/features/mascotas/PrimerosPasos";
 import { leerGuia } from "@/features/mascotas/primerosPasosDatos";
 import { ESPECIES, puedeAgregar, SEXOS } from "@/features/mascotas/modelo";
 import { resumenCuidados } from "@/features/mascotas/rutina";
+import { IndicacionesDeLaCasa } from "@/features/miembros/Estadias";
 import { formatFecha } from "@/lib/fechas";
 
 const SOBRE_COLLAR =
@@ -156,6 +157,7 @@ export default async function PaginaPerfil({ params, searchParams }: PageProps<"
         {mascota.archived_at && (
           <FormMessage tono="info">{mascota.name} está en el archivo.</FormMessage>
         )}
+        <IndicacionesDeLaCasa petId={id} />
 
         {recien > 0 && <Agregados cuantos={recien} mascota={mascota.name} />}
 

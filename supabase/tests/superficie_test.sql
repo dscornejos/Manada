@@ -15,10 +15,10 @@ select pg_temp.igual('sin cuenta: funciones', pg_temp.llama('anon', 'public'),
 select pg_temp.igual('sin cuenta: internas', pg_temp.llama('anon', 'private'), null);
 select pg_temp.igual('con cuenta: funciones', pg_temp.llama('authenticated', 'public'),
   'accept_invitation complete_care_event create_invitation create_pet create_pet_card '
-  || 'delete_my_account preview_invitation preview_pet_card read_pet_card '
+  || 'delete_my_account leave_pet my_stays preview_invitation preview_pet_card read_pet_card '
   || 'register_push_subscription reopen_care_event');
 select pg_temp.igual('con cuenta: internas', pg_temp.llama('authenticated', 'private'),
-  'my_co_members my_pets');
+  'my_co_members my_pets today');
 
 select pg_temp.igual('sin cuenta: tablas', (
   select string_agg(c.relname, ' ' order by c.relname) from pg_class c

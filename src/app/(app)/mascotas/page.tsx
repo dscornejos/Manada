@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { hoyDeLaPersona, leerMascotas } from "@/features/mascotas/datos";
 import { edad } from "@/features/mascotas/formato";
 import { ESPECIES } from "@/features/mascotas/modelo";
+import { Estadias } from "@/features/miembros/Estadias";
 
 export const metadata: Metadata = { title: "Mascotas" };
 
@@ -38,6 +39,7 @@ export default async function PaginaMascotas() {
   return (
     <>
       <PageHeader title="Mascotas" />
+      <Estadias />
       {activas.length > 0 ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {activas.map(tarjeta)}

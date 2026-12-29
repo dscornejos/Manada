@@ -44,7 +44,11 @@ export const leerContextoSinFotos = cache(async () => {
       .select("id, name, collar_color, photo_path, created_at")
       .is("archived_at", null)
       .order("name"),
-    supabase.from("pet_members").select("pet_id, user_id, role"),
+    // A quien ya terminó su acceso no se le deja nada a cargo.
+    supabase
+      .from("pet_members")
+      .select("pet_id, user_id, role")
+      .or(`ends_on.is.null,ends_on.gte.${hoyEn("America/Lima")}`),
   ]);
   if (perfiles.error) fallar("los perfiles", perfiles.error);
   if (mascotas.error) fallar("las mascotas", mascotas.error);

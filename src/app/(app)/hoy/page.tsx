@@ -16,6 +16,7 @@ import { aLas, cuando, mayuscula } from "@/features/cuidados/textos";
 import { SinMascotas } from "@/features/cuidados/Vacios";
 import { PrimerosPasos } from "@/features/mascotas/PrimerosPasos";
 import { leerGuiaReciente } from "@/features/mascotas/primerosPasosDatos";
+import { Estadias } from "@/features/miembros/Estadias";
 import { leerSintomasRecientes } from "@/features/sintomas/datos";
 import { sintomasPorMascota } from "@/features/sintomas/SintomasRecientes";
 import { formatFecha, sumarDias } from "@/lib/fechas";
@@ -32,6 +33,7 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
     return (
       <>
         <PageHeader title="Hoy" />
+        <Estadias />
         <SinMascotas />
       </>
     );
@@ -129,6 +131,7 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
           </Link>
         }
       />
+      <Estadias />
       <div className="flex flex-col gap-4">
         {mes ? (
           <Calendario ctx={ctx} eventos={eventos} filtros={{ ...filtros, mes }} />

@@ -7,7 +7,7 @@ import { Icono } from "@/components/Icono";
 import { Logo } from "@/components/Logo";
 import { AceptarInvitacion } from "@/features/miembros/AceptarInvitacion";
 import { leerInvitacion } from "@/features/miembros/invitacion";
-import { INVITADO } from "@/features/miembros/roles";
+import { INVITADO, textoPlazo } from "@/features/miembros/roles";
 import { conNext, rutaSegura } from "@/lib/rutas";
 import { getUser } from "@/lib/supabase/server";
 
@@ -50,6 +50,11 @@ export default async function PaginaInvitacion({ params }: PageProps<"/invitacio
                 </li>
               ))}
             </ul>
+            {invitacion.plazo && (
+              <p className="mt-3">
+                Tendrás acceso <strong>{textoPlazo(invitacion.plazo)}</strong>. Después se quita solo.
+              </p>
+            )}
           </Card>
           {usuario ? (
             <div className="flex flex-col gap-3">

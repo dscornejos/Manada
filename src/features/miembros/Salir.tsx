@@ -7,7 +7,17 @@ import { FormMessage } from "@/components/FormMessage";
 import { Sheet } from "@/components/Sheet";
 import { salirDeMascota } from "./accionesPersonas";
 
-export function Salir({ petId, mascota }: { petId: string; mascota: string }) {
+/** `terminado`: su acceso por unos días ya acabó y solo queda en la lista de los dueños. */
+export function Salir({
+  petId,
+  mascota,
+  terminado = false,
+}: {
+  petId: string;
+  mascota: string;
+  terminado?: boolean;
+}) {
+  const accion = terminado ? `Salir de la lista de ${mascota}` : `Dejar de cuidar a ${mascota}`;
   const [abierta, setAbierta] = useState(false);
   const [error, setError] = useState<string>();
   const [ocupado, empezar] = useTransition();
@@ -28,7 +38,7 @@ export function Salir({ petId, mascota }: { petId: string; mascota: string }) {
   return (
     <>
       <Button variant="secondary" onClick={() => setAbierta(true)}>
-        Dejar de cuidar a {mascota}
+        {accion}
       </Button>
       <Sheet
         open={abierta}
@@ -36,12 +46,14 @@ export function Salir({ petId, mascota }: { petId: string; mascota: string }) {
           setAbierta(false);
           setError(undefined);
         }}
-        title={`¿Dejar de cuidar a ${mascota}?`}
+        title={`¿${accion}?`}
       >
         <div className="flex flex-col gap-4">
           <p>
-            Ya no verás a {mascota}. Lo que registraste se conserva. Para volver necesitarás otra
-            invitación.
+            {terminado
+              ? "Sus dueños ya no te verán en la lista de personas."
+              : `Ya no verás a ${mascota}.`}{" "}
+            Lo que registraste se conserva. Para volver necesitarás otra invitación.
           </p>
           <FormMessage>{error}</FormMessage>
           <Button disabled={ocupado} onClick={salir}>

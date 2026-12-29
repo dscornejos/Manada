@@ -147,6 +147,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"house_notes": {
+                  Row: {
+                    "body": string,"pet_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"pet_id": string,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string,"pet_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "house_notes_pet_id_user_id_fkey"
+      columns: ["pet_id","user_id"]
+isOneToOne: true
+      referencedRelation: "pet_members"
+      referencedColumns: ["pet_id","user_id"]
+    }
+                  ]
                 },"pet_cards": {
                   Row: {
                     "created_at": string,"pet_id": string,"token": string
@@ -169,14 +189,14 @@ isOneToOne: true
                   ]
                 },"pet_invitations": {
                   Row: {
-                    "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"created_by": string | null,"expires_at": string,"id": string,"pet_id": string,"revoked_at": string | null,"role": Database["public"]['Enums']["member_role"],"token_hash": string
+                    "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"created_by": string | null,"ends_on": string | null,"expires_at": string,"house_note": string | null,"id": string,"pet_id": string,"revoked_at": string | null,"role": Database["public"]['Enums']["member_role"],"starts_on": string | null,"token_hash": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"id"?: string,"pet_id": string,"revoked_at"?: string | null,"role": Database["public"]['Enums']["member_role"],"token_hash": string
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string | null,"expires_at"?: string,"house_note"?: string | null,"id"?: string,"pet_id": string,"revoked_at"?: string | null,"role": Database["public"]['Enums']["member_role"],"starts_on"?: string | null,"token_hash": string
                   }
                   Update: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"id"?: string,"pet_id"?: string,"revoked_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"token_hash"?: string
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string | null,"expires_at"?: string,"house_note"?: string | null,"id"?: string,"pet_id"?: string,"revoked_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"starts_on"?: string | null,"token_hash"?: string
                   }
                   Relationships: [
                     {
@@ -201,14 +221,14 @@ isOneToOne: false
                   ]
                 },"pet_members": {
                   Row: {
-                    "created_at": string,"pet_id": string,"role": Database["public"]['Enums']["member_role"],"user_id": string
+                    "created_at": string,"ends_on": string | null,"pet_id": string,"role": Database["public"]['Enums']["member_role"],"starts_on": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"pet_id": string,"role": Database["public"]['Enums']["member_role"],"user_id": string
+                    "created_at"?: string,"ends_on"?: string | null,"pet_id": string,"role": Database["public"]['Enums']["member_role"],"starts_on"?: string | null,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"pet_id"?: string,"role"?: Database["public"]['Enums']["member_role"],"user_id"?: string
+                    "created_at"?: string,"ends_on"?: string | null,"pet_id"?: string,"role"?: Database["public"]['Enums']["member_role"],"starts_on"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -392,7 +412,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "create_invitation":
-{ Args: { "p_pet_id": string,"p_role": Database["public"]['Enums']["member_role"] }; Returns: {
+{ Args: { "p_ends_on"?: string,"p_house_note"?: string,"p_pet_id": string,"p_role": Database["public"]['Enums']["member_role"],"p_starts_on"?: string }; Returns: {
               "expires_at": string,"invitation_id": string,"token": string
             }[]
                            },
@@ -408,9 +428,17 @@ isOneToOne: false
 "finish_reminder":
 { Args: { "p_error"?: string,"p_id": string,"p_retry"?: boolean,"p_sent": boolean }; Returns: undefined
                            },
+"leave_pet":
+{ Args: { "p_pet_id": string }; Returns: boolean
+                           },
+"my_stays":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "ends_on": string,"pet_id": string,"pet_name": string,"starts_on": string,"today": string
+            }[]
+                           },
 "preview_invitation":
 { Args: { "p_token": string }; Returns: {
-              "expires_at": string,"pet_name": string,"pet_photo_path": string,"role": Database["public"]['Enums']["member_role"]
+              "ends_on": string,"expires_at": string,"pet_name": string,"pet_photo_path": string,"role": Database["public"]['Enums']["member_role"],"starts_on": string
             }[]
                            },
 "preview_pet_card":
