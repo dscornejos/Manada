@@ -72,7 +72,8 @@ export default async function PaginaPrivacidad() {
           </li>
           <li>
             <strong>Tus mascotas:</strong> lo que tú y tu familia anotan. Puede ser su perfil,
-            salud, peso, cuidados, gastos, fotos y documentos.
+            salud, peso, cuidados, gastos, fotos, documentos y los teléfonos de su veterinario y su
+            clínica.
           </li>
           <li>
             <strong>Tus avisos:</strong> la hora que eliges y los datos que da tu navegador para

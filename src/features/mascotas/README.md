@@ -10,3 +10,6 @@ Perfil de cada mascota: datos, foto, color de collar, salud y peso.
   Desactivar borra el código: el siguiente link es otro.
 - `resumen.ts`, `resumenDatos.ts`, `resumenPdf.ts`: el resumen para el veterinario, en `/mascotas/[id]/resumen`.
   `armarResumen()` decide qué sale; la página y el PDF pintan lo mismo. Solo lo abre la familia: no tiene link público.
+- `emergencia.ts`, `accionesEmergencia.ts`: la ficha de `/mascotas/[id]/emergencia`. Los teléfonos son
+  columnas de `pets` (los cambia un dueño, los ve todo miembro) y las alergias salen de los registros
+  de salud. No forma parte del carné público.
