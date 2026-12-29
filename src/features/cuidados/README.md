@@ -17,6 +17,10 @@ dueño o cuidador para marcar.
 
 Al mirar hoy, cada mascota muestra también lo atrasado y los próximos 7 días.
 
+Con dos o más atrasados, "Marcar varios a la vez" (`MarcarVarios.tsx`) los marca como hechos o los
+omite juntos, mascota por mascota. Nada viene elegido; lo de salud va aparte y se confirma antes de
+darlo por hecho; las vacunas quedan fuera. "Deshacer" solo toca lo que cambió esa vez.
+
 Al marcar una vacuna como hecha se ofrece guardarla en Salud y anotar su costo (`GuardarVacuna.tsx`).
 El gasto queda unido a esa vez por `care_event_id`; si se deja para después, el botón sigue en
 `/cuidados/evento/[id]`.
