@@ -39,6 +39,15 @@
    */
   --spacing: min(0.25rem, 5px);
 
+  --animate-chapita: chapita 1.6s ease-out 0.2s;
+
+  @keyframes chapita {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(14deg); }
+    45% { transform: rotate(-9deg); }
+    70% { transform: rotate(4deg); }
+  }
+
   --radius-input: 0.75rem;
   --radius-button: 0.875rem;
   --radius-list: 1.25rem;
