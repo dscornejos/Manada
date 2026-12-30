@@ -10,7 +10,9 @@ import { leerContexto, leerContextoSinFotos, leerEventos, leerHoy, puedeEditar }
 import { DiaPorMascota } from "@/features/cuidados/DiaPorMascota";
 import { enlaceHoy, resumenDeHoy } from "@/features/cuidados/enlaces";
 import { FiltroPersona } from "@/features/cuidados/FiltroPersona";
+import { MandarPendientes } from "@/features/cuidados/MandarPendientes";
 import { diaValido, mesValido, porFechaYHora, semanaDe, sumarMeses, tocaA } from "@/features/cuidados/mes";
+import { pendientesPorMascota, tituloDePendientes } from "@/features/cuidados/pendientes";
 import { Semana } from "@/features/cuidados/Semana";
 import { aLas, cuando, mayuscula } from "@/features/cuidados/textos";
 import { SinMascotas } from "@/features/cuidados/Vacios";
@@ -153,6 +155,12 @@ export default async function PaginaHoy({ searchParams }: PageProps<"/hoy">) {
             />
           )}
         </div>
+        {dia === ctx.hoy && hayPendientes && (
+          <MandarPendientes
+            titulo={tituloDePendientes(ctx.hoy, persona, ctx.nombres)}
+            mascotas={pendientesPorMascota({ atrasados, delDia }, ctx)}
+          />
+        )}
         {primeros && !hayPendientes && <PrimerosPasos {...primeros} />}
         {primeros?.guia.siguiente === "marcar" && hayPendientes && (
           <p>Toca el círculo de un cuidado cuando lo hagas. Así todos saben quién fue.</p>
