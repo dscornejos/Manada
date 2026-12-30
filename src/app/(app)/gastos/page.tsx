@@ -8,6 +8,8 @@ import { cx } from "@/components/cx";
 import { EmptyState } from "@/components/EmptyState";
 import { Icono } from "@/components/Icono";
 import { PageHeader } from "@/components/PageHeader";
+import { Cuentas } from "@/features/gastos/Cuentas";
+import { leerElegidos } from "@/features/gastos/cuentasGuardadas";
 import { cargarContexto, cargarGastos, cargarNombres } from "@/features/gastos/datos";
 import {
   CATEGORIAS,
@@ -61,6 +63,11 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
   );
   const suma = totales(gastos);
   const mascotaDe = new Map(mascotas.map((m) => [m.id, m]));
+  // Una por mascota: no todas las cuidan las mismas personas.
+  const conCuentas = mascotas
+    .map((m) => ({ mascota: m, suyos: gastos.filter((g) => g.pet_id === m.id) }))
+    .filter(({ mascota, suyos }) => mascota.miembros.length > 1 && suyos.length > 0);
+  const elegidosDe = await leerElegidos();
   const opciones = mascotas.filter((m) => !m.archivada && puedeAgregar(m.rol));
   // Con varias mascotas se pregunta: una ya marcada invita a anotar el gasto en la equivocada.
   const inicial = opciones.find((m) => m.id === elegida?.id) ?? (opciones.length === 1 ? opciones[0] : undefined);
@@ -179,6 +186,16 @@ export default async function PaginaGastos({ searchParams }: PageProps<"/gastos"
               nombre: nombreDe(clave),
             }))}
           />
+          {conCuentas.map(({ mascota, suyos }) => (
+            <Cuentas
+              key={mascota.id}
+              mascota={mascota}
+              gastos={suyos}
+              elegidos={elegidosDe(mascota.id)}
+              periodo={nombreMes(mes).toLowerCase()}
+              yo={yo}
+            />
+          ))}
           <section>
             <h3 className="mb-2">Detalle</h3>
             <List>

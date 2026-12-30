@@ -1,3 +1,4 @@
+import { AxeBuilder } from "@axe-core/playwright";
 import { createServerClient } from "@supabase/ssr";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
@@ -33,9 +34,10 @@ async function cuenta(nombre: string) {
     type: "email",
   });
   expect(error).toBeNull();
-  await supabase.from("profiles").update({ display_name: nombre }).eq("id", data.user!.id);
+  const id = data.user!.id;
+  await supabase.from("profiles").update({ display_name: nombre }).eq("id", id);
 
-  return { supabase, galletas };
+  return { supabase, galletas, id };
 }
 
 async function abrir(browser: Browser, galletas: Map<string, string>, baseURL: string) {
@@ -180,6 +182,107 @@ test("anotar, corregir y borrar gastos según el rol", async ({ browser, baseURL
   await filtro.getByRole("link", { name: "Todas" }).click();
   await expect(filtro.getByRole("link", { name: "Todas" })).toHaveAttribute("aria-current", "page");
   await expect(mascotas.getByRole("radio", { name: "Michi" })).toBeChecked();
+
+  expect([...ana.errores, ...beto.errores, ...caro.errores]).toEqual([]);
+});
+
+test("las cuentas dicen quién le debe a quién y cada persona elige entre quiénes", async ({
+  browser,
+  baseURL,
+}) => {
+  test.skip(!LOCAL, "Falta el Supabase local");
+  test.setTimeout(60_000);
+
+  const dueno = await cuenta("Ana");
+  const cuidador = await cuenta("Beto");
+  const lector = await cuenta("Caro");
+  const crear = async (nombre: string) => {
+    const { data, error } = await dueno.supabase.rpc("create_pet", { p_name: nombre, p_species: "dog" });
+    expect(error).toBeNull();
+    return data as string;
+  };
+  const luna = await crear("Luna");
+  const michi = await crear("Michi");
+  for (const [persona, rol] of [
+    [cuidador, "caregiver"],
+    [lector, "viewer"],
+  ] as const) {
+    const invitacion = await dueno.supabase
+      .rpc("create_invitation", { p_pet_id: luna, p_role: rol })
+      .single<{ token: string }>();
+    const aceptada = await persona.supabase.rpc("accept_invitation", { p_token: invitacion.data!.token });
+    expect(aceptada.error).toBeNull();
+  }
+  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());
+  const gasto = (pet_id: string, amount: number, paid_by: string, currency = "PEN") => ({
+    pet_id,
+    amount,
+    paid_by,
+    currency,
+    category: "food" as const,
+    spent_on: hoy,
+  });
+  const anotados = await dueno.supabase.from("expenses").insert([
+    gasto(luna, 100, dueno.id),
+    gasto(luna, 20, cuidador.id),
+    // Otra moneda no se mezcla con los soles.
+    gasto(luna, 999, cuidador.id, "USD"),
+    gasto(michi, 50, dueno.id),
+  ]);
+  expect(anotados.error).toBeNull();
+
+  const cuentas = (page: Page) =>
+    page.getByRole("heading", { name: "Cuentas de Luna" }).locator("../..");
+  const ana = await abrir(browser, dueno.galletas, baseURL!);
+  const beto = await abrir(browser, cuidador.galletas, baseURL!);
+  const caro = await abrir(browser, lector.galletas, baseURL!);
+  for (const { page } of [ana, beto, caro]) await page.goto("/gastos");
+
+  // Sin elegir nada: dueña y cuidador, en partes iguales. Cada quien lo lee a su manera.
+  await expect(cuentas(ana.page)).toContainText("en partes iguales entre Ana y Beto.");
+  await expect(cuentas(ana.page).getByRole("listitem")).toHaveText(/^Beto te debeS\/.40\.00$/);
+  await expect(cuentas(beto.page).getByRole("listitem")).toHaveText(/^Le debes a AnaS\/.40\.00$/);
+  await expect(cuentas(caro.page).getByRole("listitem")).toHaveText(/^Beto le debe a AnaS\/.40\.00$/);
+  // A Michi solo la cuida Ana: no hay nada que dividir.
+  await expect(ana.page.getByRole("heading", { name: /^Cuentas de/ })).toHaveCount(1);
+
+  // Beto no paga gastos: se le devuelve lo que puso. Sin nadie marcado, no se guarda.
+  await ana.page.getByRole("button", { name: /Cambiar entre quiénes/ }).click();
+  const hoja = ana.page.getByRole("dialog");
+  await expect(hoja.getByRole("checkbox", { checked: true })).toHaveCount(2);
+  await hoja.getByRole("checkbox", { name: "Ana" }).uncheck();
+  await hoja.getByRole("checkbox", { name: "Beto" }).uncheck();
+  await hoja.getByRole("button", { name: "Guardar" }).click();
+  await expect(hoja.getByText("Elige al menos a una persona.")).toBeVisible();
+  await hoja.getByRole("checkbox", { name: "Ana" }).check();
+  const { violations } = await new AxeBuilder({ page: ana.page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+    .analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+  await hoja.getByRole("button", { name: "Guardar" }).click();
+  await expect(hoja).toBeHidden();
+  await expect(cuentas(ana.page)).toContainText("le toca todo a Ana.");
+  await expect(cuentas(ana.page).getByRole("listitem")).toHaveText(/^Le debes a BetoS\/.20\.00$/);
+  await ana.page.reload();
+  await expect(cuentas(ana.page)).toContainText("le toca todo a Ana.");
+
+  // Es solo su vista: a Beto no le cambia. Quien es de solo lectura también puede calcular.
+  await beto.page.reload();
+  await expect(cuentas(beto.page)).toContainText("entre Ana y Beto.");
+  await caro.page.getByRole("button", { name: /Cambiar entre quiénes/ }).click();
+  await caro.page.getByRole("checkbox", { name: "Caro" }).check();
+  await caro.page.getByRole("dialog").getByRole("button", { name: "Guardar" }).click();
+  await expect(cuentas(caro.page).getByRole("listitem")).toHaveText([
+    /^Le debes a AnaS\/.40\.00$/,
+    /^Beto le debe a AnaS\/.20\.00$/,
+  ]);
+
+  // Con la letra al doble y en un celular angosto nada se sale.
+  await caro.page.setViewportSize({ width: 320, height: 700 });
+  await caro.page.addStyleTag({ content: "html { font-size: 200% !important }" });
+  expect(
+    await caro.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
 
   expect([...ana.errores, ...beto.errores, ...caro.errores]).toEqual([]);
 });
