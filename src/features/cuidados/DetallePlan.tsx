@@ -1,4 +1,4 @@
-import { List } from "@/components/Card";
+import { FilaEnlace, List } from "@/components/Card";
 import { TarjetaMascota } from "@/components/Collar";
 import { FormMessage } from "@/components/FormMessage";
 import { formatFecha } from "@/lib/fechas";
@@ -66,6 +66,16 @@ export function DetallePlan({
           activo={plan.active}
           puedeBorrar={mascota.rol === "owner"}
         />
+      )}
+
+      {plan.active && (
+        <List>
+          <FilaEnlace
+            href={`/cuidados/calendario?cuidado=${plan.id}`}
+            title="Agregar a mi calendario"
+            detail="Tu celular te avisa a la hora que toca"
+          />
+        </List>
       )}
 
       {plan.active && puedeEditar(mascota) && (
