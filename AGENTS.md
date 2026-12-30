@@ -7,7 +7,7 @@ claves, correos ni datos reales.
 ## Alcance
 
 Solo la V1: perfil de la mascota, cuidados con recordatorios, cuidado compartido con roles,
-gastos simples, carné de vacunas para compartir y bitácora de síntomas. Quedan fuera dieta diaria, IA, WhatsApp, red social, pagos y división de deudas.
+gastos simples con cuentas entre quienes cuidan, carné de vacunas para compartir y bitácora de síntomas. Quedan fuera dieta diaria, IA, WhatsApp, red social y pagos.
 Lo que parezca útil pero no esté pedido se propone; no se construye.
 
 ## Cada parte en su carpeta

@@ -48,7 +48,7 @@ export default async function PaginaPrivacidad() {
         vendemos tus datos, no mostramos publicidad y no los usamos para entrenar inteligencia
         artificial.
       </p>
-      <p className="mt-2 text-sm text-muted">Última actualización: 28 de diciembre de 2026.</p>
+      <p className="mt-2 text-sm text-muted">Última actualización: 30 de diciembre de 2026.</p>
 
       <Seccion titulo="Quién responde por tus datos">
         {responsable && <p>{responsable}.</p>}
@@ -81,7 +81,8 @@ export default async function PaginaPrivacidad() {
           </li>
           <li>
             <strong>Tu sesión:</strong> una cookie para no pedirte entrar cada vez, otra para recordar
-            si ocultaste la guía de primeros pasos, y la dirección IP y el tipo de navegador, por
+            si ocultaste la guía de primeros pasos, otras para recordar entre quiénes divides los
+            gastos, y la dirección IP y el tipo de navegador, por
             seguridad. No usamos cookies de publicidad ni de
             seguimiento.
           </li>

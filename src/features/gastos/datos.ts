@@ -6,6 +6,7 @@ import { rangoMes, type Rol } from "./logica";
 export const EXMIEMBRO = "Exmiembro";
 
 export type Miembro = { id: string; nombre: string };
+type MiembroConRol = Miembro & { rol: Rol };
 
 export type Mascota = {
   id: string;
@@ -14,7 +15,7 @@ export type Mascota = {
   archivada: boolean;
   /** El rol de la persona actual. */
   rol: Rol | undefined;
-  miembros: Miembro[];
+  miembros: MiembroConRol[];
 };
 
 /** Lo que necesitan todas las pantallas de gastos. Los errores van a error.tsx. */
@@ -45,6 +46,7 @@ export async function cargarContexto() {
         miembros: m.pet_members.map((p) => ({
           id: p.user_id,
           nombre: p.profiles?.display_name || "Sin nombre",
+          rol: p.role,
         })),
       }),
     ),

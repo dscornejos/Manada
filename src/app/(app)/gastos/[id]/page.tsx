@@ -5,7 +5,7 @@ import { ButtonLink } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
 import { BorrarGasto } from "@/features/gastos/BorrarGasto";
-import { cargarContexto, cargarNombres } from "@/features/gastos/datos";
+import { cargarContexto, cargarNombres, type Miembro } from "@/features/gastos/datos";
 import { FormularioGasto } from "@/features/gastos/FormularioGasto";
 import { puedeCorregir } from "@/features/gastos/logica";
 
@@ -40,7 +40,7 @@ export default async function PaginaEditarGasto({ params }: PageProps<"/gastos/[
   }
 
   // Quien pagó puede haber salido de la mascota: se ofrece para no perder el dato.
-  let pagadores = mascota.miembros;
+  let pagadores: Miembro[] = mascota.miembros;
   if (!pagadores.some((p) => p.id === gasto.paid_by)) {
     const nombreDe = await cargarNombres(contexto, [gasto.paid_by]);
     pagadores = [...pagadores, { id: gasto.paid_by ?? "", nombre: nombreDe(gasto.paid_by) }];
