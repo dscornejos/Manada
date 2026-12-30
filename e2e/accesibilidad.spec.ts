@@ -110,6 +110,10 @@ test("las pantallas se leen con lector y con la letra al doble", async ({ page }
   await page.getByRole("button", { name: "Anotar" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await sinFallas(page);
+  await page.goto("/hoy");
+  await page.getByRole("button", { name: "Mandar por WhatsApp" }).click();
+  await expect(page.getByRole("dialog", { name: "Mandar los pendientes" })).toBeVisible();
+  await sinFallas(page);
   await page.goto("/mascotas/00000000-0000-4000-8000-000000000000");
   await expect(page.getByRole("heading", { level: 1, name: "No encontramos esto" })).toBeVisible();
 });

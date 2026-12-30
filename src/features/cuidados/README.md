@@ -15,6 +15,11 @@ Rutinas y cuidados: qué toca hoy, quién lo hizo y el calendario.
 Los enlaces para el grupo (`Compartir.tsx`) no dan permisos: quien los abre necesita su cuenta y ser
 dueño o cuidador para marcar.
 
+"Mandar por WhatsApp" (`MandarPendientes.tsx`, texto en `pendientes.ts`) aparece en Hoy si falta algo.
+Arma el mensaje con lo atrasado y lo de hoy, según el filtro de persona, y abre `wa.me` con el texto
+escrito: la persona elige el chat y lo envía. No usa la API de WhatsApp. Con varias mascotas se elige
+cuáles van, porque cada una puede ser de un grupo distinto.
+
 Deshacer borra quién lo hizo: si fue otra persona, primero se pregunta (`ConfirmarDeshacer.tsx`).
 
 Al mirar hoy, cada mascota muestra también lo atrasado y los próximos 7 días.
