@@ -554,3 +554,73 @@ test("nadie de fuera ve un cuidado ajeno", async ({ browser }) => {
   await extrana.page.goto("/hoy");
   await expect(extrana.page.getByRole("heading", { name: "Primero, una mascota" })).toBeVisible();
 });
+
+test("mandar por WhatsApp lo que falta hoy, con cualquier rol", async ({ browser }) => {
+  const { rosa, mateo, lucia, toby } = await familia(browser);
+  const { data: misha } = await rosa.supabase.rpc("create_pet", {
+    p_name: "Misha",
+    p_species: "cat",
+    p_collar_color: "azul",
+  });
+  await rosa.page.goto("/hoy");
+  await expect(rosa.page.getByRole("button", { name: "Mandar por WhatsApp" })).toHaveCount(0);
+
+  const { error } = await rosa.supabase.from("care_plans").insert([
+    { pet_id: toby, kind: "other", title: "Baño", starts_on: sumarDias(HOY, -1), times: [], assigned_to: null },
+    { pet_id: toby, kind: "medication", title: "Pastilla", starts_on: HOY, times: ["08:00"], assigned_to: mateo.id },
+    { pet_id: misha!, kind: "other", title: "Arena", starts_on: HOY, times: [], assigned_to: rosa.id },
+  ]);
+  expect(error).toBeNull();
+
+  const abrir = async (page: Page, ruta = "/hoy") => {
+    await page.goto(ruta);
+    await page.getByRole("button", { name: "Mandar por WhatsApp" }).press("Enter");
+    const hoja = page.getByRole("dialog", { name: "Mandar los pendientes" });
+    await expect(hoja).toBeVisible();
+    return hoja;
+  };
+  const mensaje = async (hoja: Awaited<ReturnType<typeof abrir>>) => {
+    const url = new URL((await hoja.getByRole("link", { name: "Abrir WhatsApp" }).getAttribute("href"))!);
+    expect(url.origin + url.pathname).toBe("https://wa.me/");
+    return url.searchParams.get("text")!.replaceAll("\u00a0", " ");
+  };
+  const deToby = "*Toby*\nAtrasado:\n• Baño (ayer): ¿quién se encarga?\nPara hoy:\n• Pastilla (8:00 a. m.): Mateo";
+
+  // Rosa quita a Misha con el teclado: ese grupo solo cuida a Toby.
+  const hoja = await abrir(rosa.page);
+  expect(await mensaje(hoja)).toContain("*Misha*\nPara hoy:\n• Arena: Rosa");
+  await hoja.getByRole("checkbox", { name: "Misha" }).press("Space");
+  const texto = await mensaje(hoja);
+  expect(texto).toMatch(/^\*Pendientes de hoy, .+\*\n\n/);
+  expect(texto).toContain(deToby);
+  expect(texto).not.toContain("Misha");
+  expect(texto).toMatch(/Márcalo aquí cuando lo hagas: http:\/\/localhost:\d+\/hoy$/);
+
+  await rosa.page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await hoja.getByRole("button", { name: "Copiar mensaje" }).click();
+  await expect(hoja.getByText("Copiado. Ya puedes pegarlo en el grupo.")).toBeVisible();
+  const copiado = await rosa.page.evaluate(() => navigator.clipboard.readText());
+  expect(copiado.replaceAll("\u00a0", " ")).toBe(texto);
+
+  await hoja.getByRole("checkbox", { name: "Toby" }).uncheck();
+  await expect(hoja.getByText("Elige al menos una mascota.")).toBeVisible();
+  await expect(hoja.getByRole("button", { name: "Abrir WhatsApp" })).toBeDisabled();
+  await rosa.page.keyboard.press("Escape");
+  await expect(hoja).toBeHidden();
+  await expect(rosa.page.getByRole("button", { name: "Mandar por WhatsApp" })).toBeFocused();
+
+  // Con el filtro va solo lo de esa persona, y el título lo dice.
+  const filtrada = await mensaje(await abrir(mateo.page, `/hoy?persona=${mateo.id}`));
+  expect(filtrada).toMatch(/^\*Pendientes de Mateo, /);
+  expect(filtrada).toContain("Pastilla");
+  expect(filtrada).not.toContain("Baño");
+
+  // Quien solo mira también puede avisar: no cambia nada.
+  expect(await mensaje(await abrir(lucia.page))).toContain(deToby);
+
+  // Otro día no se ofrece: el mensaje es de lo que falta hoy.
+  await rosa.page.goto(`/hoy?dia=${sumarDias(HOY, 1)}`);
+  await expect(rosa.page.getByRole("link", { name: "Volver a hoy" })).toBeVisible();
+  await expect(rosa.page.getByRole("button", { name: "Mandar por WhatsApp" })).toHaveCount(0);
+  expect([...rosa.errores, ...mateo.errores, ...lucia.errores]).toEqual([]);
+});
