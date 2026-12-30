@@ -88,6 +88,7 @@ test("las pantallas se leen con lector y con la letra al doble", async ({ page }
     `/hoy?mes=${new Date().toISOString().slice(0, 7)}`,
     "/cuidados",
     "/cuidados/nuevo",
+    "/cuidados/calendario",
     "/sintomas/nuevo",
     "/gastos",
     "/ajustes",

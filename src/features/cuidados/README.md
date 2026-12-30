@@ -8,6 +8,8 @@ Rutinas y cuidados: qué toca hoy, quién lo hizo y el calendario.
 | `/cuidados/nuevo?mascota=<id>&fecha=<día>&tipo=<tipo>` | Crear un plan. Todo es opcional; con `fecha`, al guardar vuelve a ese día |
 | `/cuidados/[id]` | Un plan: regla, atrasos, próximas veces e historial |
 | `/cuidados/[id]/toca` | Enlace fijo para el grupo de la familia: lleva a la vez que toca ahora |
+| `/cuidados/calendario?cuidado=<id>` | Elegir cuidados y llevarlos al calendario del celular |
+| `/cuidados/calendario/manada.ics?cuidado=<id>` | El archivo, con sesión. `&ver` lo muestra en vez de descargarlo (Safari en iPhone) |
 | `/cuidados/evento/[id]` | Una sola vez, lista para marcarla. Aquí deben llevar los recordatorios |
 
 `POST /api/cuidados/marcar` marca una vez desde el botón de una notificación (`public/sw.js`).
@@ -26,5 +28,10 @@ darlo por hecho; las vacunas quedan fuera. "Deshacer" solo toca lo que cambió e
 Al marcar una vacuna como hecha se ofrece guardarla en Salud y anotar su costo (`GuardarVacuna.tsx`).
 El gasto queda unido a esa vez por `care_event_id`; si se deja para después, el botón sigue en
 `/cuidados/evento/[id]`.
+
+El archivo para el calendario (`ics.ts`) es una copia de ese momento: no se actualiza solo. No hay
+enlace de suscripción porque tendría que abrirse sin sesión. Lo que se cuenta desde que se hace
+(`repeat_from = 'completed'`) lleva solo su próxima fecha. En la app instalada en iPhone el archivo sale
+por el menú de compartir: abrirlo como página deja la pantalla en blanco.
 
 Hoy sigue la zona horaria del perfil. La base crea los eventos con la hora de Lima.
