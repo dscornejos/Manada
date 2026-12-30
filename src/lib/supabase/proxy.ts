@@ -18,7 +18,14 @@ export function esRutaPrivada(pathname: string): boolean {
   return RUTAS_PRIVADAS.some((ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`));
 }
 
-/** Renueva la sesión y manda a /entrar a quien no la tiene. */
+/** A dónde va quien pide una ruta que no le toca, o null si puede seguir. */
+export function desvio(pathname: string, search: string, conSesion: boolean): string | null {
+  // La portada presenta la app: quien ya entró va directo a lo suyo.
+  if (conSesion) return pathname === "/" ? "/hoy" : null;
+  return esRutaPrivada(pathname) ? `/entrar?next=${encodeURIComponent(pathname + search)}` : null;
+}
+
+/** Renueva la sesión, manda a /entrar a quien no la tiene y a Hoy a quien vuelve a la portada. */
 export async function updateSession(request: NextRequest) {
   let respuesta = NextResponse.next({ request });
   let cabecerasDeCache: Record<string, string> = {};
@@ -51,12 +58,13 @@ export async function updateSession(request: NextRequest) {
   }
 
   const { pathname, search } = request.nextUrl;
-  if (conSesion || !esRutaPrivada(pathname)) return respuesta;
+  const ruta = desvio(pathname, search, conSesion);
+  if (!ruta) return respuesta;
 
   const destino = request.nextUrl.clone();
-  const entrar = new URL(`/entrar?next=${encodeURIComponent(pathname + search)}`, request.url);
-  destino.pathname = entrar.pathname;
-  destino.search = entrar.search;
+  const nueva = new URL(ruta, request.url);
+  destino.pathname = nueva.pathname;
+  destino.search = nueva.search;
 
   const redireccion = NextResponse.redirect(destino);
   respuesta.cookies.getAll().forEach((cookie) => redireccion.cookies.set(cookie));
