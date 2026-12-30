@@ -1,91 +1,98 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
-import { TarjetaMascota, type CollarColor } from "@/components/Collar";
-import { List, ListRow } from "@/components/Card";
-import { Logo } from "@/components/Logo";
+import { CollarDePortada } from "@/features/presentacion/Collar";
+import { Funciones } from "@/features/presentacion/Funciones";
+import { Prueba } from "@/features/presentacion/Prueba";
 
-type Cuidado = { titulo: string; detalle: string; hecho: boolean };
+export const metadata: Metadata = {
+  title: { absolute: "Manada: cuida a tus mascotas en familia" },
+  description:
+    "Cada persona marca lo que ya hizo y todos lo ven: comida, paseos, medicinas, salud y gastos.",
+};
 
-// Ejemplo inventado para mostrar la pantalla Hoy.
-const EJEMPLO: { nombre: string; color: CollarColor; cuidados: Cuidado[] }[] = [
-  {
-    nombre: "Toby",
-    color: "azul",
-    cuidados: [
-      { titulo: "Desayuno", detalle: "Lo dio Rosa a las 7:05 a. m.", hecho: true },
-      { titulo: "Paseo de la tarde", detalle: "Le toca a Mateo a las 6:00 p. m.", hecho: false },
-    ],
-  },
-  {
-    nombre: "Misha",
-    color: "mostaza",
-    cuidados: [
-      { titulo: "Pastilla", detalle: "La dio Lucía a las 8:30 a. m.", hecho: true },
-      { titulo: "Cambiar la arena", detalle: "Todavía nadie", hecho: false },
-    ],
-  },
+const PASOS = [
+  { titulo: "Entra con tu cuenta", texto: "Se abre en el navegador. Después puedes ponerla en la pantalla de inicio de tu celular." },
+  { titulo: "Agrega a tu mascota", texto: "Elige su rutina: desayuno, cena, paseos o medicina, con su hora." },
+  { titulo: "Invita a tu familia", texto: "Mándales un link. Desde ese momento todos ven qué falta y quién hizo qué." },
 ];
 
-function Marca({ hecho }: { hecho: boolean }) {
+/** Quien ya tiene sesión no llega aquí: el proxy lo lleva a Hoy. */
+export default function PaginaPresentacion() {
   return (
-    <span
-      role="img"
-      aria-label={hecho ? "Hecho" : "Pendiente"}
-      className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 ${
-        hecho ? "border-ink bg-ink text-on-primary" : "border-field"
-      }`}
-    >
-      {hecho && (
-        <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4">
-          <path d="m3 8.5 3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.5" />
-        </svg>
-      )}
-    </span>
-  );
-}
-
-export default function PaginaBienvenida() {
-  return (
-    <main className="mx-auto w-full max-w-[40rem] px-5 pt-[calc(1rem+env(safe-area-inset-top))] lg:grid lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:gap-16 lg:pt-16">
-      <div className="lg:sticky lg:top-16">
-        <Logo />
-        <h1 className="mt-6 lg:mt-10 lg:text-5xl">Quién ya lo hizo, a la vista de todos</h1>
-        <p className="mt-3 text-muted">
-          Tu familia anota la comida, los paseos y las medicinas de cada mascota en un mismo lugar.
-        </p>
-        <div className="mt-8 hidden lg:block">
-          <ButtonLink href="/entrar">Entrar a Manada</ButtonLink>
+    <main>
+      <CollarDePortada />
+      <div className="mx-auto w-full max-w-[40rem] px-5 lg:max-w-5xl">
+        <div className="mx-auto mt-5 max-w-[34rem] text-center">
+          <h1 className="text-[min(var(--text-4xl),11vw)] lg:text-6xl">¿Ya le dieron de comer?</h1>
+          <p className="mt-4 text-lg text-muted">
+            Manada es una app para cuidar a tus mascotas en familia. Cada persona marca lo que ya
+            hizo y todos lo ven.
+          </p>
+          <div className="mt-7 hidden lg:block">
+            <ButtonLink href="/entrar">Entrar a Manada</ButtonLink>
+          </div>
         </div>
-      </div>
 
-      <section aria-labelledby="ejemplo" className="mt-8 lg:mt-0">
-        <h2 id="ejemplo" className="mb-4">
-          Hoy en casa, un ejemplo
-        </h2>
-        <div className="flex flex-col gap-4 pb-6">
-          {EJEMPLO.map((mascota) => (
-            <TarjetaMascota key={mascota.nombre} nombre={mascota.nombre} color={mascota.color} as="h3">
-              <List className="mt-2 rounded-none! border-t border-line">
-                {mascota.cuidados.map((cuidado) => (
-                  <ListRow
-                    key={cuidado.titulo}
-                    leading={<Marca hecho={cuidado.hecho} />}
-                    title={cuidado.titulo}
-                    detail={cuidado.detalle}
-                  />
-                ))}
-              </List>
-            </TarjetaMascota>
-          ))}
+        <section aria-labelledby="prueba" className="mt-10 lg:mx-auto lg:mt-14 lg:max-w-3xl">
+          <h2 id="prueba" className="mb-1 text-center">
+            Un día en casa
+          </h2>
+          <Prueba />
+        </section>
+
+        <div className="mt-16 lg:mt-24">
+          <Funciones />
         </div>
-        <p className="pb-6 text-sm">
-          <Link href="/privacidad" className="inline-flex min-h-11 items-center underline underline-offset-4">
+
+        <section aria-labelledby="empezar" className="mt-16 lg:mt-24">
+          <h2 id="empezar">Para empezar</h2>
+          <ol className="mt-5 grid gap-6 lg:grid-cols-3 lg:gap-8">
+            {PASOS.map((paso, i) => (
+              <li key={paso.titulo} className="flex gap-4">
+                <span
+                  aria-hidden="true"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink font-heading text-[--spacing(5)] font-bold text-on-primary"
+                >
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3>{paso.titulo}</h3>
+                  <p className="mt-1 text-muted">{paso.texto}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-10 flex max-w-[40rem] flex-col gap-3">
+            <p>
+              <strong>¿Te invitaron?</strong> Abre el link que te mandaron: te lleva directo a la
+              mascota.
+            </p>
+            <p>
+              <strong>Manada está en prueba.</strong> Quizá tu cuenta todavía no pueda entrar. Si
+              te pasa, avísale a quien te mostró esta página.
+            </p>
+          </div>
+          <div className="mt-8 hidden lg:block">
+            <ButtonLink href="/entrar">Entrar a Manada</ButtonLink>
+          </div>
+        </section>
+
+        <footer className="mt-14 border-t border-line py-6 text-sm text-muted">
+          <p>
+            Sin publicidad, y no vendemos tus datos. Las mascotas y las personas de esta página son
+            un ejemplo.
+          </p>
+          <Link
+            href="/privacidad"
+            className="mt-1 inline-flex min-h-11 items-center text-ink underline underline-offset-4"
+          >
             Privacidad
           </Link>
-        </p>
-      </section>
+        </footer>
+      </div>
 
-      <div className="sticky bottom-0 -mx-5 border-t border-line bg-ground px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
+      <div className="sticky bottom-0 border-t border-line bg-ground px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
         <ButtonLink href="/entrar" className="w-full">
           Entrar a Manada
         </ButtonLink>

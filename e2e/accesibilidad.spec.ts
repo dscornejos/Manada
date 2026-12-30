@@ -65,6 +65,12 @@ test("la letra sigue el tamaño elegido en el celular", async ({ page }) => {
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("16px");
 });
 
+test("la portada se lee con lector y con la letra al doble", async ({ page }) => {
+  await page.goto("/");
+  await sinFallas(page);
+  await conLetraGrande(page);
+});
+
 test("las pantallas se leen con lector y con la letra al doble", async ({ page }) => {
   test.skip(!LOCAL, "Falta el Supabase local");
   test.setTimeout(120_000);
