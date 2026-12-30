@@ -33,10 +33,15 @@ test("entrar con código, poner el nombre y salir", async ({ page }) => {
   await page.getByRole("button", { name: "Guardar y continuar" }).click();
   await expect(page).toHaveURL(/\/gastos$/);
 
+  // Con sesión, la portada lleva directo a Hoy.
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/hoy$/);
+
   await page.goto("/ajustes");
   await expect(page.getByLabel("Tu nombre")).toHaveValue("Ana");
   await page.getByRole("button", { name: /cerrar sesión/i }).click();
-  await expect(page).not.toHaveURL(/\/ajustes/);
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "¿Ya le dieron de comer?" })).toBeVisible();
   await page.goto("/hoy");
   await expect(page).toHaveURL(/\/entrar/);
 });
